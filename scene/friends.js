@@ -139,16 +139,23 @@ function village(p){
 const glowWindow=glow(0xffca59,1.3);
 function pal(p,town=false){
  const f=group(p),body=f.body=group(f,0,.72),head=f.head=group(body,0,.71);
- const coat=town?0x853641:0x06b4b4;
+ const coat=town?0x72402a:0x06b4b4;
  box(body,coat,0,.353,0,.51,.712,.31);
  box(body,0x182444,0,.094,0,.535,.104,.34);
  box(body,0xffac20,0,.089,.185,.147,.105,.027);
  if(town)box(body,0xf3bf67,0,.66,0,.56,.14,.398);
  if(town)box(body,0xff7320,.157,.494,.165,.105,.239,.04);
  if(town){
-  box(head,skin,0,.237,0,.569,.532,.535);box(head,0x622d15,0,.455,-.02,.609,.164,.56);
-  box(head,0x59200c,0,.272,-.24,.59,.38,.123);box(head,0x814b1a,0,.582,0,.646,.154,.625);
-  box(head,0xe6b453,0,.491,.031,.94,.085,.89);box(head,0x99552b,0,.69,0,.498,.083,.5)
+  box(head,0xb67a53,0,.327,0,.596,.733,.54);
+  box(head,0x45271d,0,.365,.282,.561,.082,.046);
+  box(head,0x995b43,0,.118,.37,.145,.314,.219);
+  box(head,0xc98b64,0,.167,.482,.141,.146,.016);
+  box(body,coat,0,.139,0,.59,1.062,.404);
+  box(body,0x502d24,0,-.369,0,.603,.092,.419);
+  box(body,0xc7873a,0,.153,.218,.094,.102,.024);
+  box(body,0x543327,0,.346,.264,.745,.225,.245);
+  box(body,0xb57c5b,0,.369,.391,.213,.154,.032);
+  if(town===2){box(head,0xe9b24d,0,.666,0,.874,.074,.79);box(head,0xc78a34,0,.75,0,.616,.14,.59)}
  }else{
   // Eight-pixel face layout from the supplied Noob reference.
   const u=.077,skinTone=0xbc846d;
@@ -168,23 +175,17 @@ function pal(p,town=false){
  }
  f.eyes=[];f.brows=[];
  for(let i of [-1,1]){
-  if(town)box(head,0x7a3214,i*.264,.35,.224,.074,.193,.12);
-  const e=group(head,i*(town?.136:.231),town?.229:.466,town?.277:.313);f.eyes.push(e);
-  box(e,0xffffff,0,0,0,town?.153:.154,town?.143:.077,.021);
-  box(e,0x140e0b,town?-i*.019:i*.0385,0,.014,town?.079:.077,town?.125:.077,.018);
-  if(town)box(e,0xffffff,-.031,.033,.028,.027,.028,.011);
-  if(town)f.brows.push(box(head,0x502610,i*(town?.136:.17),town?.34:.492,town?.287:.355,town?.165:.174,.032,.028));
-  if(town)box(head,0xf59266,i*.194,.122,.272,.093,.034,.017);
+  const e=group(head,i*(town?.136:.231),town?.272:.466,town?.277:.313);f.eyes.push(e);
+  box(e,0xffffff,0,0,0,town?.153:.154,town?.085:.077,.021);
+  box(e,town?0x176442:0x140e0b,town?-i*.019:i*.0385,0,.014,town?.079:.077,town?.085:.077,.018);
   let q=i==1?'R':'L',arm=f['arm'+q]=group(body,i*.386,.605),el=f['elbow'+q]=group(arm,0,-.303);
   box(arm,coat,0,-.089,0,.246,.445,.295);
   box(el,town?coat:0xbc846d,0,-.083,0,.237,.184,.28);box(el,town?skin:0xbc846d,0,-.255,0,.231,.187,.253);
   let leg=f['leg'+q]=group(f,i*.132,.72),knee=f['knee'+q]=group(leg,0,-.36);
-  box(leg,0x483c9d,0,-.18,0,.249,.367,.271);box(knee,0x473b95,0,-.13,0,.248,.29,.266);
+  box(leg,town?coat:0x483c9d,0,-.18,0,.249,.367,.271);box(knee,town?0x47322a:0x473b95,0,-.13,0,.248,.29,.266);
   box(knee,0x554c49,0,-.304,.025,.254,.11,.32);
   box(knee,0x403635,0,-.343,.025,.255,.032,.321)
  }
- if(town)f.mouth=box(head,0x371513,0,.132,.345,.314,.053,.015);
- if(town){box(head,0x59311a,0,.042,.248,.54,.168,.105);box(head,skin,0,.172,.32,.111,.137,.109)}
  return f
 }
 // A single instance buffer for the entire moving crowd.
@@ -201,9 +202,17 @@ function crowd(scene){
  }
  return {begin(){n=0},end(){inst.count=n;inst.instanceMatrix.needsUpdate=true;if(n)inst.instanceColor.needsUpdate=true},
   add(j,x,z,angle,t,fall=0){
-   const step=sin(t*9+j*5),c=[0x46703a,0x3b682e,0x507a3c][j%3],shirt=[0x00a4ac,0x0796a4,0x0da8ae][j%3];
-   ob.position.set(x,.058*abs(step)+.314*fall,z);ob.rotation.set(-fall*1.56,angle,.041*step,'YXZ');ob.scale.setScalar(.98+.05*cos(j*18));ob.updateMatrix();tr.copy(ob.matrix);
+   const lake=t>=21.85&&t<27.58,phase=j*2.39,breath=sin(t*(2.4+.21*(j%5))+phase);
+   const wait=lake?s(22.14+.11*(j%6),22.87+.11*(j%6),t):t<7.1?1:t<14?0:j===0?1-(s(50.37,50.68,t)-s(51.8,52.12,t)):s(47.98,48.63,t);
+   const pace=lake?10.3:t<7?2.4:t<14?12.9:5.4;
+   const step=sin(t*pace+phase)*(1-wait)*(1-fall),c=[0x46703a,0x3b682e,0x507a3c][j%3],shirt=[0x00a4ac,0x0796a4,0x0da8ae][j%3];
+   const lean=lake?wait*(.075+.048*breath+.105*sin(PI*s(25.37,26.76,t))):.045*(1-wait);
+   ob.position.set(x,.05*abs(step)+.012*(1+breath)*wait+.33*fall+.19*sin(PI*fall),z);ob.rotation.set(lean-fall*1.56,angle+.065*step+wait*.14*sin(t*1.9+phase),.045*step+.025*wait*breath,'YXZ');ob.scale.setScalar(.98+.05*cos(j*18));ob.updateMatrix();tr.copy(ob.matrix);
    part(0,1.06,0,.525,.786,.287,shirt);
+   const base=tr.clone(),neck=new T.Matrix4().makeTranslation(0,1.46,0);
+   neck.multiply(new T.Matrix4().makeRotationY(wait*(.22*sin(phase+t*2.6)+(lake?.35*cos(phase+2*t):0))));
+   neck.multiply(new T.Matrix4().makeRotationX(.049*step+wait*.09*breath));
+   tr.multiply(neck.multiply(new T.Matrix4().makeTranslation(0,-1.46,0)));
    part(0,1.755,.034,.626,.626,.626,c);
    part(0,1.91,.351,.472,.158,.009,0x618347);
    part(-.077,1.828,.354,.468,.079,.009,0x648844);
@@ -214,22 +223,30 @@ function crowd(scene){
     part(-.17+.104*tooth,1.555,.367,.093,.041,.014,0xb8a171);
     part(-.154+.1*tooth,1.657,.366,.083,.04,.015,0x675c3d);
    }
-   part(.154,.966,.155,.064,.285,.025,0x007f89);part(-.16,1.114,.155,.057,.27,.025,0x048e91);part(0,1.379,.15,.174,.13,.026,c);
+   tr.copy(base);part(.154,.966,.155,.064,.285,.025,0x007f89);part(-.16,1.114,.155,.057,.27,.025,0x048e91);part(0,1.379,.15,.174,.13,.026,c);
    part(-.132,.685,.138,.092,.151,.029,0x174375);
    part(.076,.77,.153,.092,.146,.026,0x097782);
    for(const a of [-1,1]){
     part(a*.158,1.779,.364,.156,.078,.022,0x0c0807);
     part(a*.158,1.773,.38,.081,.062,.018,0xf00008);
-    part(a*.388,1.331+.052*step*a,(j===0&&t>51?.19:.366),.248,.814,.254,c,(j===0&&t>51?-.55:-1.57)+.14*step*a);
-    part(a*.388,1.337,.091,.26,.332,.27,shirt,-1.57);
-    part(a*.388,1.34+.052*step*a,(j===0&&t>51?.26:.61),.253,.071,.26,0x48833a,(j===0&&t>51?-.55:-1.57)+.14*step*a);
-    part(a*.132,.34,-.157*step*a,.254,.738,.268,0x463d99,step*.46*a);
-    part(a*.132,.086+.08*abs(step),-.278*step*a+.04,.257,.148,.327,0x595354)
+    let reach=lake?wait*(.87+.38*breath*a+.28*sin(t*4+phase+a)-.81*s(25.6,26.3,t)*(1-s(26.67,27.45,t))):wait*.46;
+    let arm=-1.47+reach+.22*step*a+.13*sin(phase+t*3+a)+.75*fall;
+    if(j===0&&t>51)arm+=.72*s(51,52.2,t);
+    for(let [d,h,w,color] of [[.134,.285,.27,shirt],[.5,.49,.246,c],[.779,.092,.251,0x48833a]])
+      part(a*.388,1.36-d*cos(arm),-d*sin(arm),w,h,w,color,arm);
+    let leg=step*.56*a;
+    part(a*.132,.72-.34*cos(leg),-.34*sin(leg),.254,.69,.268,0x463d99,leg);
+    part(a*.132,.72-.64*cos(leg),-.64*sin(leg)+.04,.257,.148,.327,0x595354,leg)
    }
   }}
 }
 function guardian(p){
- const g=group(p),[a,finish]=terrain(g),rnd=rng(144);
+ const g=group(p),rnd=rng(144),bins={};
+ for(let [name,x,y] of [['base',0,0],['head',0,3.04],['l',-.48,1.39],['r',.48,1.39],['L',-1.212,2.98],['R',1.212,2.98]]){g[name]=group(g,x,y);bins[name]=terrain(g[name])}
+ function a(c,x,y,z,...args){
+  let name=abs(x)> .96?'LR'[+(x>0)]:y<1.38?'lr'[+(x>0)]:y>3.04?'head':'base';
+  bins[name][0](c,x-g[name].position.x,y-g[name].position.y,z,...args)
+ }
  const ivory=0xdac9b9,iron=0xb9c6c5,tan=0xb7967c,shade=0x856959,moss=0x558e22;
  function block(x,y,z,w,h,d,c){a(0xffffff,x,y,z,w,h,d,c)}
  function mottled(x,y,z,w,h,d,n,m){
@@ -266,10 +283,10 @@ function guardian(p){
  for(let i=0;i<13;i++)block(-.48+.11*Math.round(sin(i*.81)),1.32-.096*i,.314,.116,.126,.033,moss);
  for(let i=0;i<4;i++)block(1.102+i*.063,3.16-.112*i,.284,.18,.14,.046,moss);
  for(let [X,Y,Z] of [[-.247,2.69,.503],[-.564,2.23,.503],[1.337,2.91,.323],[-.437,.88,.351],[-.36,.514,.351]])block(X,Y,Z,.105,.105,.024,0xffcf05);
- finish();return g
+ Object.values(bins).forEach(b=>b[1]());return g
 }
 export function friends(scene,rig){
- rig.key.shadow.mapSize.set(2048,2048);const A=miner();scene.add(A);const B=pal(scene),C=pal(scene,true),D=pal(scene,true);D.scale.setScalar(.83);
+ rig.key.shadow.mapSize.set(2048,2048);const A=miner();scene.add(A);const B=pal(scene),C=pal(scene,true),D=pal(scene,2);D.scale.setScalar(.83);
  const all=[A,B,C,D],sh=all.map(m=>contact(scene,0,0,0,1.53,1.05,.68)),Z=crowd(scene);
  const world=group(scene);landscape(world);
  const street=group(scene);floor(street,'gravel',.001,5,60,0,0xffedcb,6,65);
@@ -278,6 +295,8 @@ export function friends(scene,rig){
  const lake=group(scene),water=box(lake,0x21a4cf,0,-.068,1,45,.129,11);
  box(lake,'sand',0,-.068,-4.94,34,.143,.96);
  const ripple=[];for(let i=0;i<82;i++)ripple.push(box(lake,i%2?0x5ccbd8:0x9deaf9,R()*16-8,.009,R()*10-4,.15+R()*.68,.014,.046));
+ const splashes=Array.from({length:4},(_,i)=>burst(scene,i%2?0xe1ffff:0x84ceff,18,87+i,{g:8,speed:.95,width:.18,up:1.45,size:.052}));
+ const wakes=Array.from({length:40},()=>box(lake,0xbffaff,0,0,0,.1,.012,.12));
  const drops=burst(scene,0x96f9ff,74,2,{g:8,speed:1.82,width:.81,up:1.75,size:.085});
  const track=group(scene);box(track,0xb94526,0,0,0,6,.045,52);
  for(let x of [-3,-1,1,3])box(track,0xffedd0,x,.029,0,.072,.016,52);
@@ -341,7 +360,7 @@ export function friends(scene,rig){
    stride(m,0,0);m.armL.rotation.z=-.12;m.armR.rotation.z=.12;
    m.body.rotation.x=.023*sin(t*4+i);m.head.rotation.z=.063*cos(t*3+i);
   }
-  let scare=t>=7.1&&t<13.65||t>=37.5&&t<41.62||t>=46.58&&t<50;
+  let scare=wet||t>=7.1&&t<13.65||t>=37.5&&t<41.62||t>=46.58&&t<50;
   let brave=t>=43.45&&t<54.68;
   A.act({smile:scare?-.77:brave?-.13:.95,open:scare?.71:brave?.09:.84,brow:scare?.86:brave?-1:.14,lookX:.25*sin(t*4),blink:blink(t%3.13,1.34),wide:scare?.56:.07});
   A.fringe.rotation.x=.072*sin(7*t);A.cords.forEach((g,i)=>g.rotation.z=.12*cos(t*6+i));
@@ -349,13 +368,14 @@ export function friends(scene,rig){
   B.brows.forEach((b,i)=>b.rotation.z=(i?1:-1)*(scare?-.27:brave?.35:.07));
   flakes.forEach((f,i)=>{f.position.y=5-((i*.713+t*2)%5);f.rotation.set(t*4,i+t*2,t+i)});
   const shot=(eye,at,fov=39,tilt=0)=>{eye[0]+=.115*k;aim(cam,eye,at,fov-2.4*k,tilt)};
-  const run=(m,x,z,d,speed=1)=>{person(m,x,z);stride(m,d,speed);m.body.rotation.x=.21;m.body.rotation.y=.15*sin(d*5.41);m.head.rotation.x=-.17;m.position.y+=.039*abs(sin(d*5.41))};
+  const run=(m,x,z,d,speed=1)=>{person(m,x,z);stride(m,d,speed);let ph=d*PI/.58;m.body.rotation.x=.19+.055*cos(2*ph);m.body.rotation.y=.24*sin(ph);m.body.rotation.z=.07*cos(ph);m.head.rotation.x=-.17+.035*sin(2*ph);m.head.rotation.y=-.16*sin(ph);m.position.y+=.065*sin(ph)**2*speed;for(let side of ['L','R']){m['elbow'+side].rotation.x-=.59*speed;m['arm'+side].rotation.x+=.22*speed}};
   function army(z,cols=10){for(let j=0;j<100;j++){
-    let x=(j%cols-(cols-1)/2)*1.09+.11*cos(t*2+j);
-    Z.add(j,x,z-Math.floor(j/cols)*1.16+.19*sin(t*3+j),0,t)
+    let row=Math.floor(j/cols),offset=(j%cols-(cols-1)/2)*1.09;
+    let q=clamp((t-21.85-.11*(j%6))/1.02),dist=wet?-2.1*(1-q)**2:t<7.1?.015*sin(j):.31*sin(j*17)+.16*sin(.94*t+j);
+    Z.add(j,offset+.13*sin(j*19)+(wet?0:.09*cos(t*1.47+j)),z-row*1.21+dist+.085*sin(9*j),wet?-.066*offset:0,t)
   }}
   pow(t-12.5,.8,.25,1.32);star(t-52.74,.21,1.46,.93);
-  drops(t-(23.76+Math.floor((t-23.76)/.55)*.55),.72,.04,.55);if(!wet)drops(-1);
+  for(let splash of splashes)splash(-1);drops(-1);
   if(t<7.1){
    person(A,-.48,0);person(B,.61,-.1);army(-3.7);
    A.armL.rotation.z=-.18-2.31*s(.65,1.55,t);
@@ -381,22 +401,35 @@ export function friends(scene,rig){
    if(idx===9){shot([3.87,1.01,3.29],[.72,.53,1.84],42);shake(cam,t,.029*(1-s(12.45,12.84,t)))}
   }else if(park){
    let fast=t<18.87,z=fast?min(1.7,(t-16)*4):min(1.5,(t-20.66)*2.25);
-   if(fast)run(A,-.62,z,(t-13.65)*3.6,1-s(16.05,16.43,t));else{run(B,.51,z,(t-18.87)*1.72,1-s(21,21.34,t));B.head.rotation.x=.14;B.body.rotation.x=.36;}
+   if(fast){A.visible=false;B.visible=false;}else{run(B,.51,z,(t-18.87)*1.72,1-s(21,21.34,t));B.head.rotation.x=.14;B.body.rotation.x=.36;}
    if(idx===10)shot([-2.51,.68,z+2.42],[-.62,1.12,z],44);
    if(idx===11)shot([4,3.52,6],[0,.98,z],48);
    if(idx===12){let up=s(16.14,16.81,t);A.armR.rotation.z=1.92*up;A.armL.rotation.z=-2.12*up;A.position.y+=.36*sin(PI*up);A.head.rotation.z=-.17*up;}if(idx===12)shot([-.41,1.01,6.7],[-.3,1.51,1],43);
-   if(idx===13)shot([1.86,1.06,z+3.3],[.53,1.12,z],42);
+   if(fast)shot([2.48-2*k,1.1+1.9*k,z+5],[0,.72,z-2],52);if(idx===13)shot([1.86,1.06,z+3.3],[.53,1.12,z],42);
    if(idx===14){B.body.rotation.x=.52+.14*cos(14*t);B.head.rotation.x=-.37;B.armL.rotation.x=-.49;B.armR.rotation.x=-.48;}if(idx===14)shot([-.24,1.35,z+2.88],[.51,1.36,z],42,.045);
   }else if(wet){
    ripple.forEach((o,i)=>{o.scale.x=.36+.3*sin(i+t*4);o.position.y=.017+.01*sin(i+t*2)});
-   army(-5.63);let z=min(3.75,-3.77+(t-21.85)*1.89);
+   army(-5.32);let z=-3.77+(t-21.85)*1.61;
    for(let [i,m] of [A,B].entries()){
-    person(m,i?.71:-.77,z-i*.4);m.rotation.x=i?.67:.88;
-    m.position.y=i?-1.01+.064*sin(12*t):-.78+.083*sin(9*t);
-    m.armR.rotation.x=-1.69+sin(t*13+i)*.99;m.armL.rotation.x=-1.69-sin(t*13+i)*.99;m.elbowR.rotation.x=-.86*abs(cos(t*13));m.elbowL.rotation.x=-.73*abs(sin(t*13));m.armR.rotation.z=.42;m.armL.rotation.z=-.42;m.head.rotation.x=-m.rotation.x+.05;
+    let X=i?.71:-.77,Z=z-i*(.38+.14*(t-21.85)),rate=i?9.7:7.45,cycle=(t-21.85)*rate+i;
+    person(m,X,Z);m.rotation.x=i?.71:1.015;
+    m.position.y=(i?-1.04:-.64)+.074*cos(2*cycle);m.body.rotation.y=.24*sin(cycle);
+    m.head.rotation.x=-m.rotation.x+.08*sin(cycle);m.head.rotation.y=-.25*sin(cycle)+.67*(s(23.26,23.66,t)-s(24.07,24.55,t))*(i?-1:1);
+    for(let j=0;j<2;j++){
+     let side=j?'R':'L',sign=j?1:-1,v=cycle+j*PI;
+     m['arm'+side].rotation.x=i?-1.89-.57*cos(v):-1.55-1.36*cos(v);m['arm'+side].rotation.z=sign*(i?.33+.17*sin(v):.52+.38*sin(v));
+     m['elbow'+side].rotation.x=-.42-.59*max(0,sin(v));m['leg'+side].rotation.x=.33*sin(2*cycle+PI*j);
+     m['knee'+side].rotation.x=.55*max(0,cos(2*cycle+PI*j));
+     let age=((v+PI*.34)%(2*PI))/rate;
+     splashes[2*i+j](age,X+.51*sign,.016,Z+1.26-1.61*age);
+     for(let l=0;l<10;l++){
+      let w=wakes[20*i+10*j+l],a=(t*1.31+.1*l)%1;
+      w.position.set(X+sign*(.31+a*.59),.032+.008*sin(7*a),Z+.96-1.7*a);w.scale.set(.1*(1-a),.012,.25*(1-a));w.rotation.y=-sign*.42
+     }
+    }
    }
    if(idx===15)shot([3.56,5.42,7.72],[0,.21,-2.35],49);
-   if(idx===16)shot([1.41,.65,z+2.89],[.45,.42,z+.69],34);
+   if(idx===16)shot([1.14,.92,z+3.78],[.31,.32,z+.69],34);
    if(idx===17)shot([-.55,1.49,-2.72-.55*k],[-.48,1.31,-5.76],36);
   }else if(t<32.95){
    if(t<30.05){
@@ -407,7 +440,11 @@ export function friends(scene,rig){
    }else{
     person(A,-.77,.29,.92);person(B,-1.72,-.11,.79);person(C,.63,-.08,-1);person(D,1.53,-.32,-.7);
     A.armR.rotation.x=-1.23+.37*cos(t*11);A.armL.rotation.x=-1.21-.34*cos(t*11);
-    C.head.rotation.x=.26*sin(t*9);C.armL.rotation.x=-s(32.04,32.53,t)*1.64;
+    for(let [j,m] of [C,D].entries()){
+     m.armL.rotation.x=m.armR.rotation.x=-.51;m.elbowL.visible=m.elbowR.visible=false;
+     m.head.rotation.x=.21*sin((t-j*.32)*8);m.head.rotation.y=.48*(s(30.8,31.19,t)-s(31.6,32.12,t))*(j?-1:1);
+     m.body.rotation.x=.12*sin(PI*s(31+j*.39,31.66+j*.39,t));m.eyes.forEach(e=>e.scale.y=1-.91*blink(t,31.47+j*.46))
+    }
     if(idx===20)shot([1.08,1.47,3.25],[-.57,1.44,.05],39);
     else shot([-.65,1.58,2.53],[.68,1.46,0],39);
    }
@@ -419,9 +456,15 @@ export function friends(scene,rig){
    else shot([1.44,2.75,.37],[.95,1.18,-.61],42,-.09);
   }else if(t<46.58){
    let hide=s(40,40.81,t)*(1-s(41.34,42.14,t));person(A,-.53,0);person(B,.68-hide*.89,-.04-hide*.89);
-   if(G.visible){G.position.set(1.83,.09*abs(sin(4*t)),-2.93+s(36.72,38.51,t)*1.22);G.rotation.y=-.19;}
+   if(G.visible){let progress=s(36.72,38.19,t),step=sin(progress*2*PI);
+    G.position.set(1.83,.065*step*step,-2.93+progress*1.22);G.rotation.y=-.19;
+    G.l.rotation.x=step*.27;G.r.rotation.x=-step*.27;G.L.rotation.x=-step*.21-.21*progress;G.R.rotation.x=.21*step-.13*progress;
+    G.head.rotation.y=-.33*s(37.42,38.35,t);G.head.rotation.x=.29*s(37.65,38.45,t);}
    A.head.rotation.y=t<41.6?.75:.44*sin(3*t);
    B.armR.rotation.z=.15+2.05*(s(39,39.34,t)-s(40,40.56,t));B.elbowR.rotation.z=.56*sin(13*t);
+   if(hide>0){stride(B,hide*1.25,abs(sin(PI*hide)));B.body.rotation.x=.32*hide;B.head.rotation.y=.75*hide}
+   A.body.rotation.y=.26*sin(t*3);A.head.rotation.z=.093*cos(t*4);
+   if(idx===29){A.armR.rotation.x=-1.36*s(43.45,44,t);A.elbowR.rotation.x=-.99*s(43.85,44.3,t)}
    if(idx===24)shot([.48,1.95,7.03],[.88,2.06,-.64],39);
    if(idx===24)G.position.x=2.08; if(idx===25){shot([1.44,2.91,1.88],[1.83,3.15,-1.71],41);A.visible=B.visible=false;}
    if(idx===26)shot([.25,1.35,3.51],[.29,1.31,0],42);
@@ -435,12 +478,12 @@ export function friends(scene,rig){
    if(t<48.9)A.visible=false;
    if(arrive>0&&arrive<1){stride(A,3.69*arrive,1);A.rotation.y=PI}
    for(let j=0;j<10;j++){
-    let a=j*PI/5,rad=j===0?2.35-.91*s(50.47,52.1,t)+fall*.66:4.06-1.34*s(46.58,48.64,t);
+    let a=j*PI/5,rad=j===0?2.35-.91*s(50.47,52.1,t)+fall*1.53:4.06-1.34*s(46.58,48.64,t);
     if((t>=50.12&&[1,2,3,4].includes(j))||(idx===33&&[4,5,6,7].includes(j)||idx===32&&j<2))continue;Z.add(j,sin(a)*rad,cos(a)*rad,a+PI,t,j===0?fall:0)
    }
    const prep=s(51.12,51.99,t),recover=s(52.87,53.75,t),coil=prep-hit;
-   B.position.y=-.156*coil+.045*sin(hit*PI);
-   B.position.z=.31*hit-.14*coil;B.legR.rotation.x=.53*coil+.28*hit;B.kneeR.rotation.x=.63*coil;
+   B.position.y=-.156*coil-.095*sin(PI*recover)+.045*sin(hit*PI);
+   B.position.z=.46*hit-.14*coil;B.legR.rotation.x=.53*coil+.28*hit;B.kneeR.rotation.x=.63*coil;
    B.legL.rotation.x=-.71*coil-.48*hit;B.kneeL.rotation.x=.76*coil;
    B.armR.rotation.x=.83*coil-1.76*hit+1.27*recover;
    B.elbowR.rotation.x=-1.93*coil-.41*recover;B.armL.rotation.x=-1.04*prep+.92*hit;

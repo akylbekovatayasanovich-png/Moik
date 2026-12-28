@@ -1,7 +1,7 @@
 name: Lime and friends • Three.js
 on:
   push:
-    branches: [lime-retry-16]
+    branches: [lime-motion]
 permissions:
   contents: read
 env:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [16]
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,9 +24,9 @@ jobs:
         with:
           node-version: 24
       - run: |
-          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+          timeout 120 sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq || true
           sudo apt-get install -y ffmpeg fonts-dejavu-core
-          npm install --prefix "$MC_HOME/three" --no-audit --no-fund three@0.187.0 puppeteer-core@26.3.0
+          npm install --fetch-retries=2 --fetch-timeout=60000 --prefix "$MC_HOME/three" --no-audit --no-fund three@0.187.0 puppeteer-core@26.3.0
       - run: |
           a=$((${{ matrix.part }} * 72))
           b=$((a+71))

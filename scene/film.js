@@ -54,6 +54,20 @@ export async function frame(n){
   ctx.drawImage(renderer.domElement,0,0);
   const fade=ctx.createLinearGradient(0,H*.72,0,H);fade.addColorStop(0,'#08142500');fade.addColorStop(1,'#09132b88');ctx.fillStyle=fade;ctx.fillRect(0,H*.72,W,H*.28);
   let note=t>=3.7&&t<4.95?'100  ×  1':t>=12.38&&t<13.58?'× 3':t>=13.69&&t<15.04?'100 м':t>=15.04&&t<18.75?Math.min(9.58,(t-15.04)*8.75).toFixed(2).replace('.',',')+' с':t>=18.88&&t<21.76?'01:00':t>=30.3&&t<31.68?'5 МИН':t>=35.2&&t<36.65?'Z z z':t>=46.73&&t<48.87?'10 × 1':'';
+  if(t>=13.65&&t<18.87){
+   note='';
+   const u=t-13.65,v=Math.min(1,Math.max(0,(t-14.17)/1.93));
+   ctx.save();ctx.scale(W/1920,H/1080);ctx.translate(960,476);
+   let scale=.81+.19*Math.min(1,u*4)+.044*Math.sin(Math.PI*Math.min(1,Math.max(0,t-16.1)*3));
+   ctx.scale(scale,scale);
+   ctx.fillStyle='#08172bef';ctx.beginPath();ctx.roundRect(-636,-322,1272,644,28);ctx.fill();
+   ctx.textAlign='center';ctx.font='bold 62px "DejaVu Sans"';ctx.fillStyle='#ffdb57';ctx.fillText('УСЭЙН БОЛТ  /  100 М',0,-195);
+   ctx.lineWidth=24;ctx.strokeStyle='#335274';ctx.beginPath();ctx.arc(-377,40,143,0,2*Math.PI);ctx.stroke();
+   ctx.strokeStyle='#6fffd4';ctx.beginPath();ctx.arc(-377,40,143,-Math.PI/2,2*Math.PI*v-Math.PI/2);ctx.stroke();
+   ctx.translate(-377,40);ctx.rotate(v*6.02);ctx.fillStyle='#fff';ctx.fillRect(-8,-117,16,139);ctx.rotate(-v*6.02);ctx.translate(377,-40);
+   ctx.font='bold 185px "DejaVu Sans"';ctx.fillStyle=v===1?'#ffdf51':'#ffffff';ctx.fillText((v*9.58).toFixed(2).replace('.',',')+' с',176,103);
+   ctx.fillStyle='#ffdf51';ctx.fillRect(-555,245,1110*v,12);ctx.restore()
+  }
   if(note){
    ctx.font='bold '+H*.051+'px "DejaVu Sans"';ctx.textAlign='center';ctx.fillStyle='#112035ef';ctx.beginPath();ctx.roundRect(.043*W,H*.063,W*.194,H*.099,H*.017);ctx.fill();
    ctx.fillStyle='#ffdc55';ctx.fillText(note,.14*W,.131*H,W*.173)
