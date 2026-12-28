@@ -15,7 +15,7 @@ s.frame_start=0
 s.frame_end=599
 s.view_settings.look='AgX - Medium High Contrast'
 s.world=b.data.worlds.new('Sky')
-s.world.color=(.24,.32,.46)
+s.world.color=(.12,.16,.23)
 def mat(hexcode,metal=0,rough=.48,grain=0,glow=0):
  m=b.data.materials.new(hexcode);m.use_nodes=True
  n=m.node_tree.nodes;link=m.node_tree.links.new;p=n.get('Principled BSDF')
@@ -63,7 +63,7 @@ def line(points,r,m):
 def ring(x,y,z,r,t,m):
  return line([(x+r*cos(i*pi/32),y+r*sin(i*pi/32),z) for i in range(65)],t,m)
 for j in range(20):box(0,1.9-j*.32,-.07,9,.317,.14,oak)
-for j in range(20):
+for j in range(24):
  z=.1+.2*j
  for x,w in [(-2.66,3.9),(2.66,3.9)] if 5<=j<14 else [(0,9.2)]:box(x,1.84,z,w,.18,.198,oak)
 box(0,2.4,1.9,2,.05,2.1,sky)
@@ -144,7 +144,29 @@ for k in [-1,1]:
  ball(x,-.216,1.616,.104,.133,.082,cream)
  for j in range(3):line([(1.57+.094*k,-.357,2.18),(1.57+.36*k,-.375,2.16+.05*j)],.003,eye)
 ball(1.57,-.377,2.224,.032,.022,.022,pink)
-for j in range(3):ball(1.57+.071*(j-1),-.296,2.447,.021,.017,.055,iron)
+for j in range(3):ball(1.57+.071*(j-1),-.269,2.447,.021,.017,.055,fur)
+for k in [-1,1]:
+ ball(1.57+k*.23,-.261,1.91,.087,.096,.173,fur).rotation_euler.y=-k*.31
+ ball(1.57+k*.18,-.319,1.785,.088,.087,.083,cream)
+for j in range(18):box(0,1.7-j*.34,3.51,10,.337,.12,oak)
+for x in [-3,-1.55,0,1.55,3]:box(x,0,3.366,.16,5,.18,nut)
+for z in [3.05,3.17]:box(0,1.57,z,9,.23,.098,nut)
+for j in range(10):
+ u=-.95+.21*j
+ line([(u,1.48,3.04),(u,1.48,2.92+.07*cos(j*.67))],.005,iron)
+ ball(u,1.48,2.92+.07*cos(j*.67),.032,.032,.043,glow)
+for j in range(9):
+ u=-.57+j*.14
+ for side in [-1,1]:
+  box(side*.635+.04*sin(j),1.56,2.55,.12,.095,.58,red,.04)
+ ball(u,1.56,2.71,.102,.062,.11,red)
+for x in [-1.96,1.8]:
+ rod((x,-.48,.84),(x,-.48,1.04),.083,cream,.1)
+ ring(x,-.48,1.04,.1,.009,blue)
+for j in range(5):
+ ball(-.04+.055*j,-.55,.905,.053,.049,.062,red if j%2 else green)
+box(X,-.051,1.114,.18,.017,.108,blue)
+for j in range(9):ball(X-.08+.02*j,-.065,1.15,.005,.005,.005,cream)
 line([(1.76+.34*sin(t/30),.07,1.61+.007*t) for t in range(70)],.059,fur)
 for x,y,z in [(1.035,-.295,1.55),(.62,-.38,.86)]:
  rod((x,y,z),(x,y,z+.034),.163,cream,.199);ring(x,y,z+.034,.19,.006,brass)
@@ -153,22 +175,26 @@ for x,y,z in [(1.035,-.295,1.55),(.62,-.38,.86)]:
 glass=mat('A4F6DF');p=glass.node_tree.nodes.get('Principled BSDF');p.inputs['Alpha'].default_value=.14
 start=set(s.objects)
 path=[(-.86,-.38,1.46),(-.86,-.38,1.8),(-.81,-.38,1.98),(-.7,-.38,2.09),(-.51,-.38,2.14),(.4,-.38,2.14),(.54,-.38,2.08),(.62,-.38,1.94),(.62,-.38,1.16)]
-line(path,.185,glass)
+def smooth(path):
+ for _ in range(3):
+  path=[path[0]]+[tuple(a[i]*t+c[i]*(1-t) for i in range(3)) for a,c in zip(path,path[1:]) for t in (.75,.25)]+[path[-1]]
+ return path
+line(smooth(path),.185,glass)
 for k in [0,1,4,5,7,8]:
  x,y,z=path[k];r=ring(0,0,0,.185,.017,brass);r.location=(x,y,z)
  if k in [4,5]:r.rotation_euler.y=pi/2
-line([(.38,-.38,2.14),(.83,-.38,2.14),(.98,-.38,2.03),(1,-.38,1.87)],.167,glass)
+line(smooth([(.38,-.38,2.14),(.83,-.38,2.14),(.98,-.38,2.03),(1,-.38,1.87)]),.167,glass)
 rod((.44,-.52,2.12),(.44,-.62,2.12),.106,brass);rod((.44,-.64,2.12),(.66,-.64,2.31),.022,iron);ball(.66,-.64,2.31,.063,.063,.063,red)
 for o in set(s.objects)-start:
  o.hide_render=True;o.keyframe_insert('hide_render',frame=209)
  o.hide_render=False;o.keyframe_insert('hide_render',frame=260)
 def aim(o,target):o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
-for pos,target,power,size,color in [((-3,-3,4),(-1,0,1),420,3,(1,.72,.47)),((2,-2,3),(1,0,1),200,2,(1,.86,.71)),((0,1.42,2),(0,0,1),250,1.3,(.5,.75,1))]:
+for pos,target,power,size,color in [((-3,-3,4),(-1,0,1),310,2,(1,.72,.47)),((2,-2,3),(1,0,1),110,2,(1,.86,.71)),((0,1.42,2),(0,0,1),160,1.3,(.5,.75,1))]:
  b.ops.object.light_add(type='AREA',location=pos);l=b.context.object;l.data.energy=power;l.data.size=size;l.data.color=color;aim(l,target)
 for x in [-1.55,1.55]:
  b.ops.object.light_add(type='POINT',location=(x,.3,2.51));l=b.context.object;l.data.energy=35;l.data.color=(1,.5,.21);l.data.shadow_soft_size=.16
 b.ops.object.camera_add();cam=b.context.object;s.camera=cam;cam.data.sensor_fit='HORIZONTAL';cam.data.lens=42
-for f,pos,target in [(47,(-.53,-2.21,2.04),(-1.16,-.1,1.37)),(291,(.22,-4.47,2.5),(0,0,1.42)),(572,(1.09,-2.1,2.54),(1.31,-.14,2.09))]:
+for f,pos,target in [(47,(-.53,-2.21,2.04),(-1.16,-.1,1.37)),(291,(.1,-5.13,2.55),(.12,0,1.53)),(572,(1.09,-2.18,2.64),(1.25,-.14,2.03))]:
  cam.location=pos;aim(cam,target);cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_euler',frame=f)
 os.makedirs('output',exist_ok=True)
 for f in (47,291,572):
