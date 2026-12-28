@@ -72,7 +72,7 @@ def live(o,f=0,e=900):
 def interval(root,a,z):
  for o in root.children_recursive:live(o,a,z)
 R=random.uniform;pick=random.choice
-soil=mat('612C16',grain=47);grass=mat('99C53B',grain=17);pine=mat('476C1B',grain=28);white=mat('FFF9DC');roof=mat('BC3520',grain=8);glass=mat('5683A0',.32,.21);rock=mat('BAABA0',grain=22);yellow=mat('FFB320',grain=30);water=mat('118AAF',.35,.17,18);neon=mat('62FF59',glow=.65);navy=mat('2C2431',grain=28);rose=mat('F5477C');bark=mat('502714',grain=7)
+soil=mat('612C16',grain=47);grass=mat('99C53B',grain=17);pine=mat('476C1B',grain=28);white=mat('FFF9DC');roof=mat('BC3520',grain=8);glass=mat('5683A0',.32,.21);rock=mat('BAABA0',grain=22);yellow=mat('FFB320',grain=30);water=mat('175C82',.22,.28,12);neon=mat('62FF59',glow=.65);navy=mat('2C2431',grain=28);rose=mat('F5477C');bark=mat('502714',grain=7)
 # garden and carved log facade
 box(0,6.05,-3.3,40,9,6.4,soil);box(0,6.05,-.05,40,9,.1,grass)
 box(0,-.2,-9.85,40,3.5,12,soil)
@@ -135,7 +135,10 @@ for i in range(300):
  o=chip(x,y,z,r);move(o,(t,x,y,z),(t+6,x+.16,y-.13,z+.27),(t+21,x+.51,y-.3,z-3.7));live(o,t,t+22)
 # first timber shelter
 parent=group('Shelter')
-for j in range(14):box(0,1.5,-3.7+j*.266,5.7,.09,.26,pick([nut,nut,bark]))
+boards=[mat(c,grain=8) for c in ['9E4925','AD562E','7A3316','B16337','894421','552A16']]
+for j in range(14):
+ box(0,1.5,-3.7+j*.266,5.7,.09,.26,boards[[1,2,3,0,4,5,2,4,5,0,5,1,5,4][j]],.014)
+ pick([nut,nut,bark])
 for x in [-2.7,2.7]:
  for y in [-1.71,1.3]:box(x,y,-2,.17,.17,3.71,nut)
  box(x,-.2,-.29,.21,3.5,.22,nut)
@@ -175,7 +178,7 @@ def loft(x,y,rows,m,ribs=0,shape=1):
  return o
 def cord(points,r,m):
  for a,c in zip(points,points[1:]):rod(a,c,r,m)
-knit=mat('70412C',rough=.87,grain=65);coat=mat('FFB832',rough=.68);seam=mat('AD621B');boots=mat('AD592E');hood=mat('3F3035');pants=mat('211D28');face=mat('FFCB94',rough=.68)
+knit=mat('70412C',rough=.87,grain=65);coat=mat('FFAC19',rough=.79);seam=mat('AD621B');boots=mat('AD592E');hood=mat('3F3035');pants=mat('211D28');face=mat('FFD08D',rough=.68)
 def actor(old=False):
  global parent
  root=parent=group('Grandmother' if old else 'Builder')
@@ -419,8 +422,19 @@ fog=b.data.materials.new('Sunshaft');fog.use_nodes=True
 n=fog.node_tree.nodes;n.remove(n.get('Principled BSDF'))
 v=n.new('ShaderNodeVolumePrincipled');v.inputs['Density'].default_value=.038;v.inputs['Emission Strength'].default_value=.77;v.inputs['Emission Color'].default_value=(1,.57,.19,1)
 fog.node_tree.links.new(v.outputs[0],n.get('Material Output').inputs['Volume'])
-for x,r in [(-1.43,.031),(-1.26,.098),(-.95,.024)]:
- live(rod((x,-.32,-.61),(x+.86,-.32,-3.85),r,fog),77,307)
+# Feather the shafts in their own radial coordinates
+link=fog.node_tree.links.new
+coords=n.new('ShaderNodeTexCoord')
+sub=n.new('ShaderNodeVectorMath');sub.operation='SUBTRACT';sub.inputs[1].default_value=(.5,.5,.5)
+link(coords.outputs['Generated'],sub.inputs[0])
+mask=n.new('ShaderNodeVectorMath');mask.operation='MULTIPLY';mask.inputs[1].default_value=(2,2,0)
+link(sub.outputs[0],mask.inputs[0])
+dist=n.new('ShaderNodeVectorMath');dist.operation='LENGTH';link(mask.outputs[0],dist.inputs[0])
+fall=n.new('ShaderNodeMapRange');fall.interpolation_type='SMOOTHERSTEP';fall.inputs['To Min'].default_value=1.04;fall.inputs['To Max'].default_value=0
+link(dist.outputs['Value'],fall.inputs['Value']);link(fall.outputs[0],v.inputs['Emission Strength'])
+v.inputs['Density'].default_value=.005
+for x,r in [(-1.48,.121),(-1.19,.228),(-.84,.105)]:
+ live(rod((x,-.32,-.61),(x+1.09,-.32,-3.85),r,fog),77,307)
 for j in range(55):
  x=R(-1.9,.2);z=R(-3.6,-.37)
  live(ball(x,-.48,z,.003,.003,.003,glow),87,263)
@@ -470,16 +484,46 @@ for pos,target,power,col in [((-3,-4,5),(0,3,1),175,(1,.79,.54)),((0,-3,-1),(0,0
 b.ops.object.light_add(type='SPOT',location=(-1.59,-3.88,.79))
 keylight=b.context.object
 aim(keylight,(0,-.22,-2.86))
-keylight.data.energy=582
-keylight.data.color=(1,.77,.51)
-keylight.data.shadow_soft_size=.34
+keylight.data.energy=700
+keylight.data.color=(1,.76,.46)
+keylight.data.shadow_soft_size=.21
 keylight.data.spot_size=.93
 keylight.data.spot_blend=.72
 live(keylight,65,317)
 s.view_settings.look='AgX - Medium High Contrast'
 s.view_settings.look='None'
-s.view_settings.exposure=.23
+s.view_settings.exposure=.17
 s.cycles.samples=16
+# Bounced light and a motivated pool of light on the lower boards
+def lamp(name,kind,pos,target,size,color):
+ b.ops.object.light_add(type=kind,location=pos)
+ o=b.context.object;o.name=name;aim(o,target);o.data.color=color
+ if kind=='AREA':o.data.size=size
+ else:
+  o.data.shadow_soft_size=size;o.data.spot_size=1.35;o.data.spot_blend=.94
+ return o
+def fade(o,vals):
+ for t,w in vals:key(o.data,t,'energy',w)
+wall=lamp('Board bounce','SPOT',(1.36,-.82,-1.84),(.78,1.38,-3.26),.39,(1,.54,.28))
+fade(wall,[(56,0),(105,115),(173,115),(215,32),(286,32),(311,0)])
+hero=lamp('Face bounce','AREA',(-.44,-1.41,-1.82),(0,-.33,-2.37),.85,(1,.78,.5))
+fade(hero,[(62,0),(126,12),(178,12),(243,7),(310,0)])
+rim=lamp('Amber edge','AREA',(-.72,.63,-1.65),(0,-.32,-2.73),.72,(1,.47,.17))
+fade(rim,[(62,0),(119,24),(179,24),(245,9),(310,0)])
+window=lamp('Window fill','AREA',(0,1.88,1.7),(0,4.25,1.6),4.8,(.73,.88,1))
+fade(window,[(0,115),(95,330),(175,330),(222,424),(273,424),(331,135)])
+for f,c in [(0,(1,.84,.64)),(174,(1,.84,.64)),(221,(.53,.74,1)),(285,(.53,.74,1)),(322,(1,.84,.64))]:key(sun.data,f,'color',c)
+for f,vv in [(0,0),(174,0),(227,1),(282,1),(322,0)]:
+ key(window.data,f,'color',(.87-.33*vv,.93-.18*vv,1))
+# small scale water ripples
+n=water.node_tree.nodes;wire=water.node_tree.links.new
+noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=27;noise.inputs['Detail'].default_value=4
+tc=n.new('ShaderNodeTexCoord');mapping=n.new('ShaderNodeMapping')
+mapping.inputs['Scale'].default_value=(1,2.3,1)
+wire(tc.outputs['Generated'],mapping.inputs[0]);wire(mapping.outputs[0],noise.inputs[0])
+for f,y in [(175,0),(314,.29)]:key(mapping.inputs['Location'],f,'default_value',(0,y,0))
+bump=n.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.34;bump.inputs['Distance'].default_value=.038
+wire(noise.outputs[0],bump.inputs['Height']);wire(bump.outputs[0],n.get('Principled BSDF').inputs['Normal'])
 # Real-world size microstructure and ambient contact
 space=group('world texture axes')
 for m in list(b.data.materials):
@@ -528,7 +572,7 @@ for m in list(b.data.materials):
   else:ao.inputs['Color'].default_value=base.default_value
   wire(ao.outputs['Color'],base)
 b.ops.object.camera_add();cam=b.context.object;s.camera=cam;cam.data.sensor_fit='HORIZONTAL';cam.data.lens=46
-for f,x,y,z,u,v,w in [(0,-2.4,-7.4,3.71,-.85,0,-.36),(34,-1.58,-7.56,2.76,-.28,0,-.82),(64,-.44,-7.59,1.47,0,0,-1.21),(103,0,-7,.47,0,0,-1.46),(148,0,-5.62,-1.15,0,0,-1.72),(191,0,-5.36,-1.36,0,0,-1.91),(218,0,-5.8,-.64,0,0,-1.78),(247,0,-6.67,.43,0,0,-1.38),(279,0,-7.31,1.41,0,0,-.65),(306,0,-7.05,.77,0,0,-1),(335,0,-6.13,-.42,0,0,-1.64),(380,-.55,-5.48,-.84,-.38,0,-2.04),(430,1,-6.86,.4,.42,0,-1.42),(492,.51,-7.56,1.22,-.2,0,-.96),(558,3.3,-9.26,2.56,.5,0,-.97),(610,5.13,-9,2.87,1,0,-1.01),(675,-4.22,-7.33,1.78,-1.46,0,-1.31),(729,0,-7.31,1,0,0,-1.19),(764,0,-6.1,1.65,0,0,-1.17),(811,3.41,-7.62,3.33,.7,0,-.77),(847,2.15,-6.21,1.58,.7,0,-.55),(899,5.21,-5.17,1.86,3.1,1.4,.32)]:
+for f,x,y,z,u,v,w in [(0,-2.4,-7.4,3.71,-.85,0,-.36),(34,-1.58,-7.56,2.76,-.28,0,-.82),(64,-.44,-7.59,1.47,0,0,-1.21),(103,0,-7,.47,0,0,-1.46),(148,0,-5.62,-1.47,0,0,-1.76),(191,0,-5.36,-1.36,0,0,-1.91),(218,0,-5.8,-.64,0,0,-1.78),(247,0,-6.67,-.07,0,0,-1.58),(279,0,-7.31,1.41,0,0,-.65),(306,0,-7.05,.77,0,0,-1),(335,0,-6.13,-.42,0,0,-1.64),(380,-.55,-5.48,-.84,-.38,0,-2.04),(430,1,-6.86,.4,.42,0,-1.42),(492,.51,-7.56,1.22,-.2,0,-.96),(558,3.3,-9.26,2.56,.5,0,-.97),(610,5.13,-9,2.87,1,0,-1.01),(675,-4.22,-7.33,1.78,-1.46,0,-1.31),(729,0,-7.31,1,0,0,-1.19),(764,0,-6.1,1.65,0,0,-1.17),(811,3.41,-7.62,3.33,.7,0,-.77),(847,2.15,-6.21,1.58,.7,0,-.55),(899,5.21,-5.17,1.86,3.1,1.4,.32)]:
  cam.location=(x,y,z);aim(cam,(u,v,w));cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_euler',frame=f)
 os.makedirs('output',exist_ok=True)
 s.frame_set(0)
@@ -540,7 +584,7 @@ if 'stills' in sys.argv:
 if 'motion' in sys.argv:
  block=int(sys.argv[-1])
  s.render.use_persistent_data=True
- s.cycles.samples=7;s.cycles.max_bounces=3
- s.render.resolution_x=252;s.render.resolution_y=448
+ s.cycles.samples=8;s.cycles.max_bounces=3
+ s.render.resolution_x=324;s.render.resolution_y=576
  for f in range([144,174,204,234,444,474][block],[174,204,234,264,474,504][block]):
   s.frame_set(f);s.render.filepath=os.path.abspath('output/%03d.png'%f);b.ops.render.render(write_still=True)
