@@ -52,6 +52,16 @@ void main(){
  }
  if(any(isnan(c))||any(isinf(c)))c=vec3(.049,.021,.01);
 c*=max(.43,1.-dark*.105*clamp(1.3-blur*130.,.04,1.)*clamp(24./center,.0,1.));
+
+ if(center<19.){
+  vec2 dp=vec2(.0012,.0021);
+  float a=smoothstep(.028,.108,z(uv0+dp)/center-1.);
+  float b=smoothstep(.027,.115,z(uv0-dp*.66)/center-1.);
+  float l=luminosity(c);
+  c*=mix(vec3(.78,.84,1.09),vec3(1.06,1.026,1.),smoothstep(.12,.19,l));
+  c*=1.-.45*b;
+  c+=vec3(1.,.62,.24)*a*(.19+.94*smoothstep(.018,.33,l))*(1.-smoothstep(7.,19.,center));
+ }
  gl_FragColor=vec4(c*weight,weight);
 }`;
 const glow=common+`
@@ -92,14 +102,14 @@ void main(){
    c+=streak*ray*.033;
  }
  vec2 p=uv-.5;
- c*=exposure*(1.-dot(p,p)*.53);
+ c*=exposure*(1.-dot(p,p)*.32);
  c+=flash*flare;
  c=film(c);
  float l=luminosity(c);
- c=mix(vec3(l),c,1.24);
- c+=vec3(.001,.002,.006)*(1.-l)*(1.-l)*smoothstep(0.,.04,l)+vec3(.018,.006,-.009)*l;
+ c=mix(vec3(l),c,1.15);
+ c+=vec3(.009,.012,.036)*(1.-l)*(1.-l)*smoothstep(0.,.04,l)+vec3(.018,.006,-.009)*l;
  c=pow(max(c,vec3(.0)),vec3(.455));
- c+=(noise(gl_FragCoord.xy+grain)-.5)*.011;
+ c+=(noise(gl_FragCoord.xy+grain)-.5)*.003;
  gl_FragColor=vec4(c,1.);
 }`;
 export function pipeline(renderer,W,H){
