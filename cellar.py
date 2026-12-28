@@ -153,7 +153,7 @@ for j in range(18):
  o=box(x,-.2,-.52,.31,3.49,.16,pick([oak,nut]));move(o,(t,x,2,.87),(t+12,x,-.2,-.52));live(o,t,316)
  o=box(x,-.2,-.036,.31,3.49,.085,grass);live(o,t+11,316)
 # flood
-o=box(0,-.2,-5.4,5.69,3.49,3,water);move(o,(192,0,-.2,-5.4),(254,0,-.2,-4.18));live(o,192,314)
+o=box(0,-.2,-5.4,5.69,3.49,3,water);move(o,(174,0,-.2,-5.4),(206,0,-.2,-4.84),(240,0,-.2,-4.27),(264,0,-.2,-4.02));live(o,174,314)
 for j in range(46):
  t=random.randint(198,266);x=R(-2.7,2.7);y=R(-1.7,1.4)
  o=ball(x,y,-.36,.015,.015,.065,glass);move(o,(t,x,y,-.36),(t+12,x,y,-3.67));live(o,t,t+12)
@@ -244,6 +244,90 @@ g=actor()
 move(g,(0,-2.28,-.45,0),(31,-2.14,-.45,0),(57,-.14,-.31,-3.81),(190,0,-.31,-3.81),(216,0,-.37,-3.83),(255,.03,-.32,-3.72),(285,0,-.32,-3.83),(335,-.26,-.26,-3.84),(390,-.8,-.3,-3.84),(421,1.7,-.24,-3.84),(505,-1.78,-.26,-3.84),(549,-3.4,-.35,-3.84))
 for t,a in [(0,1.84),(32,1.67),(60,0),(190,0),(212,.3),(245,0),(318,-1),(357,0),(391,1),(423,-1),(539,-1)]:key(g,t,'rotation_euler',(.36 if t==212 else 0,0,a))
 interval(g,0,543)
+# Articulated torso, elbows, knees and planted feet
+parts=list(g.children)
+parent=g
+spine=group('Spine',0,0,.757)
+hips={};arms={};knees={};elbows={};feet={}
+for ob in parts:
+ k=1 if ob.location.x>0 else -1
+ if ob.name.startswith('hip'):
+  hips[k]=ob;parent=ob;knees[k]=group('Knee',0,0,-.302)
+  parent=knees[k];feet[k]=group('Ankle',0,0,-.295)
+  for item in list(ob.children):
+   if item==knees[k]:continue
+   if item.type=='MESH' and item.data.name.startswith('Tailored') and max(v.co.z for v in item.data.vertices)>.01:
+    item.hide_viewport=True
+    item.animation_data_clear();item.hide_render=True
+   elif item.scale.z>.4:
+    item.animation_data_clear();item.hide_render=True
+   else:item.parent=feet[k];item.location.z+=.597
+  parent=ob
+  for pivot in [ob,knees[k]]:
+   parent=pivot
+   loft(0,0,[(-.34,.092,.097),(-.29,.096,.105),(-.04,.102,.117),(.035,.099,.108)],pants,shape=.74)
+   rod((k*.096,0,-.315),(k*.102,0,.005),.005,cream)
+  ball(0,0,0,.096,.105,.085,pants)
+  continue
+ ob.parent=spine;ob.location.z-=.757
+ if ob.name.startswith('Head'):head=ob
+ if ob.name.startswith('shoulder'):
+  arms[k]=ob;parent=ob
+  lower=[a for a in ob.children if (a.location.z<-.31 or (a.data.name.startswith('Tailored') and max(v.co.z for v in a.data.vertices)<-.3))]
+  elbows[k]=group('Elbow',0,0,-.315)
+  for a in lower:a.parent=elbows[k];a.location.z+=.315
+  ball(0,0,-.31,.079,.082,.076,coat)
+parent=None
+for part in [g,head,*hips.values(),*arms.values()]:
+ part.animation_data_clear()
+def cue(f,track):
+ for (a,x),(c,y) in zip(track,track[1:]):
+  if f<=c:
+   u=max(0,min(1,(f-a)/(c-a)));return x+(y-x)*u*u*(3-2*u)
+ return track[-1][1]
+for f in range(544):
+ # Travel metres, alternating planted steps
+ walk=f<32 or 311<=f<356 or 380<=f<419 or 445<=f<=522
+ dist=0;speed=0
+ if f<32:x=-2.52+f*.019;dist=f*.019;speed=.019
+ elif f<311:x=cue(f,[(31,-1.931),(57,-.14),(140,0),(217,-.04),(250,.06),(310,0)])
+ elif f<380:x=-min(f-311,45)*.018;dist=-x;speed=.018
+ elif f<445:x=-.81+min(f-380,39)*.064;dist=x+.81;speed=.064
+ else:dist=min(f-445,77)*.059;x=1.686-dist;speed=.059
+ yaw=cue(f,[(0,1.76),(30,1.58),(57,0),(190,-.09),(212,-.44),(245,.07),(300,.02),(311,-1.57),(355,-1.57),(363,0),(380,1.57),(419,1.57),(429,.17),(437,.02),(445,-pi/2),(522,-pi/2),(531,-.08)])
+ stride=.49 if speed>.03 else .265
+ phase=dist/(2*stride)
+ weight=min(1,dist/.20,max(0,(4.543-dist)/.28)) if walk else 0
+ sway=sin(2*pi*phase)*weight
+ bob=.027*weight*cos(4*pi*phase)
+ swim=cue(f,[(0,0),(226,0),(247,1),(292,1),(310,0)])
+ z=cue(f,[(0,0),(31,0),(56,-3.84),(59,-3.89),(66,-3.85),(191,-3.85),(217,-3.85),(237,-3.85),(251,-3.79),(273,-3.86),(310,-3.85)])+swim*.039*sin(f*.28)
+ drop=cue(f,[(0,.022),(32,.022),(54,.008),(59,.135),(69,.025),(191,.023),(206,.076),(224,.047),(250,.021)])+.029*weight-bob
+ key(g,f,'location',(x,-.32-.03*sway,z-drop));key(g,f,'rotation_euler',(0,0,yaw))
+ lean=cue(f,[(0,.13),(31,.16),(58,.39),(70,.08),(130,.02),(188,0),(199,.1),(211,.34),(223,.42),(236,.21),(246,.06),(267,.17),(308,0),(367,-.1),(380,.18),(421,0),(452,.12),(510,.09),(527,.01)])
+ key(spine,f,'rotation_euler',(lean+.016*sin(.135*f),.044*sway+.035*sin(.12*f),.095*sway+.09*swim*sin(.29*f)))
+ nod=cue(f,[(0,.29),(44,.15),(60,.31),(73,-.29),(120,-.14),(145,-.21),(161,-.27),(190,-.17),(197,.24),(208,.29),(230,.17),(247,-.18),(271,-.08),(302,-.12),(330,.1),(370,-.4),(417,-.1),(440,-.28),(477,-.18),(523,.04)])
+ turn=cue(f,[(0,.06),(56,-.32),(77,.24),(136,0),(149,-.28),(162,-.18),(181,.17),(199,-.28),(224,-.23),(245,.22),(263,-.17),(302,0),(355,.24),(391,-.15),(426,-.5),(448,.14),(464,.36),(486,-.12),(502,.32),(537,0)])
+ key(head,f,'rotation_euler',(nod-.34*lean,.025*sin(f*.16),turn-.11*sway))
+ for k in [-1,1]:
+  q=(phase+(.5 if k>0 else 0))%1
+  u=2*q-1
+  dy=(stride*(q*2-.5) if q<.5 else stride*(.5+u-6*u*u+4*u*u))*weight
+  lift=.115*sin(pi*u)**2*weight if q>=.5 else 0
+  h=.597-drop-lift
+  # solve sagittal two-bone chain, with level ankle
+  bend=acos(max(-1,min(1,(dy*dy+h*h-.302**2-.295**2)/(2*.302*.295))))
+  theta=atan2(dy,h)-atan2(.295*sin(bend),.302+.295*cos(bend))
+  key(hips[k],f,'rotation_euler',(theta,0,0));key(knees[k],f,'rotation_euler',(bend,0,0));key(feet[k],f,'rotation_euler',(-theta-bend,0,0))
+  salute=cue(f,[(0,0),(198,0),(209,1),(227,1),(240,0)]) if k<0 else 0
+  stroke=.28*f+k*1.56
+  shoulder=.11-1.24*dy-.96*salute-.54*swim*sin(stroke)-.52*lean
+  spread=.13+.48*salute+swim*(.8+.37*cos(stroke))+.21*lean
+  key(arms[k],f,'rotation_euler',(shoulder,-k*spread,0))
+  key(elbows[k],f,'rotation_euler',(-.15-.35*weight-1.65*salute-swim*(.46+.31*cos(stroke)),k*.41*salute,0))
+for item in g.children_recursive:
+ if item.type=="MESH" and not item.animation_data and not item.hide_render:live(item,0,543)
+
 gr=actor(True);move(gr,(0,0,2,0),(305,0,2,0),(306,4,1.94,0),(860,4,1.94,0),(899,2.9,1.97,0))
 for o in gr.children_recursive:
  if o.type=="MESH":
@@ -368,23 +452,24 @@ l.rotation_euler=(Vector((0,-.3,-2.61))-l.location).to_track_quat('-Z','Y').to_e
 live(l,70,310)
 def aim(o,v):o.rotation_euler=(Vector(v)-o.location).to_track_quat('-Z','Y').to_euler()
 s.world.color=(.088,.115,.16)
-b.ops.object.light_add(type='SUN',location=(-5,-5,7));sun=b.context.object;aim(sun,(0,0,0));sun.data.energy=5;sun.data.angle=.032;sun.data.color=(1,.81,.57)
+b.ops.object.light_add(type='SUN',location=(-5,-5,7));sun=b.context.object;aim(sun,(0,0,0));sun.data.energy=5;sun.data.angle=.123;sun.data.color=(1,.81,.57)
 for f,v in [(0,5),(49,5),(71,4.4),(255,4.4),(275,5)]:key(sun.data,f,'energy',v)
-for pos,target,power,col in [((-3,-4,5),(0,3,1),175,(1,.79,.54)),((0,-3,-1),(0,0,-3),24,(1,.71,.47)),((-1,0,-.69),(0,-.5,-3.8),11,(1,.65,.29))]:
+for pos,target,power,col in [((-3,-4,5),(0,3,1),175,(1,.79,.54)),((0,-3,-1),(0,0,-3),39,(1,.71,.47)),((-1,0,-.69),(0,-.5,-3.8),11,(1,.65,.29))]:
  b.ops.object.light_add(type='AREA',location=pos);l=b.context.object;aim(l,target);l.data.energy=power;l.data.color=col;l.data.shape='DISK';l.data.size=3 if pos[1] else .62
  if not pos[1]:live(l,52,314)
 # directional key casts the character silhouette onto back wall
 b.ops.object.light_add(type='SPOT',location=(-1.59,-3.88,.79))
 keylight=b.context.object
 aim(keylight,(0,-.22,-2.86))
-keylight.data.energy=645
+keylight.data.energy=535
 keylight.data.color=(1,.77,.51)
-keylight.data.shadow_soft_size=.067
+keylight.data.shadow_soft_size=.34
 keylight.data.spot_size=.93
 keylight.data.spot_blend=.72
 live(keylight,65,317)
 s.view_settings.look='AgX - Medium High Contrast'
-s.view_settings.exposure=.24
+s.view_settings.look='None'
+s.view_settings.exposure=.23
 s.cycles.samples=16
 # Real-world size microstructure and ambient contact
 space=group('world texture axes')
@@ -411,22 +496,22 @@ for m in list(b.data.materials):
   return a.outputs[0]
  fine=noise(61 if earth else 42,4,.71)
  bump=n.new('ShaderNodeBump')
- bump.inputs['Strength'].default_value=.61 if earth else .32
+ bump.inputs['Strength'].default_value=.21 if earth else .14
  bump.inputs['Distance'].default_value=.006 if earth else (.0009 if wool else .00035)
  wire(fine,bump.inputs['Height'])
  if p.inputs['Normal'].is_linked:wire(p.inputs['Normal'].links[0].from_socket,bump.inputs['Normal'])
  wire(bump.outputs[0],p.inputs['Normal'])
  base=p.inputs['Base Color']
  if earth:
-  multi=n.new('ShaderNodeMixRGB');multi.blend_type='MIX';multi.inputs[0].default_value=.22
-  wire(noise(3.7,9,.76),multi.inputs[1]);wire(fine,multi.inputs[2])
+  multi=n.new('ShaderNodeMixRGB');multi.blend_type='MIX';multi.inputs[0].default_value=.095
+  wire(noise(3.1,5,.61),multi.inputs[1]);wire(fine,multi.inputs[2])
   ramp=n.new('ShaderNodeValToRGB');cr=ramp.color_ramp
-  colors=['160B09','301914','4C291C','754530'] if m==soil or m.name.startswith('48200D') else (['3E5016','7D962E','A8BD4E','D3DB79'] if m==grass else ['736658','A0907D','B4A796','C8BEAC'])
+  colors=['22120B','301914','4C291C','603623'] if m==soil or m.name.startswith('48200D') else (['3E5016','7D962E','A8BD4E','D3DB79'] if m==grass else ['736658','A0907D','B4A796','C8BEAC'])
   cr.elements.remove(cr.elements[1])
   for j,(t,c) in enumerate(zip([.32,.46,.54,.68],colors)):
    el=cr.elements.new(t) if j else cr.elements[0];el.position=t;el.color=[(int(c[h:h+2],16)/255)**2.2 for h in (0,2,4)]+[1]
   wire(multi.outputs[0],ramp.inputs[0]);wire(ramp.outputs[0],base)
-  relief=n.new('ShaderNodeBump');relief.inputs['Distance'].default_value=.043 if m!=rock else .015;relief.inputs['Strength'].default_value=.58
+  relief=n.new('ShaderNodeBump');relief.inputs['Distance'].default_value=.043 if m!=rock else .015;relief.inputs['Strength'].default_value=.24
   wire(multi.outputs[0],relief.inputs['Height']);wire(bump.outputs[0],relief.inputs['Normal']);wire(relief.outputs[0],p.inputs['Normal'])
  if m in (soil,oak,nut,bark,rock,grass,coat,hood,knit,cream,face,blue,boots,pants):
   ao=n.new('ShaderNodeAmbientOcclusion');ao.samples=4;ao.inputs['Distance'].default_value=.19 if not wool and m!=face else .043
@@ -441,4 +526,12 @@ s.frame_set(0)
 b.ops.wm.save_as_mainfile(filepath=os.path.abspath('output/cellar.blend'),compress=True)
 if 'stills' in sys.argv:
  for f in [10,153,249,495,674,851]:
+  s.frame_set(f);s.render.filepath=os.path.abspath('output/%03d.png'%f);b.ops.render.render(write_still=True)
+
+if 'motion' in sys.argv:
+ block=int(sys.argv[-1])
+ s.render.use_persistent_data=True
+ s.cycles.samples=5;s.cycles.max_bounces=3
+ s.render.resolution_x=252;s.render.resolution_y=448
+ for f in range([144,174,204,234,444,474][block],[174,204,234,264,474,504][block]):
   s.frame_set(f);s.render.filepath=os.path.abspath('output/%03d.png'%f);b.ops.render.render(write_still=True)
