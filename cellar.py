@@ -76,6 +76,7 @@ soil=mat('612C16',grain=47);grass=mat('99C53B',grain=17);pine=mat('476C1B',grain
 # garden and carved log facade
 box(0,6.05,-3.3,40,9,6.4,soil);box(0,6.05,-.05,40,9,.1,grass)
 box(0,-.2,-9.85,40,3.5,12,soil)
+boundary=set(s.objects)
 for side in [-1,1]:
  box(side*8.85,-.2,-1.97,12,3.5,3.76,soil);box(side*8.85,-.2,-.05,12,3.5,.1,grass)
 def chip(x,y,z,r):
@@ -86,6 +87,7 @@ for i in range(3100):
  x=R(-7,7);z=R(-8.8,-.13)
  if abs(x)<2.85 and z>-3.9:continue
  r=R(.004,.065);chip(x,-1.94,z,r)
+sides=set(s.objects)-boundary
 for i in range(22):rod((-4,4.5,.08+i*.154),(4,4.5,.08+i*.154),.091,blue)
 for side in [-1,1]:
  for i in range(22):rod((side*3.88,4.34,.08+i*.154),(side*3.88,8,.08+i*.154),.095,blue)
@@ -344,23 +346,28 @@ for x in [-1.48,1.48]:
  rod((x,1.64,.3),(x,1.64,2),.045,nut);rod((x,1.39,.215),(x,1.6,.215),.204,iron)
 for j in range(44):ball(pick([-1,1])*R(.52,1.42),1.57,R(1.15,1.38),.09,.09,.09,pick([green,red,yellow]))
 interval(parent,266,306);parent=None
+# The second excavation opens a wider bay before the braces arrive.
+bay=group('Extended excavation')
+for o in sides:o.parent=bay
+for f,x in [(0,1),(315,1),(395,1.64),(899,1.64)]:key(bay,f,'scale',(x,1,1))
+boundary=set(s.objects)
 # shoring and structural phases
 def install(o,f,e=900):
  live(o,f,e);x,y,z=o.location;move(o,(f,x+.48,y,z+.6),(f+11,x,y,z))
- ghost=make('cube',(x,y,z),o.scale,neon);ghost.rotation_euler=o.rotation_euler;live(ghost,f-(18 if f<550 else 21),f+10)
-neon.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.28
+ ghost=make('cube',(x,y-.13,z),o.scale,neon);ghost.rotation_euler=o.rotation_euler;live(ghost,f-(25 if f<550 else 21),f+10)
+neon.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.17
 for j in range(7):
- x=-2.43+.81*j;t=456+8*j
+ x=-2.43+.81*j;t=467+8*j
  for h in range(14):install(box(x,1.47,-3.7+.26*h,.804,.11,.257,pick([nut,oak,bark])),t,602)
  install(box(x,1.35,-2,.104,.127,3.6,nut),t+2,601)
  live(rod((x,1.3,-1.5),(x,.2,-3.8),.071,oak),t+8,606)
 for j in range(7):
  x=-2.43+.81*j
- t=456+8*j
+ t=467+8*j
  for u in [x-.40,x+.40]:
-  live(rod((u,1.15,-3.78),(u,1.15,-.14),.016,neon),t-16,t+9)
+  live(rod((u,1.15,-3.78),(u,1.15,-.14),.016,neon),t-25,t+9)
  for z in [-.14,-3.78]:
-  live(rod((x-.4,1.15,z),(x+.4,1.15,z),.016,neon),t-16,t+9)
+  live(rod((x-.4,1.15,z),(x+.4,1.15,z),.016,neon),t-25,t+9)
 for k in [-1,1]:
  for j in range(13):install(box(k*2.79,-.2,-3.69+j*.28,.12,3.5,.277,nut),443 if k<0 else 535,620)
 for j in range(6):
@@ -384,6 +391,7 @@ for j in range(7):
  for k in range(5):
   u=x-.32+k*.16;o=rod((u,-1.964,-.182),(u,-1.939,-.182),.055,navy);live(o,f+11,900)
  install(box(x,-.2,-.021,.812,3.5,.057,grass),f+68)
+for o in set(s.objects)-boundary:o.parent=bay
 # earth texture in world space
 for material,rate in [(soil,11),(grass,18),(rock,9)]:
  n=material.node_tree.nodes
@@ -586,17 +594,18 @@ terrace=group('Garden elevation')
 for ob in list(s.objects):
  if ob.type=='MESH' and not ob.parent and ob.location.y>=2.36 and ob.location.z>=0 and not ob.animation_data:
   ob.parent=terrace
+  if 2.37<ob.location.y<3.85 and ob.location.z<.56:
+   ob.location.z-=1.035;ob.location.y-=1.84
 terrace.location.z=1.32
-terrace.scale=(.97,1,1.09)
+terrace.scale=(1.04,1,1.15)
 box(0,6.1,.63,40,7.55,1.27,soil)
-box(0,6.1,1.277,40,7.55,.09,grass)
-for r in range(8):
- box(0,2.25,.075+r*.155,22,.15,.15,nut if r%2 else oak)
+box(0,6.1,1.277,40,7.55,.09,blue)
+box(0,2.25,.642,22,.15,1.32,blue)
 # Ivy and flowers break up the visible retaining edge.
 for j in range(530):
- x=R(-5.5,5.5);z=R(.27,1.37)
+ x=R(-5.5,5.5);z=R(.08,.43)
  ball(x,2.13,z,.132,.108,.13,pick([green,pine,pine,grass]))
- if j%3==0:ball(x,2.02,z+.06,.045,.038,.043,pick([yellow,rose,white,red]))
+ if j%6==0:ball(x,2.02,z+.06,.045,.038,.043,pick([yellow,rose,white,red]))
 window.location.z+=1.32
 # Camera in metres. Frame line positions are in a 150 x 266.667 measurement grid.
 def spline(t,rows,col):
@@ -621,8 +630,8 @@ dolly=[(120,8.55,-1.12,-.047,74,153,75),(134,8.2,-1.41,-.062,66,149,75),
 track=[(425,7.34,.32,-.15,25.8,139,-.58),(438,7.6,.4,-.16,25.15,139,-.84),
  (444,7.76,.83,-.17,24.8,139,-.82),(452,7.92,.94,-.183,24.05,140,-1.06),
  (462,8.25,.9,-.201,22.7,142,-1.23),(474,8.77,1.02,-.225,20.65,144,-.89),
- (484,9.32,1.04,-.234,19,145,-.26),(494,9.84,1.05,-.24,17.6,146,.36),
- (504,10.26,1.08,-.248,16.8,147,.93),(524,10.97,1.71,-.25,16.1,147,1.12)]
+ (484,9.32,1.04,-.234,19,145,-.48),(494,9.84,1.05,-.24,17.6,146,.19),
+ (504,10.26,1.08,-.248,16.8,147,.81),(524,10.97,1.71,-.25,16.1,147,1.12)]
 for f in [0,103,306,380,558,899]:
  for prop,val in [('shift_y',0),('lens',46)]:key(cam.data,f,prop,val)
 for table in [dolly,track]:
