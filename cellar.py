@@ -72,16 +72,16 @@ def interval(root,a,z):
  for o in s.objects:
   if o.parent==root:live(o,a,z)
 R=random.uniform;pick=random.choice
-soil=mat('71371F',grain=22);grass=mat('99C53B',grain=17);pine=mat('476C1B',grain=28);white=mat('FFF9DC');roof=mat('BC3520',grain=8);glass=mat('5683A0',.32,.21);rock=mat('BAABA0',grain=22);yellow=mat('FFB320',grain=30);water=mat('118AAF',.35,.17,18);neon=mat('62FF59',glow=.65);navy=mat('2C2431',grain=28);rose=mat('F5477C');bark=mat('502714',grain=7)
+soil=mat('612C16',grain=47);grass=mat('99C53B',grain=17);pine=mat('476C1B',grain=28);white=mat('FFF9DC');roof=mat('BC3520',grain=8);glass=mat('5683A0',.32,.21);rock=mat('BAABA0',grain=22);yellow=mat('FFB320',grain=30);water=mat('118AAF',.35,.17,18);neon=mat('62FF59',glow=.65);navy=mat('2C2431',grain=28);rose=mat('F5477C');bark=mat('502714',grain=7)
 # garden and carved log facade
 box(0,6.05,-3.3,40,9,6.4,soil);box(0,6.05,-.05,40,9,.1,grass)
-box(0,-.2,-5.35,40,3.5,3,soil)
+box(0,-.2,-9.85,40,3.5,12,soil)
 for side in [-1,1]:
  box(side*8.85,-.2,-1.97,12,3.5,3.76,soil);box(side*8.85,-.2,-.05,12,3.5,.1,grass)
-for i in range(1100):
- x=R(-7,7);z=R(-5.6,-.13)
+for i in range(2500):
+ x=R(-7,7);z=R(-8.8,-.13)
  if abs(x)<2.85 and z>-3.9:continue
- r=R(.009,.072);ball(x,-1.95,z,r,r*.4,r*.65,pick([nut,bark,oak,soil]))
+ r=R(.012,.095);ball(x,-1.95,z,r,r*.4,r*.65,pick([nut,bark,oak,soil]))
 for i in range(22):rod((-4,4.5,.08+i*.154),(4,4.5,.08+i*.154),.091,blue)
 for side in [-1,1]:
  for i in range(22):rod((side*3.88,4.34,.08+i*.154),(side*3.88,8,.08+i*.154),.095,blue)
@@ -104,10 +104,10 @@ for x in [-2.54,0,2.54]:
  for j in range(21):
   u=(j-10)*.072;ball(x+u,4.11,2.87+.185*cos(2.2*u),.053,.074,.054,white)
   ball(x+u,4.12,.59-.09*cos(16*u),.044,.056,.046,white)
-for j in range(210):
- x=R(-5,5);y=R(2.79,3.8);z=R(.11,.36)
+for j in range(490):
+ x=R(-5,5);y=R(2.79,3.8);z=R(.11,.48)
  ball(x,y,z*.5,.165,.14,z*.68,pick([green,pine,grass]))
- ball(x,y,z,.069,.065,.057,pick([rose,red,yellow,cream]))
+ ball(x,y,z+.07,.069,.065,.057,pick([rose,red,yellow,cream]))
 for x in [-4,-3.6,3.46,3.89,4.3,4.62]:
  h=R(1.25,2.47);rod((x,3,0),(x,3,h),.023,pine)
  for j in range(15):
@@ -119,7 +119,7 @@ for x in [-6,6,8,-8,11]:
 for j in range(95):box(j*.23-11,7,.62,.207,.12,1.36,oak)
 # excavate
 for j in range(12):
- x=-2.6125+j*.475;f=8+abs(j-6)*5
+ x=-2.6125+j*.475;f=-3+abs(j-6)*4
  for z,h,m in [(-1.975,3.75,soil),(-.05,.1,grass)]:
   o=box(x,-.2,z,.475,3.5,h,m);move(o,(f,x,-.2,z),(f+16,x,-.2,z-4));live(o,0,f+17)
 for i in range(300):
@@ -140,7 +140,7 @@ for j in range(18):
  o=box(x,-.2,-.14,.31,3.49,.16,pick([oak,nut]));move(o,(t,x,2,.87),(t+12,x,-.2,-.14));live(o,t,316)
  o=box(x,-.2,-.02,.31,3.49,.08,grass);live(o,t+11,316)
 # flood
-o=box(0,-.2,-5.4,5.69,3.49,3,water);move(o,(192,0,-.2,-5.4),(254,0,-.2,-3.83));live(o,192,314)
+o=box(0,-.2,-5.4,5.69,3.49,3,water);move(o,(192,0,-.2,-5.4),(254,0,-.2,-4.18));live(o,192,314)
 for j in range(46):
  t=random.randint(198,266);x=R(-2.7,2.7);y=R(-1.7,1.4)
  o=ball(x,y,-.36,.015,.015,.065,glass);move(o,(t,x,y,-.36),(t+12,x,y,-3.67));live(o,t,t+12)
@@ -153,8 +153,8 @@ def actor(old=False):
   x=k*.126;leg=rod((x,0,.14),(x,0,.75),.093,navy);boot=ball(x,-.051,.09,.108,.18,.09,bark)
   arm=rod((k*.223,0,1.16),(k*.276,-.065,.81),.088,m)
   hand=ball(k*.276,-.071,.78,.075,.082,.092,skin)
-  for f in list(range(0,55,6))+list(range(297,372,6))+list(range(419,544,6)):
-   v=k*sin(f*pi/12)
+  for f in list(range(0,55,6))+[60]+list(range(297,372,6))+[384]+list(range(419,544,6)):
+   v=0 if f in [60,384] else k*sin(f*pi/12)
    key(leg,f,'rotation_euler',(v*.41,0,0));key(boot,f,'location',(x,-.05+v*.19,.095+.075*max(v,0)))
    key(hand,f,'location',(k*.276,-.07-v*.17,.78+.045*abs(v)));key(arm,f,'rotation_euler',(.17-v*.42,-k*.15,0))
  box(0,0,.946,.447,.343,.612,m,.21)
@@ -175,8 +175,8 @@ def actor(old=False):
  parent=None
  return root
 g=actor()
-move(g,(0,-1.83,-.45,0),(31,-1.51,-.45,0),(57,-.14,-.31,-3.81),(190,0,-.31,-3.81),(216,0,-.37,-3.83),(255,.03,-.32,-3.98),(285,0,-.32,-3.83),(335,-.26,-.26,-3.84),(390,-.8,-.3,-3.84),(421,1.7,-.24,-3.84),(505,-1.78,-.26,-3.84),(549,-3.4,-.35,-3.84))
-for t,a in [(0,1.27),(32,1.27),(60,0),(190,0),(212,.3),(245,0),(318,-1),(357,0),(391,1),(423,-1),(539,-1)]:key(g,t,'rotation_euler',(.58 if t==212 else 0,0,a))
+move(g,(0,-1.83,-.45,0),(31,-1.51,-.45,0),(57,-.14,-.31,-3.81),(190,0,-.31,-3.81),(216,0,-.37,-3.83),(255,.03,-.32,-3.72),(285,0,-.32,-3.83),(335,-.26,-.26,-3.84),(390,-.8,-.3,-3.84),(421,1.7,-.24,-3.84),(505,-1.78,-.26,-3.84),(549,-3.4,-.35,-3.84))
+for t,a in [(0,1.27),(32,1.27),(60,0),(190,0),(212,.3),(245,0),(318,-1),(357,0),(391,1),(423,-1),(539,-1)]:key(g,t,'rotation_euler',(.36 if t==212 else 0,0,a))
 interval(g,0,543)
 gr=actor(True);move(gr,(0,0,2,0),(305,0,2,0),(306,4,1.94,0),(860,4,1.94,0),(899,2.9,1.97,0))
 for o in list(s.objects):
@@ -194,10 +194,10 @@ interval(parent,266,306);parent=None
 # shoring and structural phases
 def install(o,f,e=900):
  live(o,f,e);x,y,z=o.location;move(o,(f,x+.48,y,z+.6),(f+11,x,y,z))
- ghost=make('cube',(x,y,z),o.scale,neon);ghost.rotation_euler=o.rotation_euler;live(ghost,f-6,f+10)
+ ghost=make('cube',(x,y,z),o.scale,neon);ghost.rotation_euler=o.rotation_euler;live(ghost,f-21,f+10)
 neon.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.28
 for j in range(7):
- x=-2.43+.81*j;t=445+12*j
+ x=-2.43+.81*j;t=435+15*j
  for h in range(14):install(box(x,1.47,-3.7+.26*h,.804,.11,.257,pick([nut,oak,bark])),t,602)
  install(box(x,1.35,-2,.104,.127,3.6,nut),t+2,601)
  live(rod((x,1.3,-1.5),(x,.2,-3.8),.071,oak),t+8,606)
@@ -223,17 +223,57 @@ for j in range(7):
  install(box(x,-.2,-.182,.811,3.5,.278,rock),f)
  for k in range(5):
   u=x-.32+k*.16;o=rod((u,-1.964,-.182),(u,-1.939,-.182),.055,navy);live(o,f+11,900)
- install(box(x,-.2,-.021,.812,3.5,.057,grass),f+32)
+ install(box(x,-.2,-.021,.812,3.5,.057,grass),f+68)
+# earth texture in world space
+for material,rate in [(soil,2.9),(grass,4.2),(rock,1.9)]:
+ n=material.node_tree.nodes
+ helper=group('texture space')
+ tc=next(node for node in n if node.type=='TEX_COORD');tc.object=helper
+ sc=next(node for node in n if node.type=='VECT_MATH');sc.inputs[1].default_value=(1,1,1.35)
+ material.node_tree.links.new(tc.outputs['Object'],sc.inputs[0])
+ noise=next(node for node in n if node.type=='TEX_NOISE');noise.inputs['Scale'].default_value=rate;noise.inputs['Detail'].default_value=9
+ ramp=next(node for node in n if node.type=='VALTORGB').color_ramp
+ ramp.elements[0].position=.36;ramp.elements[1].position=.65
+ ramp.elements[0].color=[v*.45 for v in ramp.elements[0].color[:3]]+[1]
+for j in range(160):
+ x=R(-2.83,2.83);h=R(.08,.38)
+ live(rod((x,-1.96,-.07),(x+R(-.07,.07),-1.96,-h),.006,nut),122,270)
+for j in range(12):
+ x=R(-2.65,2.65);y=R(-1.83,1.32)
+ o=ball(x,y,-2.68,.12,.12,.009,cream);live(o,237,274)
+ move(o,(237,x,y,-2.81),(254,x,y,-2.674))
+for j in range(540):
+ x=R(-5,5);y=R(2.5,4);z=R(.14,.51)
+ ball(x,y,z,.042,.045,.06,pick([white,rose,red,yellow,green]))
+for j in range(210):
+ x=pick([-1,1])*R(4.3,7.5);y=R(3.8,6.3);z=R(2.6,5.4)
+ ball(x,y,z,.32,.32,.32,pick([pine,grass,green]))
+for x in [-2.54,0,2.54]:
+ for k in [-1,1]:
+  for j in range(23):ball(x+k*.683,4.083,.71+.085*j,.022,.027,.025,blue)
+ for j in range(15):
+  u=(j-7)*.084
+  rod((x+u,4.08,2.81),(x+u,4.08,2.92+.18*cos(2*u)),.022,white)
+# warm shafts
+fog=b.data.materials.new('Sunshaft');fog.use_nodes=True
+n=fog.node_tree.nodes;n.remove(n.get('Principled BSDF'))
+v=n.new('ShaderNodeVolumePrincipled');v.inputs['Density'].default_value=.026;v.inputs['Emission Strength'].default_value=1.5;v.inputs['Emission Color'].default_value=(1,.57,.19,1)
+fog.node_tree.links.new(v.outputs[0],n.get('Material Output').inputs['Volume'])
+for x,r in [(-1.61,.037),(-1.43,.086),(-1.2,.029)]:
+ live(rod((x,-.32,-.26),(x+1.29,-.32,-3.85),r,fog),77,307)
+for j in range(120):
+ x=R(-1.9,.2);z=R(-3.6,-.37)
+ live(ball(x,-.48,z,.005,.005,.005,glow),87,263)
 # lights
 def aim(o,v):o.rotation_euler=(Vector(v)-o.location).to_track_quat('-Z','Y').to_euler()
-s.world.color=(.32,.44,.61)
+s.world.color=(.21,.29,.42)
 b.ops.object.light_add(type='SUN',location=(-5,-3,9));sun=b.context.object;aim(sun,(0,0,0));sun.data.energy=5;sun.data.angle=.075;sun.data.color=(1,.81,.57)
 for f,v in [(0,5),(49,5),(71,1.4),(255,1.4),(275,5)]:key(sun.data,f,'energy',v)
-for pos,target,power,col in [((-3,-4,5),(0,3,1),450,(1,.79,.54)),((0,-3,-1),(0,0,-3),115,(1,.64,.36)),((-1,0,-.44),(0,-.5,-3.8),165,(1,.65,.29))]:
+for pos,target,power,col in [((-3,-4,5),(0,3,1),275,(1,.79,.54)),((0,-3,-1),(0,0,-3),46,(1,.64,.36)),((-1,0,-.44),(0,-.5,-3.8),70,(1,.65,.29))]:
  b.ops.object.light_add(type='AREA',location=pos);l=b.context.object;aim(l,target);l.data.energy=power;l.data.color=col;l.data.shape='DISK';l.data.size=3 if pos[1] else .62
  if not pos[1]:live(l,52,314)
 b.ops.object.camera_add();cam=b.context.object;s.camera=cam;cam.data.sensor_fit='HORIZONTAL';cam.data.lens=46
-for f,x,y,z,u,v,w in [(0,-2.4,-7.4,3.71,-.85,0,-.36),(34,-1.58,-7.56,2.76,-.28,0,-.82),(64,-.44,-7.59,1.47,0,0,-1.21),(103,0,-7,.47,0,0,-1.46),(148,0,-5.31,-1,0,0,-1.93),(191,0,-4.71,-1.48,0,0,-2.07),(218,0,-5.8,-.64,0,0,-1.78),(247,0,-6.67,.43,0,0,-1.38),(279,0,-7.31,1.41,0,0,-.65),(306,0,-7.05,.77,0,0,-1),(335,0,-6.13,-.42,0,0,-1.64),(380,-.55,-5.48,-.84,-.38,0,-2.04),(430,1,-6.86,.4,.42,0,-1.42),(492,1.7,-8.48,1.51,0,0,-.96),(558,3.3,-9.26,2.56,.5,0,-.97),(610,5.13,-9,2.87,1,0,-1.01),(675,-3.97,-8.04,1.77,-1.27,0,-1.25),(729,0,-7.31,1,0,0,-1.19),(764,0,-6.1,1.65,0,0,-1.17),(811,3.91,-8.37,3.93,.7,0,-.77),(847,4.17,-8.48,3.54,1.41,0,-.72),(899,5.21,-5.17,1.86,3.1,1.4,.32)]:
+for f,x,y,z,u,v,w in [(0,-2.4,-7.4,3.71,-.85,0,-.36),(34,-1.58,-7.56,2.76,-.28,0,-.82),(64,-.44,-7.59,1.47,0,0,-1.21),(103,0,-7,.47,0,0,-1.46),(148,0,-5.55,-.67,0,0,-1.73),(191,0,-5.3,-1.14,0,0,-1.91),(218,0,-5.8,-.64,0,0,-1.78),(247,0,-6.67,.43,0,0,-1.38),(279,0,-7.31,1.41,0,0,-.65),(306,0,-7.05,.77,0,0,-1),(335,0,-6.13,-.42,0,0,-1.64),(380,-.55,-5.48,-.84,-.38,0,-2.04),(430,1,-6.86,.4,.42,0,-1.42),(492,.51,-7.56,1.22,-.2,0,-.96),(558,3.3,-9.26,2.56,.5,0,-.97),(610,5.13,-9,2.87,1,0,-1.01),(675,-3.97,-8.04,1.77,-1.27,0,-1.25),(729,0,-7.31,1,0,0,-1.19),(764,0,-6.1,1.65,0,0,-1.17),(811,3.41,-7.62,3.33,.7,0,-.77),(847,2.5,-6.85,2.63,1.9,0,-.73),(899,5.21,-5.17,1.86,3.1,1.4,.32)]:
  cam.location=(x,y,z);aim(cam,(u,v,w));cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_euler',frame=f)
 os.makedirs('output',exist_ok=True)
 s.frame_set(0)
