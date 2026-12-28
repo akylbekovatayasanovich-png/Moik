@@ -19,6 +19,10 @@ def sound():
    j=round(s*rate);v[j:j+len(y)]=y*.78/max(abs(y))
  t=np.arange(len(v))/rate
  fx+=np.convolve(rng.normal(size=len(v)),np.ones(45)/45,'same')*.035
+ # Muted mechanical relay every 12 frames under narration
+ for j in range(1,duration*2):
+  start=round(j*.5*rate);u=t[:int(rate*.18)]
+  fx[start:start+len(u)]+=.064*np.sin(tau*(84-128*u)*u)*np.exp(-25*u)
  for s in hits:
   j=round(s*rate);u=t[:rate]
   p=98 if s<9 else 740 if s<14 else 235
@@ -41,7 +45,7 @@ co=pt*sz;world=pos+m*co;n=m*norm;base=tint;
 gl_Position=vp*vec4(world,1);
 }""",fragment_shader="""#version 330
 in vec3 co,n,base,world;
-uniform vec3 eye,source;
+uniform vec3 eye,source,foot;
 uniform float power;
 out vec4 color;
 void main(){
@@ -51,6 +55,13 @@ float tex=fract(sin(dot(g,vec3(43.17,31.42,7.13)))*2345.);
 vec3 L=source-world;
 float a=length(L);
 vec3 light=vec3(.56,.67,.9)+vec3(.32,.26,.20)*max(0.,dot(n,normalize(vec3(-1,2,1))))+vec3(1.,.53,.16)*power*(.45+.55*max(0.,dot(n,normalize(L))))/(.35+a*a);
+if(abs(world.y)<.009 && n.y>.9){
+ vec2 q=(world.xz-foot.xz)*vec2(1.2,2.3);
+ float shadow=.53*exp(-dot(q,q)*3.);
+ q=(world.xz-vec2(.74,1.02))*vec2(1.3,1.8);
+ shadow+=.61*exp(-dot(q,q)*4.);
+ light*=1.-shadow;
+}
 vec3 col=base*light*(.89+.21*tex);
 col+=vec3(.12,.28,.4)*pow(max(0.,1.-abs(dot(n,normalize(eye-world)))),4.);
 if(base.r>1.||base.b>1.)col=base;
@@ -111,7 +122,7 @@ def frame(t):
  run=max(0,min(1,(t-6.02)/2.22));z=-4+4.65*run;x=-.42
  phase=run*6
  step=(2/pi)*asin(sin(pi*phase))
- leap=ease((t-15.48)/.35)*(1-ease((t-15.83)/.39))
+ leap=ease((t-15.92)/.38)*(1-ease((t-16.30)/.36))
  y=.053*step**2+.014*sin(5*t)+.32*leap
  lit=t<3.05 or t>=15
  glow=ease((t-12.48)/.90)
@@ -128,10 +139,10 @@ def frame(t):
     X=a*1.55
     box(X,Y+.61,j,.15,1.32,.16,wood)
     for h in [1.28,1.87]:box(X,Y+h,j,.51,.12,.51,ink)
-    box(X,Y+1.57,j,.37,.49,.37,gold if lit else 0x38425c)
+    box(X,Y+1.57,j,.37,.49,.37,gold if (lit or (3.05<=t<4.9 and (j!=-3 or a<0))) else 0x38425c)
     for u in [-.18,.18]:box(X+u,Y+1.58,j+.19,.04,.53,.04,wood)
  # courier
- box(x,.012,z,.82,.014,.44,0x48303b)
+ 
  for a in [-1,1]:
   # Stance foot travels back at world speed. Swing foot clears the deck.
   stride=a*step*.382
@@ -166,16 +177,19 @@ def frame(t):
  for a in [-1,1]:
   face(.4*a,0,0,.11,.34,.27,0xe88b31)
   face(.18*a,-.038,.362,.215,.16*blink+.008,.03,0xfff8de)
-  u=.17*a+.041*sin(t*2)
-  face(u,-.039,.384,.113,.164*blink+.009,.02,ink)
-  if blink>.5:face(u-.023,-.005,.4,.04,.043,.012,0xffffff)
+  look=ease((t-7.83)/.4)*(1-ease((t-14)/.6))
+  u=.17*a+.038*sin(t*2)*(1-look)+.051*look
+  face(u,-.039-.017*look,.384,.113,.164*blink+.009,.02,ink)
+  if blink>.5:face(u-.023,-.005-.017*look,.4,.04,.043,.012,0xffffff)
   face(.18*a,.073+.049*worry,.411,.235,.049,.038,ink,-a*(worry*.36-.12))
   face(.257*a,-.153,.363,.108,.042,.023,0xe27658)
+ for j in range(3):
+   face(a*(.214+.048*j),-.135-.036*(j%2),.382,.019,.019,.013,0xa54a32)
  face(0,-.227,.365,.16,.036+.079*worry+.032*leap,.025,ink)
  if worry<.3:face(.095,-.204,.372,.06,.039,.023,ink)
  # clockwork helper
  X=.74;Z=1.02;h=.46+.045*sin(t*5)+.37*glow
- box(X,.02,Z,.55,.02,.43,0x432e36)
+ 
  box(X,h,Z,.52,.43,.45,0xb56023)
  box(X,h+.34,Z,.71,.44,.54,0xf59939)
  box(X,h+.34,Z+.276,.6,.29,.044,ink)
@@ -187,18 +201,23 @@ def frame(t):
  for a in [-1,1]:box(X+a*.05,h+.014,Z+.247,.1,.13,.042,blue if glow>.47 else 0x591e2c)
  box(X,h-.066,Z+.25,.1,.08,.05,blue if glow>.47 else 0x591e2c)
  box(1.26,.16,.42,.47,.32,.53,ink);box(1.26,.55,.42,.09,.57,.1,0xaaaacc,.41);box(1.26,.84,.55,.28,.13,.13,0xe13326)
+ # Wind vanes on the helper
+ for a in [-1,1]:
+  for j in range(3):
+   box(X+a*(.39+.095*j),h+.25+(.04+.045*j)*sin(15*t)*glow,Z-.085,.092,.08+.067*j,.05,0xe09739 if j<2 else blue,0,0,a*.31*sin(t*15))
  for j in range(185):
   box((j*7.13)%8-4,((j*3.67-t*3)%6)-1,j*2.13%14-9,.012,.094,.012,0x709bc3,0,0,-.18)
  for j in range(54):
   u=(t-12.91-j*.031)
   if 0<u<1.4:box(X+u*cos(j*2.4),h+u*(2.8+j%4*.32)-2*u*u,Z+u*sin(j*2.4),.052,.052,.052,gold,u,j)
- shots=[(0,(.42,1.46,-1.7),(-.37,1.52,-4)),(1.28,(-2.65,3,1.8),(0,1,-4)),(2.48,(.61,1.36,-1.67),(1.55,1.58,-3)),(3.25,(.01,1.74,-2.45),(x,1.68,z)),(4,(3.27,4.35,7.3),(0,.1,2)),(5.61,(.48,1.12,-1.53),(x,1.53,z)),(6,(-1.23,.94,z+3.45),(x,1.08,z)),(8.1,(.91,1.8,2.62),(x,1.56,z)),(9.63,(-.22,1.53,2.92),(.91,.72,1)),(10.33,(1.31,.76,2.46),(X,.69,Z)),(11.91,(.55,.39,2.02),(X,h+.07,Z)),(13.22,(.34,.97,3.79),(.08,1.2,.9)),(14.51,(-3.38,3.8,7.61),(0,.16,3.6)),(16.15,(.38,1.23,4.16),(.05,1.33,.8))]
+ shots=[(0,(.42,1.46,-1.7),(-.37,1.52,-4)),(1.48,(-2.65,3,1.8),(0,1,-4)),(2.48,(.61,1.36,-1.67),(1.55,1.58,-3)),(3.38,(.01,1.74,-2.45),(x,1.68,z)),(4,(3.27,4.35,7.3),(0,.1,2)),(5.52,(.48,1.12,-1.53),(x,1.53,z)),(6,(-1.23,.94,z+3.45),(x,1.08,z)),(8.1,(.91,1.8,2.62),(x,1.56,z)),(9.46,(-.22,1.53,2.92),(.91,.72,1)),(10.5,(1.31,.76,2.46),(X,.69,Z)),(12,(.55,.39,2.02),(X,h+.07,Z)),(13.5,(.34,.97,3.79),(.08,1.2,.9)),(14.51,(-3.38,3.8,7.61),(0,.16,3.6)),(15.94,(.38,1.31,4.88),(.05,1.31,.8))]
  s,e,p=next(a for a in reversed(shots) if t>=a[0])
  u=t-s;P=np.array(p);E=P+(np.array(e)-P)*(.99-.115*ease(u/1.5))+[.08*sin(u*2),.018*sin(5*t),0]
  f=unit(P-E);right=unit(np.cross(f,[0,1,0]));up=np.cross(right,f)
  V=np.eye(4);V[:3,:3]=[right,up,-f];V[:3,3]=-V[:3,:3]@E
  vp=np.array([[1.22,0,0,0],[0,2.17,0,0],[0,0,-1.003,-.16],[0,0,-1,0]])@V
  prog['vp'].write(vp.T.astype('f4').tobytes());prog['eye'].value=tuple(E)
+ prog['foot'].value=(x,0,z)
  prog['source'].value=(X,h,1.94) if t>9 else (x+.8,2,z+1.23)
  prog['power'].value=.042+glow*.13 if t>9 else .98 if lit else .49
  fb.clear(.095,.154,.32);buf.write(np.array(B,'f4').tobytes());vao.render(instances=len(B))
