@@ -1,0 +1,62 @@
+name: Lime and friends • Three.js
+on:
+  push:
+    branches: [lime-friends]
+permissions:
+  contents: read
+env:
+  MC_HOME: /tmp/minecraft
+  MC_CHROME: /usr/bin/google-chrome
+  MC_CHROME_ARGS: --no-sandbox
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          npm install --prefix "$MC_HOME/three" --no-audit --no-fund three@0.187.0 puppeteer-core@26.3.0
+      - run: |
+          a=$((${{ matrix.part }} * 72))
+          b=$((a+71))
+          if [ "$b" -gt 1431 ]; then b=1431; fi
+          node scripts/mc.mjs render scene --samples 1 --frames "$a-$b"
+          test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 scene/out/part.mp4)" = "$((b-a+1))"
+          mv scene/out/part.mp4 clip-${{ matrix.part }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip-${{ matrix.part }}
+          path: clip-*.mp4
+          retention-days: 2
+  assemble:
+    needs: frames
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        reel: [0,1,2,3]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clip-*
+          merge-multiple: true
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          a=$((${{ matrix.reel }} * 5))
+          for ((i=a;i<a+5;i++));do echo "file clip-$i.mp4";done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy reel-${{ matrix.reel }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ matrix.reel }}
+          path: reel-*.mp4
