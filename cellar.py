@@ -69,8 +69,7 @@ def live(o,f=0,e=900):
  for t,h in [(f-1,True),(f,False),(e-1,False),(e,True)]:key(o,t,'hide_render',h)
  return o
 def interval(root,a,z):
- for o in s.objects:
-  if o.parent==root:live(o,a,z)
+ for o in root.children_recursive:live(o,a,z)
 R=random.uniform;pick=random.choice
 soil=mat('612C16',grain=47);grass=mat('99C53B',grain=17);pine=mat('476C1B',grain=28);white=mat('FFF9DC');roof=mat('BC3520',grain=8);glass=mat('5683A0',.32,.21);rock=mat('BAABA0',grain=22);yellow=mat('FFB320',grain=30);water=mat('118AAF',.35,.17,18);neon=mat('62FF59',glow=.65);navy=mat('2C2431',grain=28);rose=mat('F5477C');bark=mat('502714',grain=7)
 # garden and carved log facade
@@ -96,8 +95,12 @@ for x in [-2.54,0,2.54]:
  for a in [-.61,0,.61]:box(x+a,4.12,1.68,.055,.11,1.97,cream)
  for z in [.65,2.28,2.69,2.83]:box(x,4.1,z,1.54,.21,.079,white)
  for k in [-1,1]:
-  for j in range(12):
-   u=x+k*(.39+.072*cos(j*.5));ball(u,4.148,.77+.128*j,.149,.03,.13,cream)
+  for j in range(7):
+   u=x+k*(.15+.065*j)
+   for t in range(16):
+    z=.73+t*.096
+    rod((u+.065*k*sin(t*.2),4.125,z),(u+.065*k*sin((t+1)*.2),4.125,z+.098),.033,cream if j%2 else fur)
+   box(u,4.15,2.49,.061,.051,.36,cream if j%2 else fur)
   for j in range(25):ball(x+k*.706,4.15,.67+.084*j,.055,.05,.056,white)
   rod((x+k*.33,4,.66),(x+k*.33,4,.88),.108,oak)
   for j in range(9):ball(x+k*.33+R(-.12,.12),4,R(.87,1.08),.05,.06,.052,pick([red,green]))
@@ -132,55 +135,113 @@ for x in [-2.7,2.7]:
  for y in [-1.71,1.3]:box(x,y,-2,.17,.17,3.71,nut)
  box(x,-.2,-.29,.21,3.5,.22,nut)
 for x in [-1.77,1.75]:box(x,1.24,-2,.17,.19,3.7,nut)
-for j in range(6):box(1.35,.95,-3.72+j*.237,1.08,.49,.224,oak)
-for j in range(3):box(-1.43,-.2,-3.77+j*.14,.87,.59,.12,nut)
+for j in range(6):box(2.35,.95,-3.72+j*.237,.65,.49,.224,nut)
+for x in [-1.81,-1.08]:
+ box(x,-.2,-3.56,.038,.63,.465,iron)
+for x in [-1.42,0,1.42]:
+ for j in range(14):rod((x,1.409,-3.7+j*.266),(x,1.43,-3.7+j*.266),.018,iron)
+for x in [-2.22,1.12]:box(x,1.34,-1.98,.155,.17,3.65,bark)
+for j in range(3):box(-1.43,-.2,-3.77+j*.14,.87,.59,.129,nut,.025)
 interval(parent,48,316);parent=None
 for j in range(18):
  x=-2.72+.32*j;t=52+3*j
- o=box(x,-.2,-.14,.31,3.49,.16,pick([oak,nut]));move(o,(t,x,2,.87),(t+12,x,-.2,-.14));live(o,t,316)
- o=box(x,-.2,-.02,.31,3.49,.08,grass);live(o,t+11,316)
+ o=box(x,-.2,-.52,.31,3.49,.16,pick([oak,nut]));move(o,(t,x,2,.87),(t+12,x,-.2,-.52));live(o,t,316)
+ o=box(x,-.2,-.036,.31,3.49,.085,grass);live(o,t+11,316)
 # flood
 o=box(0,-.2,-5.4,5.69,3.49,3,water);move(o,(192,0,-.2,-5.4),(254,0,-.2,-4.18));live(o,192,314)
 for j in range(46):
  t=random.randint(198,266);x=R(-2.7,2.7);y=R(-1.7,1.4)
  o=ball(x,y,-.36,.015,.015,.065,glass);move(o,(t,x,y,-.36),(t+12,x,y,-3.67));live(o,t,t+12)
 # character local rig
+# Tailored silhouettes and moving pivots
+def loft(x,y,rows,m,ribs=0,shape=1):
+ count=96 if ribs else 32
+ verts=[];faces=[]
+ for j,(z,w,d) in enumerate(rows):
+  for i in range(count):
+   a=i*tau/count;v=1+.017*cos(ribs*a) if ribs else 1
+   verts.append((x+w*v*copysign(abs(cos(a))**shape,cos(a)),y+d*v*copysign(abs(sin(a))**shape,sin(a)),z))
+   if j:
+    k=j*count+i;l=j*count+(i+1)%count;faces.append((k-count,l-count,l,k))
+ faces.extend([tuple(reversed(range(count))),tuple(range(len(verts)-count,len(verts)))])
+ d=b.data.meshes.new('Tailored');d.from_pydata(verts,[],faces);d.materials.append(m)
+ for p in d.polygons:p.use_smooth=True
+ o=b.data.objects.new('Tailored',d);s.collection.objects.link(o);o.parent=parent
+ return o
+def cord(points,r,m):
+ for a,c in zip(points,points[1:]):rod(a,c,r,m)
+knit=mat('70412C',rough=.87,grain=65);coat=mat('FFB832',rough=.68);seam=mat('AD621B');boots=mat('AD592E');hood=mat('3F3035');pants=mat('211D28');face=mat('FFCB94',rough=.68)
 def actor(old=False):
  global parent
  root=parent=group('Grandmother' if old else 'Builder')
- m=rose if old else yellow
+ m=rose if old else coat
  for k in [-1,1]:
-  x=k*.126;leg=rod((x,0,.14),(x,0,.75),.093,navy);boot=ball(x,-.051,.09,.108,.18,.09,bark)
-  arm=rod((k*.223,0,1.16),(k*.276,-.065,.81),.088,m)
-  hand=ball(k*.276,-.071,.78,.075,.082,.092,skin)
-  for f in list(range(0,55,6))+[60]+list(range(297,372,6))+[384]+list(range(419,544,6)):
-   v=0 if f in [60,384] else k*sin(f*pi/12)
-   key(leg,f,'rotation_euler',(v*.41,0,0));key(boot,f,'location',(x,-.05+v*.19,.095+.075*max(v,0)))
-   key(hand,f,'location',(k*.276,-.07-v*.17,.78+.045*abs(v)));key(arm,f,'rotation_euler',(.17-v*.42,-k*.15,0))
- box(0,0,.946,.447,.343,.612,m,.21)
- for j in range(5):ball(0,0,.772+j*.089,.246,.198,.084,m)
- box(0,-.19,.96,.063,.028,.59,navy)
- ball(0,0,1.235,.267,.214,.103,navy)
- box(-.095,-.207,1.08,.109,.059,.37,navy,.11)
- ball(0,0,1.51,.311,.286,.31,skin)
+  leg=parent=group('hip',k*.114,0,.757)
+  loft(0,0,[(-.613,.086,.096),(-.58,.09,.102),(-.32,.096,.112),(-.29,.099,.113),(-.015,.106,.129),(.049,.095,.115)],pants,shape=.68)
+  rod((k*.096,0,-.54),(k*.104,0,-.005),.006,white)
+  loft(0,-.044,[(-.754,.105,.165),(-.728,.111,.172),(-.703,.11,.17)],bark,shape=.54)
+  loft(0,-.042,[(-.707,.109,.164),(-.672,.11,.16),(-.626,.098,.141),(-.61,.09,.116)],boots,shape=.61)
+  rod((0,0,-.69),(0,0,-.539),.094,boots)
+  parent=root;arm=parent=group('shoulder',k*.225,0,1.22)
+  ball(0,0,-.05,.085,.091,.105,m)
+  for j in range(4):
+   z=-.08-j*.118
+   loft(0,0,[(z-.118,.076,.082),(z-.1,.088,.093),(z-.037,.089,.093),(z,.078,.085)],m)
+   rod((0,0,z-.123),(0,0,z-.115),.078,seam)
+  ball(0,0,-.598,.042,.054,.069,face)
+  for l in range(4):ball(k*.009,-.035+l*.022,-.65+.005*l,.016,.014,.035,face)
+  ball(-k*.036,-.029,-.599,.017,.022,.04,face)
+  parent=root
+  for f in list(range(0,55,6))+[60,144,154,167,192,215,243,263,287]+list(range(297,372,6))+[384]+list(range(419,544,6)):
+   v=k*sin(f*pi/12) if f<55 or 297<=f<372 or f>410 else 0
+   if f==154:v=.18*k
+   key(leg,f,'rotation_euler',(v*.48,0,0));key(arm,f,'rotation_euler',(-v*.43+.08,-k*(1.34 if 215<=f<=263 else .14),0))
+ for j in range(5):
+  z=.619+j*.127;w=.232-.003*j
+  loft(0,0,[(z,w-.01,.167),(z+.012,w,.182),(z+.095,w,.183),(z+.127,w-.01,.17)],m,shape=.74)
+  if j:rod((0,0,z-.004),(0,0,z+.003),.17,seam)
+ box(0,-.185,.935,.104,.032,.614,hood,.11)
+ rod((0,-.206,.65),(0,-.206,1.175),.005,iron)
+ box(0,.189,.98,.37,.24,.548,bark,.22)
  for k in [-1,1]:
-  ball(k*.115,-.268,1.49,.029,.022,.048,eye);ball(k*.12,-.29,1.51,.008,.006,.008,white)
-  ball(k*.117,-.261,1.565,.052,.014,.011,bark)
-  ball(k*.295,0,1.485,.05,.043,.065,skin)
- ball(0,-.286,1.429,.033,.027,.026,skin);ball(0,-.262,1.377,.039,.011,.009,eye)
- ball(0,.025,1.728,.356,.343,.303,red if old else bark)
- for j in range(44):
-  a=j*pi/22;ball(.324*cos(a),.318*sin(a),1.699,.037,.036,.162,red if old else nut)
- if old:box(0,0,.598,.54,.41,.73,rose,.16)
+  cord([(k*.177,-.128,.89),(k*.182,-.148,1.12),(k*.17,-.106,1.253),(k*.17,.184,1.235)],.034,bark)
+  rod((k*.096,-.177,.93),(k*.093,-.182,1.19),.006,cream)
+  rod((k*.125,-.161,.71),(k*.17,-.144,.83),.009,seam)
+  rod((k*.155,-.106,1.291),(0,-.207,1.114),.064,hood)
+ ball(0,.021,1.263,.217,.195,.095,hood)
+ rod((0,0,1.21),(0,0,1.43),.102,face)
+ head=parent=group('Head',0,0,1.33)
+ loft(0,0,[(0,.081,.09),(.018,.15,.144),(.063,.192,.177),(.117,.209,.194),(.245,.217,.202),(.35,.201,.19),(.42,.14,.14)],face,shape=.79)
+ ball(0,.082,.249,.227,.176,.222,bark)
+ for k in [-1,1]:
+  ball(k*.206,0,.123,.033,.034,.05,face)
+  ball(k*.072,-.196,.21,.018,.014,.03,eye);ball(k*.077,-.21,.22,.004,.004,.006,white)
+  rod((k*.026,-.203,.258),(k*.133,-.18,.251),.012,eye)
+  ball(k*.201,-.055,.228,.021,.039,.079,bark)
+  if old:
+   cord([(k*.092+.082*cos(a*.19635),-.215,.19+.082*sin(a*.19635)) for a in range(33)],.008,iron)
+ cord([(.039*t,-.198,.109+.013*t*t) for t in [-1,-.5,0,.5,1]],.005,eye)
+ if not old:
+  for j in range(4):
+   for i in range(-8,9):
+    x=(i+.45*(j%2))*.02;z=.034+.014*j+.054*(x/.16)**2
+    y=-.19*(1-(abs(x)/.208)**2.53)**.395+max(0,.062-z)*.78
+    rod((x,y,z),(x+.004,y-.004,z+.008),.0025,knit)
+ hat=red if old else knit
+ loft(0,.015,[(.265,.243,.239),(.34,.25,.241),(.407,.24,.226),(.465,.214,.2),(.518,.16,.152),(.549,.093,.091),(.561,.01,.01)],hat,24)
+ loft(0,.015,[(.269,.247,.241),(.279,.258,.25),(.354,.256,.248),(.361,.245,.244)],hat,32)
+ for f,r in [(0,.24),(50,.09),(90,0),(150,-.18),(184,.29),(223,-.12),(331,.24),(442,-.15)]:key(head,f,'rotation_euler',(-.12 if f>50 else .18,0,r))
+ parent=root
+ if old:loft(0,0,[(.22,.32,.27),(.7,.26,.22),(1.12,.26,.23)],rose)
  parent=None
  return root
 g=actor()
-move(g,(0,-1.83,-.45,0),(31,-1.51,-.45,0),(57,-.14,-.31,-3.81),(190,0,-.31,-3.81),(216,0,-.37,-3.83),(255,.03,-.32,-3.72),(285,0,-.32,-3.83),(335,-.26,-.26,-3.84),(390,-.8,-.3,-3.84),(421,1.7,-.24,-3.84),(505,-1.78,-.26,-3.84),(549,-3.4,-.35,-3.84))
-for t,a in [(0,1.27),(32,1.27),(60,0),(190,0),(212,.3),(245,0),(318,-1),(357,0),(391,1),(423,-1),(539,-1)]:key(g,t,'rotation_euler',(.36 if t==212 else 0,0,a))
+move(g,(0,-2.28,-.45,0),(31,-2.14,-.45,0),(57,-.14,-.31,-3.81),(190,0,-.31,-3.81),(216,0,-.37,-3.83),(255,.03,-.32,-3.72),(285,0,-.32,-3.83),(335,-.26,-.26,-3.84),(390,-.8,-.3,-3.84),(421,1.7,-.24,-3.84),(505,-1.78,-.26,-3.84),(549,-3.4,-.35,-3.84))
+for t,a in [(0,1.84),(32,1.67),(60,0),(190,0),(212,.3),(245,0),(318,-1),(357,0),(391,1),(423,-1),(539,-1)]:key(g,t,'rotation_euler',(.36 if t==212 else 0,0,a))
 interval(g,0,543)
 gr=actor(True);move(gr,(0,0,2,0),(305,0,2,0),(306,4,1.94,0),(860,4,1.94,0),(899,2.9,1.97,0))
-for o in list(s.objects):
- if o.parent==gr:
+for o in gr.children_recursive:
+ if o.type=="MESH":
   for t,h in [(0,True),(268,False),(306,True),(862,False)]:key(o,t,'hide_render',h)
 parent=group('Stall')
 for j in range(15):
@@ -225,7 +286,7 @@ for j in range(7):
   u=x-.32+k*.16;o=rod((u,-1.964,-.182),(u,-1.939,-.182),.055,navy);live(o,f+11,900)
  install(box(x,-.2,-.021,.812,3.5,.057,grass),f+68)
 # earth texture in world space
-for material,rate in [(soil,2.9),(grass,4.2),(rock,1.9)]:
+for material,rate in [(soil,11),(grass,18),(rock,9)]:
  n=material.node_tree.nodes
  helper=group('texture space')
  tc=next(node for node in n if node.type=='TEX_COORD');tc.object=helper
@@ -233,14 +294,14 @@ for material,rate in [(soil,2.9),(grass,4.2),(rock,1.9)]:
  material.node_tree.links.new(tc.outputs['Object'],sc.inputs[0])
  noise=next(node for node in n if node.type=='TEX_NOISE');noise.inputs['Scale'].default_value=rate;noise.inputs['Detail'].default_value=9
  ramp=next(node for node in n if node.type=='VALTORGB').color_ramp
- ramp.elements[0].position=.36;ramp.elements[1].position=.65
- ramp.elements[0].color=[v*.45 for v in ramp.elements[0].color[:3]]+[1]
+ ramp.elements[0].position=.28;ramp.elements[1].position=.71
+ ramp.elements[0].color=[v*(.24 if material==soil else 1.45) for v in ramp.elements[0].color[:3]]+[1]
 for j in range(160):
  x=R(-2.83,2.83);h=R(.08,.38)
  live(rod((x,-1.96,-.07),(x+R(-.07,.07),-1.96,-h),.006,nut),122,270)
 for j in range(12):
  x=R(-2.65,2.65);y=R(-1.83,1.32)
- o=ball(x,y,-2.68,.12,.12,.009,cream);live(o,237,274)
+ o=ball(x,y,-2.68,.063,.063,.004,glass);live(o,237,274)
  move(o,(237,x,y,-2.81),(254,x,y,-2.674))
 for j in range(540):
  x=R(-5,5);y=R(2.5,4);z=R(.14,.51)
@@ -257,23 +318,57 @@ for x in [-2.54,0,2.54]:
 # warm shafts
 fog=b.data.materials.new('Sunshaft');fog.use_nodes=True
 n=fog.node_tree.nodes;n.remove(n.get('Principled BSDF'))
-v=n.new('ShaderNodeVolumePrincipled');v.inputs['Density'].default_value=.026;v.inputs['Emission Strength'].default_value=1.5;v.inputs['Emission Color'].default_value=(1,.57,.19,1)
+v=n.new('ShaderNodeVolumePrincipled');v.inputs['Density'].default_value=.038;v.inputs['Emission Strength'].default_value=.64;v.inputs['Emission Color'].default_value=(1,.57,.19,1)
 fog.node_tree.links.new(v.outputs[0],n.get('Material Output').inputs['Volume'])
-for x,r in [(-1.61,.037),(-1.43,.086),(-1.2,.029)]:
- live(rod((x,-.32,-.26),(x+1.29,-.32,-3.85),r,fog),77,307)
+for x,r in [(-1.89,.066),(-1.61,.138),(-1.33,.048)]:
+ live(rod((x,-.32,-.61),(x+1.29,-.32,-3.85),r,fog),77,307)
 for j in range(120):
  x=R(-1.9,.2);z=R(-3.6,-.37)
  live(ball(x,-.48,z,.005,.005,.005,glow),87,263)
 # lights
+# verge, grass blades and excavation markers
+def blades(zone,a,z):
+ verts=[];faces=[]
+ for _ in range(8700):
+  x=R(*zone);y=R(-1.94,1.54);h=R(.016,.087)
+  i=len(verts);verts.extend([(x-.009,y,0),(x+.009,y,0),(x+R(-.022,.022),y+.012,h)]);faces.append((i,i+1,i+2))
+ d=b.data.meshes.new('Grass');d.from_pydata(verts,[],faces)
+ for m in [pine,grass,green]:d.materials.append(m)
+ for p in d.polygons:p.material_index=pick([0,1,1,1,2])
+ o=b.data.objects.new('Verge',d);s.collection.objects.link(o);live(o,a,z)
+blades((-5,-2.86),0,900);blades((2.86,5),0,900);blades((-2.83,2.83),0,18);blades((-2.83,2.83),117,313)
+for x in [-2.84,2.84]:
+ for y in [-1.83,1.46]:
+  live(box(x,y,.167,.068,.068,.334,oak),0,54)
+  live(rod((x,y,.186),(x,y,.216),.055,white),0,54)
+ live(rod((x,-1.83,.235),(x,1.46,.235),.011,neon),0,54)
+for j in range(80):
+ x=-5+.124*j;ball(x,2.38,.071,.093,.094,R(.07,.129),pick([nut,rock,oak]))
+for x in [-2.54,0,2.54]:
+ for j in range(12):
+  a=j*tau/12
+  rod((x,3.98,2.83),(x+.177*cos(a),3.98,2.83+.177*sin(a)),.012,white)
+  rod((x+.177*cos(a),3.98,2.83+.177*sin(a)),(x+.177*cos(a+tau/12),3.98,2.83+.177*sin(a+tau/12)),.021,white)
+ for side in [-1,1]:
+  rod((x,4,3.188),(x+side*.8,4,2.886),.024,white)
+  rod((x,4,.36),(x+side*.69,4,.62),.019,white)
+for j in range(260):
+ x=R(-2.8,2.8);z=R(-.51,-.089);r=R(.007,.067)
+ live(ball(x,-1.953,z,r,r*.49,r*.77,pick([oak,nut,bark,soil])),110,316)
+live(box(0,-.2,-.264,5.7,3.498,.39,soil),110,316)
+b.ops.object.light_add(type='AREA',location=(-.8,-1.85,-1.79))
+l=b.context.object;l.data.energy=38;l.data.size=1.48;l.data.color=(1,.74,.47)
+l.rotation_euler=(Vector((0,-.3,-2.61))-l.location).to_track_quat('-Z','Y').to_euler()
+live(l,70,310)
 def aim(o,v):o.rotation_euler=(Vector(v)-o.location).to_track_quat('-Z','Y').to_euler()
 s.world.color=(.21,.29,.42)
 b.ops.object.light_add(type='SUN',location=(-5,-3,9));sun=b.context.object;aim(sun,(0,0,0));sun.data.energy=5;sun.data.angle=.075;sun.data.color=(1,.81,.57)
 for f,v in [(0,5),(49,5),(71,1.4),(255,1.4),(275,5)]:key(sun.data,f,'energy',v)
-for pos,target,power,col in [((-3,-4,5),(0,3,1),275,(1,.79,.54)),((0,-3,-1),(0,0,-3),46,(1,.64,.36)),((-1,0,-.44),(0,-.5,-3.8),70,(1,.65,.29))]:
+for pos,target,power,col in [((-3,-4,5),(0,3,1),490,(1,.79,.54)),((0,-3,-1),(0,0,-3),76,(1,.71,.47)),((-1,0,-.69),(0,-.5,-3.8),70,(1,.65,.29))]:
  b.ops.object.light_add(type='AREA',location=pos);l=b.context.object;aim(l,target);l.data.energy=power;l.data.color=col;l.data.shape='DISK';l.data.size=3 if pos[1] else .62
  if not pos[1]:live(l,52,314)
 b.ops.object.camera_add();cam=b.context.object;s.camera=cam;cam.data.sensor_fit='HORIZONTAL';cam.data.lens=46
-for f,x,y,z,u,v,w in [(0,-2.4,-7.4,3.71,-.85,0,-.36),(34,-1.58,-7.56,2.76,-.28,0,-.82),(64,-.44,-7.59,1.47,0,0,-1.21),(103,0,-7,.47,0,0,-1.46),(148,0,-5.55,-.67,0,0,-1.73),(191,0,-5.3,-1.14,0,0,-1.91),(218,0,-5.8,-.64,0,0,-1.78),(247,0,-6.67,.43,0,0,-1.38),(279,0,-7.31,1.41,0,0,-.65),(306,0,-7.05,.77,0,0,-1),(335,0,-6.13,-.42,0,0,-1.64),(380,-.55,-5.48,-.84,-.38,0,-2.04),(430,1,-6.86,.4,.42,0,-1.42),(492,.51,-7.56,1.22,-.2,0,-.96),(558,3.3,-9.26,2.56,.5,0,-.97),(610,5.13,-9,2.87,1,0,-1.01),(675,-3.97,-8.04,1.77,-1.27,0,-1.25),(729,0,-7.31,1,0,0,-1.19),(764,0,-6.1,1.65,0,0,-1.17),(811,3.41,-7.62,3.33,.7,0,-.77),(847,2.5,-6.85,2.63,1.9,0,-.73),(899,5.21,-5.17,1.86,3.1,1.4,.32)]:
+for f,x,y,z,u,v,w in [(0,-2.4,-7.4,3.71,-.85,0,-.36),(34,-1.58,-7.56,2.76,-.28,0,-.82),(64,-.44,-7.59,1.47,0,0,-1.21),(103,0,-7,.47,0,0,-1.46),(148,0,-5.62,-1.01,0,0,-1.75),(191,0,-5.36,-1.36,0,0,-1.91),(218,0,-5.8,-.64,0,0,-1.78),(247,0,-6.67,.43,0,0,-1.38),(279,0,-7.31,1.41,0,0,-.65),(306,0,-7.05,.77,0,0,-1),(335,0,-6.13,-.42,0,0,-1.64),(380,-.55,-5.48,-.84,-.38,0,-2.04),(430,1,-6.86,.4,.42,0,-1.42),(492,.51,-7.56,1.22,-.2,0,-.96),(558,3.3,-9.26,2.56,.5,0,-.97),(610,5.13,-9,2.87,1,0,-1.01),(675,-3.97,-8.04,1.77,-1.27,0,-1.25),(729,0,-7.31,1,0,0,-1.19),(764,0,-6.1,1.65,0,0,-1.17),(811,3.41,-7.62,3.33,.7,0,-.77),(847,2.5,-6.85,2.63,1.9,0,-.73),(899,5.21,-5.17,1.86,3.1,1.4,.32)]:
  cam.location=(x,y,z);aim(cam,(u,v,w));cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_euler',frame=f)
 os.makedirs('output',exist_ok=True)
 s.frame_set(0)
