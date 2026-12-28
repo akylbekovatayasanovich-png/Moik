@@ -153,7 +153,7 @@ for j in range(3):box(-1.43,-.2,-3.77+j*.14,.87,.59,.129,nut,.025)
 interval(parent,48,316);parent=None
 for j in range(18):
  x=-2.72+.32*j;t=52+3*j
- o=box(x,-.2,-.52,.31,3.49,.16,pick([oak,nut]));move(o,(t,x,2,.87),(t+12,x,-.2,-.52));live(o,t,316)
+ o=box(x,-.2,-.58,.31,3.49,.16,pick([oak,nut]));move(o,(t,x,2,.87),(t+12,x,-.2,-.58));live(o,t,316)
  o=box(x,-.2,-.036,.31,3.49,.085,grass);live(o,t+11,316)
 # flood
 o=box(0,-.2,-5.4,5.69,3.49,3,water);move(o,(182,0,-.2,-5.4),(210,0,-.2,-5.02),(240,0,-.2,-4.39),(264,0,-.2,-4.19));live(o,174,314);pool=o
@@ -296,7 +296,7 @@ for f in range(544):
  elif f<311:x=cue(f,[(31,-1.931),(57,-.14),(140,0),(217,-.04),(250,.06),(310,0)])
  elif f<380:x=-min(f-311,45)*.018;dist=-x;speed=.018
  elif f<445:x=-.81+min(f-380,39)*.064;dist=x+.81;speed=.064
- else:dist=min(f-445,77)*.059;x=1.686-dist;speed=.059
+ else:dist=min(f-445,77)*.059-.22*sin(pi*min(f-445,77)/77);x=1.686-dist;speed=.059
  yaw=cue(f,[(0,1.76),(30,1.58),(57,0),(190,-.09),(212,-.44),(245,.07),(300,.02),(311,-1.57),(355,-1.57),(363,0),(380,1.57),(419,1.57),(429,.17),(437,.02),(445,-pi/2),(522,-pi/2),(531,-.08)])
  stride=.49 if speed>.03 else .265
  phase=dist/(2*stride)
@@ -347,13 +347,20 @@ interval(parent,266,306);parent=None
 # shoring and structural phases
 def install(o,f,e=900):
  live(o,f,e);x,y,z=o.location;move(o,(f,x+.48,y,z+.6),(f+11,x,y,z))
- ghost=make('cube',(x,y,z),o.scale,neon);ghost.rotation_euler=o.rotation_euler;live(ghost,f-21,f+10)
+ ghost=make('cube',(x,y,z),o.scale,neon);ghost.rotation_euler=o.rotation_euler;live(ghost,f-(18 if f<550 else 21),f+10)
 neon.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.28
 for j in range(7):
- x=-2.43+.81*j;t=435+15*j
+ x=-2.43+.81*j;t=456+8*j
  for h in range(14):install(box(x,1.47,-3.7+.26*h,.804,.11,.257,pick([nut,oak,bark])),t,602)
  install(box(x,1.35,-2,.104,.127,3.6,nut),t+2,601)
  live(rod((x,1.3,-1.5),(x,.2,-3.8),.071,oak),t+8,606)
+for j in range(7):
+ x=-2.43+.81*j
+ t=456+8*j
+ for u in [x-.40,x+.40]:
+  live(rod((u,1.15,-3.78),(u,1.15,-.14),.016,neon),t-16,t+9)
+ for z in [-.14,-3.78]:
+  live(rod((x-.4,1.15,z),(x+.4,1.15,z),.016,neon),t-16,t+9)
 for k in [-1,1]:
  for j in range(13):install(box(k*2.79,-.2,-3.69+j*.28,.12,3.5,.277,nut),443 if k<0 else 535,620)
 for j in range(6):
@@ -468,7 +475,7 @@ for x in [-2.54,0,2.54]:
 for j in range(430):
  x=R(-2.8,2.8);z=R(-.51,-.089);r=R(.007,.067)
  live(chip(x,-1.944,z,r*.86),110,316)
-live(box(0,-.2,-.264,5.7,3.498,.39,mat("48200D",grain=38)),110,316)
+live(box(0,-.2,-.295,5.7,3.498,.45,mat("48200D",grain=38)),110,316)
 b.ops.object.light_add(type='AREA',location=(-.8,-1.85,-1.79))
 l=b.context.object;l.data.energy=5;l.data.size=1.1;l.data.color=(1,.74,.47)
 l.rotation_euler=(Vector((0,-.3,-2.61))-l.location).to_track_quat('-Z','Y').to_euler()
@@ -574,6 +581,66 @@ for m in list(b.data.materials):
 b.ops.object.camera_add();cam=b.context.object;s.camera=cam;cam.data.sensor_fit='HORIZONTAL';cam.data.lens=46
 for f,x,y,z,u,v,w in [(0,-2.4,-7.4,3.71,-.85,0,-.36),(34,-1.58,-7.56,2.76,-.28,0,-.82),(64,-.44,-7.59,1.47,0,0,-1.21),(103,0,-7,.47,0,0,-1.46),(148,0,-5.62,-1.47,0,0,-1.76),(191,0,-5.36,-1.36,0,0,-1.91),(218,0,-5.8,-.64,0,0,-1.78),(247,0,-6.67,-.07,0,0,-1.58),(279,0,-7.31,1.41,0,0,-.65),(306,0,-7.05,.77,0,0,-1),(335,0,-6.13,-.42,0,0,-1.64),(380,-.55,-5.48,-.84,-.38,0,-2.04),(430,1,-6.86,.4,.42,0,-1.42),(492,.51,-7.56,1.22,-.2,0,-.96),(558,3.3,-9.26,2.56,.5,0,-.97),(610,5.13,-9,2.87,1,0,-1.01),(675,-4.22,-7.33,1.78,-1.46,0,-1.31),(729,0,-7.31,1,0,0,-1.19),(764,0,-6.1,1.65,0,0,-1.17),(811,3.41,-7.62,3.33,.7,0,-.77),(847,2.15,-6.21,1.58,.7,0,-.55),(899,5.21,-5.17,1.86,3.1,1.4,.32)]:
  cam.location=(x,y,z);aim(cam,(u,v,w));cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_euler',frame=f)
+# Raised garden behind the cutaway. All facade elements remain in the 3D scene.
+terrace=group('Garden elevation')
+for ob in list(s.objects):
+ if ob.type=='MESH' and not ob.parent and ob.location.y>=2.36 and ob.location.z>=0 and not ob.animation_data:
+  ob.parent=terrace
+terrace.location.z=1.32
+terrace.scale=(.97,1,1.09)
+box(0,6.1,.63,40,7.55,1.27,soil)
+box(0,6.1,1.277,40,7.55,.09,grass)
+for r in range(8):
+ box(0,2.25,.075+r*.155,22,.15,.15,nut if r%2 else oak)
+# Ivy and flowers break up the visible retaining edge.
+for j in range(530):
+ x=R(-5.5,5.5);z=R(.27,1.37)
+ ball(x,2.13,z,.132,.108,.13,pick([green,pine,pine,grass]))
+ if j%3==0:ball(x,2.02,z+.06,.045,.038,.043,pick([yellow,rose,white,red]))
+window.location.z+=1.32
+# Camera in metres. Frame line positions are in a 150 x 266.667 measurement grid.
+def spline(t,rows,col):
+ for i,(a,c) in enumerate(zip(rows,rows[1:])):
+  if t>c[0]:continue
+  u=(t-a[0])/(c[0]-a[0]);p=rows[max(i-1,0)];q=rows[min(i+2,len(rows)-1)]
+  m=(c[col]-p[col])/(c[0]-p[0]);n=(q[col]-a[col])/(q[0]-a[0])
+  if (c[col]-a[col])*(a[col]-p[col])<=0:m=0
+  if (q[col]-c[col])*(c[col]-a[col])<=0:n=0
+  return (1-u*u*(3-2*u))*a[col]+u*u*(3-2*u)*c[col]+u*(1-u)*(c[0]-a[0])*((1-u)*m-u*n)
+ return rows[-1][col]
+# time, distance, height, pitch, grass edge, nominal hat crown, screen x
+dolly=[(120,8.55,-1.12,-.047,74,153,75),(134,8.2,-1.41,-.062,66,149,75),
+ (144,7.92,-1.55,-.067,56,145,75),(154,7.62,-1.6,-.084,42,139,74),
+ (164,7.39,-1.62,-.10,28,135,73),(174,7.25,-1.66,-.107,17,132,72),
+ (186,7.18,-1.68,-.109,11,130,72),(195,7.2,-1.68,-.107,11,130,72),
+ (204,7.23,-1.65,-.105,15,132,72),(214,7.29,-1.6,-.104,23,135,71),
+ (224,7.39,-1.52,-.108,37,141,70),(234,7.55,-1.29,-.13,52,146,70),
+ (244,7.82,-1.13,-.158,68,152,70),(254,8.16,-.93,-.19,88,159,71),
+ (264,8.55,-.56,-.223,107,168,72),(278,8.76,1.24,-.245,123,175,74)]
+# Walk: translate right as the camera retreats, uncovering the shoring.
+track=[(425,7.34,.32,-.15,25.8,139,-.58),(438,7.6,.4,-.16,25.15,139,-.84),
+ (444,7.76,.83,-.17,24.8,139,-.82),(452,7.92,.94,-.183,24.05,140,-1.06),
+ (462,8.25,.9,-.201,22.7,142,-1.23),(474,8.77,1.02,-.225,20.65,144,-.89),
+ (484,9.32,1.04,-.234,19,145,-.26),(494,9.84,1.05,-.24,17.6,146,.36),
+ (504,10.26,1.08,-.248,16.8,147,.93),(524,10.97,1.71,-.25,16.1,147,1.12)]
+for f in [0,103,306,380,558,899]:
+ for prop,val in [('shift_y',0),('lens',46)]:key(cam.data,f,prop,val)
+for table in [dolly,track]:
+ for f in range(table[0][0],table[-1][0]+1):
+  D,H,P,A,B,X=[spline(f,table,i) for i in range(1,7)]
+  def v(y,z):return -tan(atan2(z-H,D+y)-P)
+  crown=v(-.32,-1.98)
+  dep=(D-.32)*cos(P)+(-1.98-H)*sin(P)
+  if table is dolly:
+   F=(B-A)/(crown-v(-1.95,.005))
+   cx=(75-X)*dep/F
+  else:
+   F=dep*A
+   cx=X
+  key(cam,f,'location',(cx,-D,H))
+  key(cam,f,'rotation_euler',(pi/2+P,0,0))
+  key(cam.data,f,'lens',F*36/150)
+  key(cam.data,f,'shift_y',(B-F*crown-400/3)/150)
 os.makedirs('output',exist_ok=True)
 s.frame_set(0)
 b.ops.wm.save_as_mainfile(filepath=os.path.abspath('output/cellar.blend'),compress=True)
