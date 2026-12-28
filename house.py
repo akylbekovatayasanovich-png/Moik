@@ -1,6 +1,7 @@
 # Cutaway after the initial pour, frames 900 onwards
 s.frame_end=3756
 s.frame_set(899)
+initial_objects=set(s.objects)
 parent=None
 random.seed(71)
 def show(o,start,end=3800):
@@ -211,3 +212,6 @@ for t,x,z,d,h,dx in shots:
  cam.location=(x+dx,-d,h);aim(cam,(x,0,z))
  cam.keyframe_insert('location',frame=t);cam.keyframe_insert('rotation_euler',frame=t)
  key(cam.data,t,'lens',46);key(cam.data,t,'shift_y',0)
+for ob in set(s.objects)-initial_objects:
+ if ob.type=='MESH' and not ob.animation_data:
+  show(ob,900)

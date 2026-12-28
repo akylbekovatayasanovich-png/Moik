@@ -3,6 +3,7 @@ exec(compile(open('cellar.py').read(),'cellar.py','exec'))
 a,z=map(int,sys.argv[-2:])
 if a>=900:
  exec(compile(open('house.py').read(),'house.py','exec'))
+if "save_project" in sys.argv:b.ops.wm.save_as_mainfile(filepath=os.path.abspath("output/complete.blend"),compress=True)
 s.render.use_persistent_data=True
 s.cycles.samples=5
 s.cycles.max_bounces=3
