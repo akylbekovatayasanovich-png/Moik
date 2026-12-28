@@ -1,0 +1,60 @@
+import * as T from 'three';
+import {pipeline} from './lens.js';
+import {lights} from './stage.js';
+const params=new URLSearchParams(location.search),W=+params.get('w'),H=W*9/16,limit=+params.get('samples');
+const renderer=new T.WebGLRenderer({alpha:false,antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
+renderer.setSize(W,H);document.body.appendChild(renderer.domElement);
+const gl=renderer.getContext();console.log(gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+const lens=pipeline(renderer,W,H),cam=new T.PerspectiveCamera(42,16/9,.036,510);
+const story=await fetch('./story.json').then(r=>r.json());
+const bridge=story.scene==='bridge';
+const captions=story.captions||[];
+const overlay=document.createElement('canvas');overlay.width=W;overlay.height=H;
+const ctx=overlay.getContext('2d');
+const setups=bridge?[[0,'bridge','bridge','cave']]:[
+ [0,'surface','opening','day'],[3.375,'dig','dig','mine'],[7,'deep','fall','cave'],[9.375,'deep','hill','cave'],[15.75,'deep','rise','cave'],
+ [17.125,'chase','chase','cave'],[22.25,'surface','blast','day'],[22.75,'surface','flight','sun'],[25.25,'surface','ending','day'],[28.8,'title','title','title']
+];
+const breaks=bridge?story.beats.map(b=>Math.round(b.t[0]*24)):[0,14,38,64,71,81,126,142,153,160,168,182,219,225,274,291,312,329,378,394,411,426,456,464,482,504,516,528,534,546,606,625,643,675,691];
+const accents=bridge?story.sounds.flatMap(e=>[e.t].flat().map(t=>Math.round(t*24))):[72,82,92,100,108,115,121,126,131,135,138,145,228,240,349,365,414,421,446,473,499,506,514,610,621,648,653,659,667];
+let active;
+export async function frame(n){
+ let [_,file,id,kind]=setups.findLast(a=>Math.round(a[0]*24)<=n);
+ if(active?.id!==id){
+  if(active){active.rig.key.shadow.dispose();active.scene.clear();renderer.renderLists.dispose()}
+  let scene=new T.Scene(),rig=lights(scene,kind),module=await import('./'+file+'.js'),update=module[id](scene,rig);
+  active={id,scene,rig,update};
+ }
+ let {scene,update,rig}=active;
+ const hard=breaks.includes(n),hit=accents.includes(n);
+ const fast=(n>=65&&n<153)||(n>=168&&n<195)||(n>=215&&n<247)||(n>=308&&n<318)||(n>=375&&n<553)||(n>=604&&n<632);
+ let count=Math.min(limit,n>=691?4:(fast?14:6));
+ for(let i=0;i<count;i++){
+  // Centred short shutter, staying on the correct side of each cut.
+  let phase=(i+.5)/count;
+  let shutter=(n>=538&&n<=545)?.115:fast?.224:.37;
+  let t=(n+(count===1?0:hard||hit?phase*shutter*.56:(phase-.5)*shutter))/24;
+  rig.start();cam.userData.aperture=.15;cam.near=.036;cam.far=510;update(t,cam,rig);
+  if(rig.dome)rig.dome.position.copy(cam.position);
+  if(count>1){
+   // Deterministic subpixel strata within the film gate.
+   cam.projectionMatrix.elements[8]+=(phase-.5)*1.48/W;
+   cam.projectionMatrix.elements[9]+=(((i*5%count)+.5)/count-.5)*1.48/H;
+   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+  }
+  lens.sample(scene,cam,rig.opts,i,count)
+ }
+ lens.finish(rig.opts,n);
+ if(gl.isContextLost())throw Error('GPU context lost');
+ const line=captions.find(([a,b])=>a<=n/24 && n/24<b);
+ if(line){
+  ctx.drawImage(renderer.domElement,0,0);
+  ctx.font='bold '+Math.round(H*.067)+'px "DejaVu Sans",sans-serif';ctx.textAlign='center';
+  ctx.lineWidth=H*.012;ctx.strokeStyle='#141122';ctx.lineJoin='round';
+  ctx.fillStyle=line[2].toUpperCase()===line[2]?'#ffdb57':'#fff';
+  ctx.strokeText(line[2],W/2,H*.91,W*.86);ctx.fillText(line[2],W/2,H*.91,W*.86);
+  return overlay.toDataURL('image/jpeg',.965).split(',')[1]
+ }
+ return renderer.domElement.toDataURL('image/jpeg',.965).split(',')[1]
+}

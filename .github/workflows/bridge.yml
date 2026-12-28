@@ -1,0 +1,63 @@
+name: Three bridge via mc.mjs
+on:
+  push:
+    branches: [skill-three-bridge]
+permissions:
+  contents: read
+env:
+  MC_HOME: /tmp/minecraft
+  MC_CHROME: /usr/bin/google-chrome
+  MC_CHROME_ARGS: --no-sandbox
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        part: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          npm install --prefix "$MC_HOME/three" --no-audit --no-fund three@0.187.0 puppeteer-core@26.3.0
+          a=$((${{ matrix.part }} * 51))
+          node scripts/mc.mjs render scene --samples 1 --frames "$a-$((a+50))"
+          mv scene/out/part.mp4 clip-${{ matrix.part }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip-${{ matrix.part }}
+          path: clip-*.mp4
+          retention-days: 1
+  finish:
+    needs: frames
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clip-*
+          merge-multiple: true
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 -m venv .venv
+          .venv/bin/pip install numpy pillow
+          export MC_PY="$PWD/.venv/bin/python"
+          node scripts/mc.mjs sound scene
+          mkdir -p scene/out
+          for i in {0..7}; do echo "file clip-$i.mp4"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -i scene/assets/audio/mix.wav -c:v copy -c:a aac -b:a 320k -movflags faststart -t 17 scene/out/final.mp4
+          node scripts/mc.mjs check scene
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bridge-final
+          path: scene/out/

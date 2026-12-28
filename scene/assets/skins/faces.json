@@ -1,0 +1,567 @@
+{
+ "bram": {
+  "eyes": [
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "iris": [
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "brows": [
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    6,
+    2
+   ]
+  ],
+  "mouth": [
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    6
+   ]
+  ],
+  "lid": "#f2b084",
+  "face_origin_in_skin": [
+   8,
+   8
+  ],
+  "coords": "[x, y] inside the 8x8 face, x to the right as you look at the face, y down"
+ },
+ "captain": {
+  "eyes": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "iris": [
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "brows": [
+   [
+    0,
+    2
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    6,
+    2
+   ],
+   [
+    7,
+    2
+   ]
+  ],
+  "mouth": [
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    6
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    3,
+    7
+   ],
+   [
+    4,
+    7
+   ],
+   [
+    5,
+    7
+   ]
+  ],
+  "lid": "#a3ad9c",
+  "glow": "the red eyes (iris pixels) glow: give them an emission of about 4",
+  "nose": "a protruding 2x4x2-pixel nose box, centre of the face, rows 3-6",
+  "face_origin_in_skin": [
+   8,
+   8
+  ],
+  "coords": "[x, y] inside the 8x8 face, x to the right as you look at the face, y down"
+ },
+ "ember": {
+  "eyes": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "iris": [
+   [
+    2,
+    4
+   ],
+   [
+    5,
+    4
+   ]
+  ],
+  "brows": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "mouth": [
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    6
+   ]
+  ],
+  "lid": "#f8cba8",
+  "face_origin_in_skin": [
+   8,
+   8
+  ],
+  "coords": "[x, y] inside the 8x8 face, x to the right as you look at the face, y down"
+ },
+ "gus": {
+  "eyes": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "iris": [
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "brows": [
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    6,
+    2
+   ]
+  ],
+  "mouth": [
+   [
+    3,
+    7
+   ],
+   [
+    4,
+    7
+   ]
+  ],
+  "lid": "#d98f70",
+  "extra": "his walrus moustache is a separate 3D piece: 10x3x2 pixels, over rows 4.5-7, sticking out 1 pixel on each side of the head",
+  "face_origin_in_skin": [
+   8,
+   8
+  ],
+  "coords": "[x, y] inside the 8x8 face, x to the right as you look at the face, y down"
+ },
+ "mentor": {
+  "eyes": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "iris": [
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "brows": [
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    6,
+    2
+   ]
+  ],
+  "mouth": [
+   [
+    3,
+    7
+   ],
+   [
+    4,
+    7
+   ]
+  ],
+  "lid": "#d98f70",
+  "extra": "his walrus moustache is a separate 3D piece: 10x3x2 pixels, over rows 4.5-7, sticking out 1 pixel on each side of the head",
+  "face_origin_in_skin": [
+   8,
+   8
+  ],
+  "coords": "[x, y] inside the 8x8 face, x to the right as you look at the face, y down"
+ },
+ "milo": {
+  "eyes": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "iris": [
+   [
+    2,
+    4
+   ],
+   [
+    5,
+    4
+   ]
+  ],
+  "brows": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "mouth": [
+   [
+    2,
+    6
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "lid": "#dd9f74",
+  "face_origin_in_skin": [
+   8,
+   8
+  ],
+  "coords": "[x, y] inside the 8x8 face, x to the right as you look at the face, y down"
+ },
+ "hero": {
+  "eyes": [
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    6,
+    4
+   ]
+  ],
+  "iris": [
+   [
+    2,
+    4
+   ],
+   [
+    5,
+    4
+   ]
+  ],
+  "brows": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "mouth": [
+   [
+    2,
+    6
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    4,
+    6
+   ],
+   [
+    5,
+    5
+   ]
+  ],
+  "lid": "#dd9f74",
+  "face_origin_in_skin": [
+   8,
+   8
+  ],
+  "coords": "[x, y] inside the 8x8 face, x to the right as you look at the face, y down"
+ },
+ "raider": {
+  "eyes": [
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ],
+   [
+    6,
+    3
+   ]
+  ],
+  "iris": [
+   [
+    2,
+    3
+   ],
+   [
+    5,
+    3
+   ]
+  ],
+  "brows": [
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    6,
+    2
+   ]
+  ],
+  "mouth": [
+   [
+    2,
+    6
+   ],
+   [
+    5,
+    6
+   ]
+  ],
+  "lid": "#a7ab9c",
+  "nose": "a protruding 2x4x2-pixel nose box, centre of the face, rows 3-6",
+  "face_origin_in_skin": [
+   8,
+   8
+  ],
+  "coords": "[x, y] inside the 8x8 face, x to the right as you look at the face, y down"
+ }
+}
