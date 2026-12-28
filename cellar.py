@@ -363,16 +363,76 @@ for j in range(430):
  live(chip(x,-1.944,z,r*.86),110,316)
 live(box(0,-.2,-.264,5.7,3.498,.39,mat("48200D",grain=38)),110,316)
 b.ops.object.light_add(type='AREA',location=(-.8,-1.85,-1.79))
-l=b.context.object;l.data.energy=21;l.data.size=1.1;l.data.color=(1,.74,.47)
+l=b.context.object;l.data.energy=5;l.data.size=1.1;l.data.color=(1,.74,.47)
 l.rotation_euler=(Vector((0,-.3,-2.61))-l.location).to_track_quat('-Z','Y').to_euler()
 live(l,70,310)
 def aim(o,v):o.rotation_euler=(Vector(v)-o.location).to_track_quat('-Z','Y').to_euler()
-s.world.color=(.21,.29,.42)
-b.ops.object.light_add(type='SUN',location=(-5,-3,9));sun=b.context.object;aim(sun,(0,0,0));sun.data.energy=5;sun.data.angle=.075;sun.data.color=(1,.81,.57)
-for f,v in [(0,5),(49,5),(71,1.4),(255,1.4),(275,5)]:key(sun.data,f,'energy',v)
-for pos,target,power,col in [((-3,-4,5),(0,3,1),490,(1,.79,.54)),((0,-3,-1),(0,0,-3),50,(1,.71,.47)),((-1,0,-.69),(0,-.5,-3.8),29,(1,.65,.29))]:
+s.world.color=(.088,.115,.16)
+b.ops.object.light_add(type='SUN',location=(-5,-5,7));sun=b.context.object;aim(sun,(0,0,0));sun.data.energy=5;sun.data.angle=.032;sun.data.color=(1,.81,.57)
+for f,v in [(0,5),(49,5),(71,4.4),(255,4.4),(275,5)]:key(sun.data,f,'energy',v)
+for pos,target,power,col in [((-3,-4,5),(0,3,1),175,(1,.79,.54)),((0,-3,-1),(0,0,-3),14,(1,.71,.47)),((-1,0,-.69),(0,-.5,-3.8),11,(1,.65,.29))]:
  b.ops.object.light_add(type='AREA',location=pos);l=b.context.object;aim(l,target);l.data.energy=power;l.data.color=col;l.data.shape='DISK';l.data.size=3 if pos[1] else .62
  if not pos[1]:live(l,52,314)
+# directional key casts the character silhouette onto back wall
+b.ops.object.light_add(type='SPOT',location=(-1.63,-3.88,-.64))
+keylight=b.context.object
+aim(keylight,(0,-.22,-2.86))
+keylight.data.energy=540
+keylight.data.color=(1,.77,.51)
+keylight.data.shadow_soft_size=.067
+keylight.data.spot_size=1.03
+keylight.data.spot_blend=.72
+live(keylight,65,317)
+s.view_settings.look='AgX - Medium High Contrast'
+s.view_settings.exposure=.24
+s.cycles.samples=22
+# Real-world size microstructure and ambient contact
+space=group('world texture axes')
+for m in list(b.data.materials):
+ if not m.use_nodes:continue
+ n=m.node_tree.nodes;p=n.get('Principled BSDF')
+ if not p or m in (glow,neon,iron,water,glass,eye,brass):continue
+ wire=m.node_tree.links.new
+ wool=m in (coat,knit,pants,hood,boots,bark)
+ earth=m in (soil,grass,rock) or m.name.startswith('48200D')
+ p.inputs['Roughness'].default_value=.86 if m!=face else .67
+ p.inputs['Specular IOR Level'].default_value=.13 if m!=face else .2
+ if m==face:
+  p.inputs['Subsurface Weight'].default_value=.065
+  p.inputs['Subsurface Scale'].default_value=.012
+ if wool:
+  p.inputs['Sheen Weight'].default_value=.11
+  p.inputs['Sheen Roughness'].default_value=.86
+ tc=n.new('ShaderNodeTexCoord');tc.object=space
+ src=tc.outputs['Object'] if earth else tc.outputs['Generated']
+ def noise(rate,detail,rough):
+  a=n.new('ShaderNodeTexNoise');wire(src,a.inputs['Vector'])
+  a.inputs['Scale'].default_value=rate;a.inputs['Detail'].default_value=detail;a.inputs['Roughness'].default_value=rough
+  return a.outputs[0]
+ fine=noise(61 if earth else 42,4,.71)
+ bump=n.new('ShaderNodeBump')
+ bump.inputs['Strength'].default_value=.61 if earth else .32
+ bump.inputs['Distance'].default_value=.024 if earth else (.0009 if wool else .00035)
+ wire(fine,bump.inputs['Height'])
+ if p.inputs['Normal'].is_linked:wire(p.inputs['Normal'].links[0].from_socket,bump.inputs['Normal'])
+ wire(bump.outputs[0],p.inputs['Normal'])
+ base=p.inputs['Base Color']
+ if earth:
+  multi=n.new('ShaderNodeMixRGB');multi.blend_type='MIX';multi.inputs[0].default_value=.38
+  wire(noise(3.7,9,.76),multi.inputs[1]);wire(fine,multi.inputs[2])
+  ramp=n.new('ShaderNodeValToRGB');cr=ramp.color_ramp
+  colors=['1C0A04','48200F','773619','A96938'] if m==soil or m.name.startswith('48200D') else (['3E5016','7D962E','A8BD4E','D3DB79'] if m==grass else ['736658','A0907D','B4A796','C8BEAC'])
+  cr.elements.remove(cr.elements[1])
+  for j,(t,c) in enumerate(zip([.32,.46,.54,.68],colors)):
+   el=cr.elements.new(t) if j else cr.elements[0];el.position=t;el.color=[(int(c[h:h+2],16)/255)**2.2 for h in (0,2,4)]+[1]
+  wire(multi.outputs[0],ramp.inputs[0]);wire(ramp.outputs[0],base)
+  relief=n.new('ShaderNodeBump');relief.inputs['Distance'].default_value=.11 if m!=rock else .015;relief.inputs['Strength'].default_value=.58
+  wire(multi.outputs[0],relief.inputs['Height']);wire(bump.outputs[0],relief.inputs['Normal']);wire(relief.outputs[0],p.inputs['Normal'])
+ if m in (soil,oak,nut,bark,rock,grass,coat,hood,knit,cream,face,blue,boots,pants):
+  ao=n.new('ShaderNodeAmbientOcclusion');ao.samples=4;ao.inputs['Distance'].default_value=.19 if not wool and m!=face else .043
+  if base.is_linked:wire(base.links[0].from_socket,ao.inputs['Color'])
+  else:ao.inputs['Color'].default_value=base.default_value
+  wire(ao.outputs['Color'],base)
 b.ops.object.camera_add();cam=b.context.object;s.camera=cam;cam.data.sensor_fit='HORIZONTAL';cam.data.lens=46
 for f,x,y,z,u,v,w in [(0,-2.4,-7.4,3.71,-.85,0,-.36),(34,-1.58,-7.56,2.76,-.28,0,-.82),(64,-.44,-7.59,1.47,0,0,-1.21),(103,0,-7,.47,0,0,-1.46),(148,0,-5.62,-1.15,0,0,-1.72),(191,0,-5.36,-1.36,0,0,-1.91),(218,0,-5.8,-.64,0,0,-1.78),(247,0,-6.67,.43,0,0,-1.38),(279,0,-7.31,1.41,0,0,-.65),(306,0,-7.05,.77,0,0,-1),(335,0,-6.13,-.42,0,0,-1.64),(380,-.55,-5.48,-.84,-.38,0,-2.04),(430,1,-6.86,.4,.42,0,-1.42),(492,.51,-7.56,1.22,-.2,0,-.96),(558,3.3,-9.26,2.56,.5,0,-.97),(610,5.13,-9,2.87,1,0,-1.01),(675,-4.22,-7.33,1.78,-1.06,0,-1.31),(729,0,-7.31,1,0,0,-1.19),(764,0,-6.1,1.65,0,0,-1.17),(811,3.41,-7.62,3.33,.7,0,-.77),(847,2.15,-6.21,1.58,1.18,0,-.55),(899,5.21,-5.17,1.86,3.1,1.4,.32)]:
  cam.location=(x,y,z);aim(cam,(u,v,w));cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_euler',frame=f)
