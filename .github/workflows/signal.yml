@@ -1,0 +1,25 @@
+name: Signal bridge
+on:
+  push:
+    branches: [voxel-signal]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri fonts-dejavu-core
+          python3 -m venv .venv
+          .venv/bin/pip install moderngl numpy opencv-python-headless pillow
+          LIBGL_ALWAYS_SOFTWARE=1 .venv/bin/python film.py
+          test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 signal.mp4)" = 408
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signal
+          path: signal.mp4
