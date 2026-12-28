@@ -68,6 +68,92 @@ function garden(parent,town){
  }
 }
 
+function sprinter(p){
+ const m=group(p),b=m.body=group(m,0,.72),h=m.head=group(b,0,.824),tone=0x86432c,dark=0x20171b,gold=0xffcf0e;
+ box(b,0x12191d,0,.39,0,.597,.777,.331);
+ box(b,gold,0,.464,0,.545,.676,.372);
+ box(b,tone,0,.82,0,.295,.18,.258);
+ box(b,0x1e764b,0,.759,.194,.24,.046,.018);
+ function label(text,y,w,ht,bg){
+  let c=document.createElement('canvas');c.width=384;c.height=100;let ctx=c.getContext('2d');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,384,100);ctx.fillStyle='#12151b';ctx.font='bold 85px DejaVu Sans';ctx.textAlign='center';ctx.fillText(text,192,82,358);
+  let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+  let mesh=new T.Mesh(new T.PlaneGeometry(w,ht),new T.MeshBasicMaterial({map}));mesh.position.set(0,y,.191);b.add(mesh)
+ }
+ label('JAMAICA',.621,.492,.115,'#ffcc13');label('BOLT',.397,.44,.177,'#ffffff');
+ box(h,tone,0,.29,0,.554,.593,.517);
+ box(h,dark,0,.579,-.026,.571,.103,.497);
+ box(h,dark,0,.425,-.194,.568,.255,.156);
+ box(h,0x321b18,0,.042,.212,.441,.098,.12);
+ box(h,dark,0,.007,.23,.241,.093,.113);
+ box(h,0x461e17,0,.123,.266,.24,.076,.023);
+ box(h,0xffe8cd,0,.133,.282,.174,.028,.012);
+ box(h,0x9e5231,0,.216,.276,.092,.085,.061);
+ for(let i of [-1,1]){
+  box(h,tone,i*.28,.236,-.012,.064,.135,.122);
+  box(h,0xffeee4,i*.124,.322,.263,.148,.068,.016);
+  box(h,dark,i*.119,.32,.274,.067,.068,.014);
+  box(h,dark,i*.134,.391,.263,.184,.042,.018).rotation.z=i*.157;
+  box(h,dark,i*.246,.482,.237,.071,.107,.041);
+  box(h,0x482218,i*.237,.097,.243,.059,.138,.046);
+  let q=i>0?'R':'L',arm=m['arm'+q]=group(b,i*.407,.685),el=m['elbow'+q]=group(arm,0,-.363),leg=m['leg'+q]=group(m,i*.149,.72),knee=m['knee'+q]=group(leg,0,-.36);
+  box(arm,tone,0,-.128,0,.213,.463,.247);box(el,tone,0,-.133,0,.172,.314,.194);box(el,tone,0,-.33,0,.188,.152,.207);
+  if(i<0)box(el,0x36a7ef,0,-.23,0,.182,.041,.203);
+  box(leg,0x171923,0,-.126,0,.264,.344,.286);box(leg,gold,i*.135,-.126,0,.013,.249,.043);
+  box(leg,tone,0,-.322,0,.224,.13,.238);box(knee,tone,0,-.139,0,.193,.308,.201);
+  box(knee,i>0?gold:0x762d91,0,-.297,.054,.22,.112,.356);box(knee,0xfff1bf,0,-.346,.054,.221,.034,.357)
+ }
+ m.scale.setScalar(1.08);return m
+}
+
+function valley(world){
+ const [a,done]=terrain(world),r=rng(822),wheels=[],birds=[],sheep=[];
+ for(let i=0;i<84;i++){
+  let angle=i*2*PI/84,x=sin(angle),z=cos(angle),radius=23+5*r()+6*abs(z),h=Math.floor(6+4*sin(angle*6)+4*r()+3*cos(3*angle));
+  for(let j=0;j<6;j++){
+   let X=Math.round(x*(radius+3*j)),Z=Math.round(z*(radius+3*j)),H=max(1,Math.floor((h+3)*(.19+j*.175)+r()*2));
+   a(j>2?'stone':'dirt',X,H*.5-.28,Z,4,H,4,j>2?0x9aa5bf:0x956f53);
+   a(H>16?0xeefaff:'grass_top',X,H-.08,Z,4.04,.45,4.04,H>16?0xffffff:[0x9bcd61,0xc8ed88,0x9fd795][i%3]);
+   if(r()<.38&&j<4){
+    a('oak_log',X,H+1,Z,.57,2.3,.57);
+    for(let q=0;q<3;q++)a('oak_leaves',X,H+1.7+q,Z,3-q,1.33,3-q,0x76bd84)
+   }
+  }
+ }
+ for(let [X,Z] of [[-8,-19],[12,14],[17,-11]]){
+  for(let k=0;k<7;k++)a(k<2?'cobblestone':'oak_planks',X,k+.5,Z,4-k*.23,1,3.7-k*.15);
+  for(let k=0;k<4;k++)a(0x963a22,X,7+k*.55,Z,4-k,.58,4-k);
+  let rotor=group(world,X,6,Z+(Z>0?-2.1:2.1));wheels.push(rotor);
+  for(let i=0;i<4;i++){
+   let blade=group(rotor);blade.rotation.z=i*PI/2;
+   box(blade,0x583529,0,1.99,0,.16,4,.15);
+   box(blade,0xfff4c4,.44,2.53,0,.78,2.78,.1);
+   box(blade,0xba4330,.44,3.64,.01,.79,.28,.15)
+  }
+  box(rotor,'oak_log_top',0,0,0,.69,.69,.6)
+ }
+ for(let i=0;i<14;i++){
+  let bird=group(world);birds.push(bird);
+  for(let side of [-1,1]){let g=group(bird);box(g,0x334565,side*.26,0,0,.55,.079,.19)}
+ }
+ for(let i=0;i<16;i++){
+  let p=group(world,(i%2?-1:1)*(5.4+r()*2.8),0,-14+27*r());sheep.push(p);
+  box(p,0xfff4da,0,.65,0,.74,.69,1.12);p.face=group(p,0,.85,.49);
+  box(p.face,0xe4bc97,0,0,.22,.47,.49,.43);
+  for(let side of [-1,1]){
+   box(p.face,ink,side*.165,.07,.443,.074,.065,.02);
+   for(let v of [-1,1])box(p,0x795339,side*.215,.2,v*.34,.15,.42,.16)
+  }
+  p.rotation.y=i*4
+ }
+ done();
+ return t=>{
+  wheels.forEach((g,i)=>g.rotation.z=.48*t+i);
+  birds.forEach((g,i)=>{g.position.set(18*sin(t*.19+i*.13),7+i%4+sin(t+i),i<8?-16:17);g.children.forEach((w,j)=>w.rotation.z=(j?1:-1)*.55*cos(t*7+i))});
+  sheep.forEach((g,i)=>{g.visible=t<13.65||(t>=21.85&&t<27.58?g.position.z< -5.6:t>=27.58&&g.position.z>5);g.face.rotation.x=.45+.65*sin(t*2+i);g.face.rotation.y=.24*cos(t+i)})
+ }
+}
+
 function landscape(p){
  let [a,done]=terrain(p);
  floor(p,'grass_top',-.014,140,140,0,0xcaff99,108,108);
@@ -77,12 +163,7 @@ function landscape(p){
   if(k>=32)continue;
   for(let [i,j,l,v] of tree)if(v!==2)a(v===3?(k%3?'oak_log':'birch_log'):'oak_leaves',x+i*u,(j+.5)*u,z+l*u,u,u,u,v===3?0xffffff:[0xcafa96,0xffefac,0x99e798][k%3]);
  }
- for(let i=0;i<84;i++){
-  let x=R()*78-39,z=-32-R()*20,h=2+R()*12;
-  a(0xffffff,x,h/2,z,5,h,4,0x688b7c);
-  a(0xffffff,x,h,z,5.1,.55,4.1,0x9cce71);
-  a(0xffffff,x,h+1,z,3,2,3,0x629174)
- }
+ for(let i=0;i<252;i++)R();
  for(let i=0;i<430;i++){
   const x=(i%2?1:-1)*(2.6+R()*6),z=R()*57-32; if(z>-5&&z<7&&abs(x)<6.8)continue;
   a(0x44982b,x,.13,z,.052,.3,.052);
@@ -288,7 +369,7 @@ function guardian(p){
 export function friends(scene,rig){
  rig.key.shadow.mapSize.set(2048,2048);const A=miner();scene.add(A);const B=pal(scene),C=pal(scene,true),D=pal(scene,2);D.scale.setScalar(.83);
  const all=[A,B,C,D],sh=all.map(m=>contact(scene,0,0,0,1.53,1.05,.68)),Z=crowd(scene);
- const world=group(scene);landscape(world);
+ const world=group(scene);landscape(world);const animateWorld=valley(world);
  const street=group(scene);floor(street,'gravel',.001,5,60,0,0xffedcb,6,65);
  const villageSet=group(scene);village(villageSet);garden(villageSet,true);const verge=group(street);garden(verge,false);const G=guardian(scene);
  const dust=air(scene,175,18,7,15,.022),pow=burst(scene,'dirt',48,5,{speed:2.38,size:.104}),star=burst(scene,glow(0xffbe36),32,8,{speed:3.3,size:.069,life:.58});
@@ -303,6 +384,19 @@ export function friends(scene,rig){
  for(let j=0;j<14;j++)box(track,j%2?ink:0xffffff,-2.79+j*.429,.03,1,.428,.021,.394);
  for(let x of [-3,3])box(track,0x353241,x,1.74,1,.12,3.53,.12);
  for(let i=0;i<16;i++)for(let j=0;j<2;j++)box(track,(i+j)%2?ink:0xfdf9de,-2.82+i*.375,3.28+j*.28,1,.38,.28,.15);
+ const bolt=sprinter(track),shadowBolt=contact(track,0,0,0,1.6,1,.75);
+ const [stad,sealStadium]=terrain(track),rndseat=rng(67);
+ for(let side of [-1,1])for(let i=0;i<5;i++){
+  let x=side*(5+i*.89),y=i*.56;
+  stad(0x254779,x,y+.3,-5,.94,.69,28);
+  for(let j=0;j<30;j++){
+   let z=-18+j*.87;
+   stad([0xffcc17,0x0e9755,0xee503c,0xf6eee6,0x1e70c4][Math.floor(rndseat()*5)],x,y+.89,z,.49,.58,.45);
+   for(let a of [-1,1])stad(ink,x-side*.217,y+1.42,z+a*.086,.016,.056,.052);
+   stad([0x975035,0xe9a56c,0x703927][j%3],x,y+1.39,z,.418,.438,.43)
+  }
+ }
+ sealStadium();
  const bed=group(scene);
  floor(bed,'oak_planks',.022,11,12,0,0xffffff,6,8);
  for(let i=0;i<6;i++)for(let j=-6;j<=6;j++)box(bed,'oak_planks',j*.76,i*.76,-2.2,.76,.76,.25);
@@ -312,10 +406,38 @@ export function friends(scene,rig){
   box(bed,glowWindow,a*1.39,2.44,-1.88,.34,.35,.05);
   box(bed,ink,a*1.39,2,-1.83,.08,1.52,.09);
   box(bed,ink,a*1.39,2,-1.83,1.69,.08,.09);
-  box(bed,0x6c321b,a*.968,.252,0,1.54,.485,3);
-  box(bed,0xffedd9,a*.968,.564,0,1.51,.17,2.94);
-  box(bed,a>0?0xbb283a:0x115a90,a*.968,.71,.51,1.54,.25,1.92);
-  box(bed,0xfffafa,a*.968,.74,-1.08,1.18,.21,.675)
+  const x=a*.968,cloth=a>0?0xbc2739:0x164d9d,edge=a>0?0xfa6651:0x53bbeb;
+  for(let side of [-1,1]){
+   for(let end of [-1,1]){
+    let h=end<0?1.19:.64;
+    box(bed,'oak_log',x+side*.73,h/2,end*1.49,.158,h,.164);
+    box(bed,'oak_log_top',x+side*.73,h,end*1.49,.183,.071,.186);
+    box(bed,0xffb23e,x+side*.73,h-.1,end*1.49,.168,.053,.174)
+   }
+   box(bed,'pine',x+side*.7,.378,0,.127,.237,2.93)
+  }
+  for(let j=0;j<5;j++)box(bed,'oak_planks',x+(j-2)*.286,.757,-1.49,.277,.634,.11);
+  box(bed,'pine',x,1.09,-1.49,1.51,.103,.154);
+  box(bed,'oak_planks',x,.34,1.48,1.4,.26,.153);
+  box(bed,0xffedd9,x,.53,0,1.51,.22,2.94);
+  box(bed,cloth,x,.711,.51,1.54,.232,1.92);
+  for(let j=0;j<6;j++)for(let k=0;k<7;k++){
+   let tone=(j+k)%2?cloth:a>0?0xa92538:0x225db0;
+   box(bed,tone,x+(j-2.5)*.25,.824,k*.258-.272,.242,.044,.25);
+   if(k===5||k===1)box(bed,edge,x+(j-2.5)*.25,.85,k*.258-.27,.17,.014,.07)
+  }
+  for(let j=0;j<2;j++)box(bed,edge,x,.72,1.48-j*.075,1.56,.244,.039);
+  box(bed,0xffebce,x,.84,-.36,1.552,.12,.22);
+  box(bed,0xfff8ec,x,.727,-1.06,1.27,.173,.67);
+  box(bed,0xffffff,x,.816,-1.06,1.145,.074,.544);
+  for(let side of [-1,1])box(bed,0xc9d9ec,x+side*.53,.852,-1.06,.028,.009,.527);
+  const nx=2.43*a;
+  box(bed,'pine',nx,.426,-1.27,.971,.85,.86);
+  for(let j=0;j<2;j++){box(bed,'oak_planks',nx,.252+j*.361,-.83,.837,.31,.05);box(bed,0xe9a62e,nx,.252+j*.361,-.77,.135,.091,.086)}
+  for(let j=0;j<3;j++)box(bed,[0x962c32,0xfdce7b,0x287572][j],nx-a*.23,.9+j*.078,-1.15,.4,.07,.49);
+  box(bed,'pine',nx,2.86,-1.79,1.26,.11,.49);
+  for(let j=0;j<7;j++)box(bed,[0x1b727e,0xeea232,0xa52e24][j%3],nx+(j-3)*.144,3.15,-1.75,.135,.48+.1*sin(j),.29);
+
  }
  const decor=group(street),[detail,seal]=terrain(decor);
  for(let side of [-1,1])for(let i=0;i<41;i++){
@@ -345,11 +467,11 @@ export function friends(scene,rig){
  return (t,cam)=>{
   const idx=cuts.findLastIndex(k=>t>=k),u=t-cuts[idx],k=s(0,1.55,u);
   const park=t>=13.65&&t<21.85,wet=t>=21.85&&t<27.58,inside=t>=32.95&&t<36.72;
-  world.visible=!inside;track.visible=park;street.visible=!wet&&!park&&!inside;
+  animateWorld(t);world.visible=!inside;track.visible=park;street.visible=!wet&&!park&&!inside;
   lake.visible=wet;bed.visible=inside;G.visible=t>=36.72&&t<39.1;stone.visible=t>=11.35&&t<13.65;
   verge.visible=t<27.58;decor.visible=t<11.33||t>54.7;villageSet.visible=t>=27.58&&!inside;conf.visible=t>=3.05&&t<5||t>=54.68;
   const dusk=s(22,29,t)-s(35,36.72,t);
-  scene.fog.color.set(0x8ed9fd).lerp(new T.Color(0xeaa571),dusk);scene.fog.density=.021;
+  scene.fog.color.set(0x8ed9fd).lerp(new T.Color(0xeaa571),dusk);scene.fog.density=.016;
   rig.hemi.color.set(0xb2ccff);rig.hemi.groundColor.set(0xb29add);rig.hemi.intensity=1.68;rig.key.color.set(inside?0xffb553:0xffdfae);rig.rim.intensity=3.85;
   rig.key.intensity=inside?3.5:4.95;rig.set(0,1,t>7.1&&t<13.65?(t-7.1)*2.65-11.4:0,15,[-.88,.84,.43],[.68,.27,-1]);rig.bounce.color.set(0xb5caff);rig.bounce.intensity=.95;
   rig.opts.ray=.07;rig.opts.sun=[.89,1.14];rig.opts.exposure=inside?1.16:1.05;rig.opts.bloom=.23;
@@ -357,7 +479,7 @@ export function friends(scene,rig){
   for(let i=0;i<all.length;i++){
    let m=all[i];m.visible=false;m.rotation.set(0,0,0);
    m.body.rotation.set(0,0,0);m.head.rotation.set(0,0,0);
-   stride(m,0,0);m.armL.rotation.z=-.12;m.armR.rotation.z=.12;
+   m.elbowL.rotation.set(0,0,0);m.elbowR.rotation.set(0,0,0);stride(m,0,0);m.armL.rotation.z=-.12;m.armR.rotation.z=.12;
    m.body.rotation.x=.023*sin(t*4+i);m.head.rotation.z=.063*cos(t*3+i);
   }
   let scare=wet||t>=7.1&&t<13.65||t>=37.5&&t<41.62||t>=46.58&&t<50;
@@ -380,7 +502,7 @@ export function friends(scene,rig){
    person(A,-.48,0);person(B,.61,-.1);army(-3.7);
    A.armL.rotation.z=-.18-2.31*s(.65,1.55,t);
    B.armR.rotation.z=.16+2.17*s(5.05,5.62,t);
-   B.elbowR.rotation.z=.43*sin(t*12);B.head.rotation.z=.15*sin(t*4);B.position.y+=.19*sin(PI*s(5,5.58,t));
+   B.elbowR.rotation.z=.43*sin(t*12)*(s(5,5.4,t)-s(6.3,6.7,t));B.head.rotation.z=.15*sin(t*4);B.position.y+=.19*sin(PI*s(5,5.58,t));
    if(idx===0)B.visible=false;if(idx===0)shot([-.29,1.64,1.86+k*.55],[-.46,1.71,0],39);
    if(idx===1)shot([3.12-k*3,6+k*3.1,5],[0,.33,-5],49);
    if(idx===2)shot([-.51,.42,4.35-k*.46],[0,1.23,0],43);
@@ -400,12 +522,31 @@ export function friends(scene,rig){
    if(idx===8)shot([3.58,.83,z+1.12],[.75,.91,z-.34],43,-.045);
    if(idx===9){shot([3.87,1.01,3.29],[.72,.53,1.84],42);shake(cam,t,.029*(1-s(12.45,12.84,t)))}
   }else if(park){
-   let fast=t<18.87,z=fast?min(1.7,(t-16)*4):min(1.5,(t-20.66)*2.25);
-   if(fast){A.visible=false;B.visible=false;}else{run(B,.51,z,(t-18.87)*1.72,1-s(21,21.34,t));B.head.rotation.x=.14;B.body.rotation.x=.36;}
-   if(idx===10)shot([-2.51,.68,z+2.42],[-.62,1.12,z],44);
-   if(idx===11)shot([4,3.52,6],[0,.98,z],48);
-   if(idx===12){let up=s(16.14,16.81,t);A.armR.rotation.z=1.92*up;A.armL.rotation.z=-2.12*up;A.position.y+=.36*sin(PI*up);A.head.rotation.z=-.17*up;}if(idx===12)shot([-.41,1.01,6.7],[-.3,1.51,1],43);
-   if(fast)shot([2.48-2*k,1.1+1.9*k,z+5],[0,.72,z-2],52);if(idx===13)shot([1.86,1.06,z+3.3],[.53,1.12,z],42);
+   let fast=t<18.87,z=min(1.5,(t-20.66)*2.25);
+   if(fast){
+    let d=t-13.65,after=max(0,t-16.1),pos=1+4.25*(min(0,t-16.1)+after-.177*after*after),effort=1-s(16.2,18.86,t);
+    run(bolt,-.58,pos,pos+10,effort);
+    bolt.body.rotation.x=.18*effort+.36*sin(PI*s(15.88,16.38,t));
+    bolt.head.rotation.y=.86*s(16.16,16.89,t)-.42*s(17.85,18.8,t);
+    bolt.head.rotation.x=-.14*effort;
+    bolt.armL.rotation.z=-.12;bolt.armR.rotation.z=.12;
+    bolt.elbowL.rotation.x=-1.32*effort-.36;bolt.elbowR.rotation.x=-1.28*effort-.41;
+    bolt.armL.rotation.x+=.39*effort;bolt.armR.rotation.x+=.39*effort;
+    let phase=(pos-1)*PI/.86+1.84;
+    for(let [i,q] of ['L','R'].entries()){
+      let v=phase+PI*i;
+      bolt['leg'+q].rotation.x=effort*(-.35-.94*sin(v));
+      bolt['knee'+q].rotation.x=effort*(.135+1.48*max(0,cos(v))+.45*max(0,sin(v)));
+      bolt['arm'+q].rotation.x=.18+.91*effort*sin(v);
+    }
+    bolt.position.y=.02+effort*(.096*sin(phase)**2-.027);
+    shadowBolt.position.set(-.58,.052,pos);
+    if(t<15.03)shot([.45-.78*k,1.16,pos+2.96],[-.58,1.56,pos],38,-.036);
+    else if(t<16.48)shot([3.62,1.01,2.91],[-.58,1.1,pos],42,-.061);
+    else shot([.27+1.2*k,1.47,pos+3.21],[-.58,1.41,pos],39);
+   }else{bolt.visible=false;run(B,.51,z,(t-18.87)*1.72,1-s(21,21.34,t));B.head.rotation.x=.14;B.body.rotation.x=.36;}
+   shadowBolt.visible=fast;
+   if(idx===13)shot([1.86,1.06,z+3.3],[.53,1.12,z],42);
    if(idx===14){B.body.rotation.x=.52+.14*cos(14*t);B.head.rotation.x=-.37;B.armL.rotation.x=-.49;B.armR.rotation.x=-.48;}if(idx===14)shot([-.24,1.35,z+2.88],[.51,1.36,z],42,.045);
   }else if(wet){
    ripple.forEach((o,i)=>{o.scale.x=.36+.3*sin(i+t*4);o.position.y=.017+.01*sin(i+t*2)});
@@ -461,7 +602,7 @@ export function friends(scene,rig){
     G.l.rotation.x=step*.27;G.r.rotation.x=-step*.27;G.L.rotation.x=-step*.21-.21*progress;G.R.rotation.x=.21*step-.13*progress;
     G.head.rotation.y=-.33*s(37.42,38.35,t);G.head.rotation.x=.29*s(37.65,38.45,t);}
    A.head.rotation.y=t<41.6?.75:.44*sin(3*t);
-   B.armR.rotation.z=.15+2.05*(s(39,39.34,t)-s(40,40.56,t));B.elbowR.rotation.z=.56*sin(13*t);
+   B.armR.rotation.z=.15+2.05*(s(39,39.34,t)-s(40,40.56,t));B.elbowR.rotation.z=.56*sin(13*(t-39.3))*(s(39.21,39.41,t)-s(39.95,40.19,t));
    if(hide>0){stride(B,hide*1.25,abs(sin(PI*hide)));B.body.rotation.x=.32*hide;B.head.rotation.y=.75*hide}
    A.body.rotation.y=.26*sin(t*3);A.head.rotation.z=.093*cos(t*4);
    if(idx===29){A.armR.rotation.x=-1.36*s(43.45,44,t);A.elbowR.rotation.x=-.99*s(43.85,44.3,t)}

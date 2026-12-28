@@ -1,7 +1,7 @@
 name: Lime and friends • Three.js
 on:
   push:
-    branches: [lime-motion]
+    branches: [lime-valley]
 permissions:
   contents: read
 env:
