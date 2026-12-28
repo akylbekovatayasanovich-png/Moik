@@ -8,6 +8,7 @@ permissions:
 jobs:
   clips:
     strategy:
+      fail-fast: false
       matrix:
         part: [0,1,2,3,4,5]
     runs-on: ubuntu-24.04
@@ -17,7 +18,12 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y libegl1 libxkbcommon0 libsm6 libgl1
-          curl -fLsS --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz | tar -xJ
+          base=https://download.blender.org/release/Blender4.3
+          file=blender-4.3.2-linux-x64.tar.xz
+          for host in "$base" https://mirrors.dotsrc.org/blender/release/Blender4.3 https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.3; do
+            if curl -fLsS --retry 2 "$host/$file" -o "$file" && xz -t "$file"; then break; fi
+          done
+          tar -xJf "$file"
           blender-4.3.2-linux-x64/blender -b -t 4 --python-exit-code 1 -P cellar.py -- motion ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         with:
