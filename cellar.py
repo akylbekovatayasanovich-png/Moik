@@ -153,7 +153,7 @@ for j in range(18):
  o=box(x,-.2,-.52,.31,3.49,.16,pick([oak,nut]));move(o,(t,x,2,.87),(t+12,x,-.2,-.52));live(o,t,316)
  o=box(x,-.2,-.036,.31,3.49,.085,grass);live(o,t+11,316)
 # flood
-o=box(0,-.2,-5.4,5.69,3.49,3,water);move(o,(174,0,-.2,-5.4),(206,0,-.2,-4.84),(240,0,-.2,-4.27),(264,0,-.2,-4.02));live(o,174,314)
+o=box(0,-.2,-5.4,5.69,3.49,3,water);move(o,(182,0,-.2,-5.4),(210,0,-.2,-5.02),(240,0,-.2,-4.39),(264,0,-.2,-4.19));live(o,174,314);pool=o
 for j in range(46):
  t=random.randint(198,266);x=R(-2.7,2.7);y=R(-1.7,1.4)
  o=ball(x,y,-.36,.015,.015,.065,glass);move(o,(t,x,y,-.36),(t+12,x,y,-3.67));live(o,t,t+12)
@@ -259,7 +259,7 @@ for ob in parts:
    if item.type=='MESH' and item.data.name.startswith('Tailored') and max(v.co.z for v in item.data.vertices)>.01:
     item.hide_viewport=True
     item.animation_data_clear();item.hide_render=True
-   elif item.scale.z>.4:
+   elif item.data.name.startswith('rod') and item.scale.z>.4:
     item.animation_data_clear();item.hide_render=True
    else:item.parent=feet[k];item.location.z+=.597
   parent=ob
@@ -299,14 +299,14 @@ for f in range(544):
  phase=dist/(2*stride)
  weight=min(1,dist/.20,max(0,(4.543-dist)/.28)) if walk else 0
  sway=sin(2*pi*phase)*weight
- bob=.027*weight*cos(4*pi*phase)
+ bob=-.027*weight*cos(4*pi*phase)
  swim=cue(f,[(0,0),(226,0),(247,1),(292,1),(310,0)])
  z=cue(f,[(0,0),(31,0),(56,-3.84),(59,-3.89),(66,-3.85),(191,-3.85),(217,-3.85),(237,-3.85),(251,-3.79),(273,-3.86),(310,-3.85)])+swim*.039*sin(f*.28)
- drop=cue(f,[(0,.022),(32,.022),(54,.008),(59,.135),(69,.025),(191,.023),(206,.076),(224,.047),(250,.021)])+.029*weight-bob
- key(g,f,'location',(x,-.32-.03*sway,z-drop));key(g,f,'rotation_euler',(0,0,yaw))
- lean=cue(f,[(0,.13),(31,.16),(58,.39),(70,.08),(130,.02),(188,0),(199,.1),(211,.34),(223,.42),(236,.21),(246,.06),(267,.17),(308,0),(367,-.1),(380,.18),(421,0),(452,.12),(510,.09),(527,.01)])
- key(spine,f,'rotation_euler',(lean+.016*sin(.135*f),.044*sway+.035*sin(.12*f),.095*sway+.09*swim*sin(.29*f)))
- nod=cue(f,[(0,.29),(44,.15),(60,.31),(73,-.29),(120,-.14),(145,-.21),(161,-.27),(190,-.17),(197,.24),(208,.29),(230,.17),(247,-.18),(271,-.08),(302,-.12),(330,.1),(370,-.4),(417,-.1),(440,-.28),(477,-.18),(523,.04)])
+ drop=cue(f,[(0,.022),(32,.022),(54,.008),(59,.135),(69,.025),(191,.023),(206,.076),(224,.047),(250,.021)])+.035*weight-bob
+ key(g,f,'location',(x,-.32,z-drop));key(g,f,'rotation_euler',(0,0,yaw))
+ lean=cue(f,[(0,.13),(31,.16),(58,.39),(70,.08),(130,.02),(188,0),(199,.1),(211,.24),(223,.26),(236,.21),(246,.06),(267,.17),(308,0),(367,-.1),(380,.18),(421,0),(452,.12),(510,.09),(527,.01)])
+ key(spine,f,'rotation_euler',(lean+.016*sin(.135*f),.065*sway+.035*sin(.12*f),.095*sway+.09*swim*sin(.29*f)))
+ nod=cue(f,[(0,.29),(44,.15),(60,.31),(73,-.29),(120,-.14),(145,-.21),(161,-.27),(190,-.17),(197,.24),(208,.16),(230,.075),(247,-.28),(271,-.08),(302,-.12),(330,.1),(370,-.4),(417,-.1),(440,-.28),(477,-.18),(523,.04)])
  turn=cue(f,[(0,.06),(56,-.32),(77,.24),(136,0),(149,-.28),(162,-.18),(181,.17),(199,-.28),(224,-.23),(245,.22),(263,-.17),(302,0),(355,.24),(391,-.15),(426,-.5),(448,.14),(464,.36),(486,-.12),(502,.32),(537,0)])
  key(head,f,'rotation_euler',(nod-.34*lean,.025*sin(f*.16),turn-.11*sway))
  for k in [-1,1]:
@@ -319,12 +319,12 @@ for f in range(544):
   bend=acos(max(-1,min(1,(dy*dy+h*h-.302**2-.295**2)/(2*.302*.295))))
   theta=atan2(dy,h)-atan2(.295*sin(bend),.302+.295*cos(bend))
   key(hips[k],f,'rotation_euler',(theta,0,0));key(knees[k],f,'rotation_euler',(bend,0,0));key(feet[k],f,'rotation_euler',(-theta-bend,0,0))
-  salute=cue(f,[(0,0),(198,0),(209,1),(227,1),(240,0)]) if k<0 else 0
+  salute=cue(f,[(0,0),(198,0),(205,1),(232,1),(242,0)]) if k<0 else 0
   stroke=.28*f+k*1.56
-  shoulder=.11-1.24*dy-.96*salute-.54*swim*sin(stroke)-.52*lean
-  spread=.13+.48*salute+swim*(.8+.37*cos(stroke))+.21*lean
+  shoulder=.11-1.24*dy-1.44*salute-.72*swim*sin(stroke)-.52*lean
+  spread=.13-.06*salute+swim*(1.19+.41*cos(stroke))+.21*lean
   key(arms[k],f,'rotation_euler',(shoulder,-k*spread,0))
-  key(elbows[k],f,'rotation_euler',(-.15-.35*weight-1.65*salute-swim*(.46+.31*cos(stroke)),k*.41*salute,0))
+  key(elbows[k],f,'rotation_euler',(-.15-.35*weight-1.90*salute-swim*(.74+.38*cos(stroke)),k*.28*salute,0))
 for item in g.children_recursive:
  if item.type=="MESH" and not item.animation_data and not item.hide_render:live(item,0,543)
 
@@ -388,10 +388,19 @@ for material,rate in [(soil,11),(grass,18),(rock,9)]:
 for j in range(160):
  x=R(-2.83,2.83);h=R(.08,.38)
  live(rod((x,-1.96,-.07),(x+R(-.07,.07),-1.96,-h),.006,nut),122,270)
-for j in range(12):
- x=R(-2.65,2.65);y=R(-1.83,1.32)
- o=ball(x,y,-2.68,.063,.063,.004,glass);live(o,237,274)
- move(o,(237,x,y,-2.81),(254,x,y,-2.674))
+foam=mat('92DBE7',rough=.36,glow=.27)
+d=b.data.meshes.new('Ripple');verts=[];faces=[]
+for i in range(40):
+ a=i*tau/40
+ for r in [.93,1.0]:verts.append((r*cos(a),r*sin(a),0))
+ faces.append((i*2,i*2+1,(i*2+3)%80,(i*2+2)%80))
+d.from_pydata(verts,[],faces);d.materials.append(foam)
+for j in range(114):
+ t=random.randint(191,262);x=R(-2.53,2.53);y=R(-1.72,1.24)
+ o=b.data.objects.new('Raindrop ring',d);s.collection.objects.link(o)
+ o.parent=pool;o.location=(x/5.69,y/3.49,.502)
+ live(o,t,t+12)
+ for f,r in [(t,.013),(t+11,R(.088,.179))]:key(o,f,'scale',(r/5.69,r/3.49,1))
 for j in range(540):
  x=R(-5,5);y=R(2.5,4);z=R(.14,.51)
  ball(x,y,z,.042,.045,.06,pick([white,rose,red,yellow,green]))
@@ -408,7 +417,7 @@ for x in [-2.54,0,2.54]:
 # warm shafts
 fog=b.data.materials.new('Sunshaft');fog.use_nodes=True
 n=fog.node_tree.nodes;n.remove(n.get('Principled BSDF'))
-v=n.new('ShaderNodeVolumePrincipled');v.inputs['Density'].default_value=.038;v.inputs['Emission Strength'].default_value=.41;v.inputs['Emission Color'].default_value=(1,.57,.19,1)
+v=n.new('ShaderNodeVolumePrincipled');v.inputs['Density'].default_value=.038;v.inputs['Emission Strength'].default_value=.77;v.inputs['Emission Color'].default_value=(1,.57,.19,1)
 fog.node_tree.links.new(v.outputs[0],n.get('Material Output').inputs['Volume'])
 for x,r in [(-1.43,.031),(-1.26,.098),(-.95,.024)]:
  live(rod((x,-.32,-.61),(x+.86,-.32,-3.85),r,fog),77,307)
@@ -461,7 +470,7 @@ for pos,target,power,col in [((-3,-4,5),(0,3,1),175,(1,.79,.54)),((0,-3,-1),(0,0
 b.ops.object.light_add(type='SPOT',location=(-1.59,-3.88,.79))
 keylight=b.context.object
 aim(keylight,(0,-.22,-2.86))
-keylight.data.energy=535
+keylight.data.energy=582
 keylight.data.color=(1,.77,.51)
 keylight.data.shadow_soft_size=.34
 keylight.data.spot_size=.93
@@ -503,7 +512,7 @@ for m in list(b.data.materials):
  wire(bump.outputs[0],p.inputs['Normal'])
  base=p.inputs['Base Color']
  if earth:
-  multi=n.new('ShaderNodeMixRGB');multi.blend_type='MIX';multi.inputs[0].default_value=.095
+  multi=n.new('ShaderNodeMixRGB');multi.blend_type='MIX';multi.inputs[0].default_value=.075
   wire(noise(3.1,5,.61),multi.inputs[1]);wire(fine,multi.inputs[2])
   ramp=n.new('ShaderNodeValToRGB');cr=ramp.color_ramp
   colors=['22120B','301914','4C291C','603623'] if m==soil or m.name.startswith('48200D') else (['3E5016','7D962E','A8BD4E','D3DB79'] if m==grass else ['736658','A0907D','B4A796','C8BEAC'])
@@ -511,7 +520,7 @@ for m in list(b.data.materials):
   for j,(t,c) in enumerate(zip([.32,.46,.54,.68],colors)):
    el=cr.elements.new(t) if j else cr.elements[0];el.position=t;el.color=[(int(c[h:h+2],16)/255)**2.2 for h in (0,2,4)]+[1]
   wire(multi.outputs[0],ramp.inputs[0]);wire(ramp.outputs[0],base)
-  relief=n.new('ShaderNodeBump');relief.inputs['Distance'].default_value=.043 if m!=rock else .015;relief.inputs['Strength'].default_value=.24
+  relief=n.new('ShaderNodeBump');relief.inputs['Distance'].default_value=.043 if m!=rock else .015;relief.inputs['Strength'].default_value=.19
   wire(multi.outputs[0],relief.inputs['Height']);wire(bump.outputs[0],relief.inputs['Normal']);wire(relief.outputs[0],p.inputs['Normal'])
  if m in (soil,oak,nut,bark,rock,grass,coat,hood,knit,cream,face,blue,boots,pants):
   ao=n.new('ShaderNodeAmbientOcclusion');ao.samples=4;ao.inputs['Distance'].default_value=.19 if not wool and m!=face else .043
@@ -531,7 +540,7 @@ if 'stills' in sys.argv:
 if 'motion' in sys.argv:
  block=int(sys.argv[-1])
  s.render.use_persistent_data=True
- s.cycles.samples=5;s.cycles.max_bounces=3
+ s.cycles.samples=7;s.cycles.max_bounces=3
  s.render.resolution_x=252;s.render.resolution_y=448
  for f in range([144,174,204,234,444,474][block],[174,204,234,264,474,504][block]):
   s.frame_set(f);s.render.filepath=os.path.abspath('output/%03d.png'%f);b.ops.render.render(write_still=True)
