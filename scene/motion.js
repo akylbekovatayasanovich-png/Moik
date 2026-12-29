@@ -76,19 +76,20 @@ export function direct(A,B,t){
    continue
   }
   const load=s(51.14,52.22,t),drive=s(52.37,52.68,t),hit=moves.punch(t-52.75),back=s(52.79,53.37,t);
-  m.position.y-=.027+.048*drive;
+  m.position.y-=.035+.055*drive;
   m.hips.rotation.y=.12*(load-drive)-.13*(drive-back);
   m.head.rotation.z+=.12*spring(t-52.78);
   m.head.rotation.y-=.32*arc(48.14,48.81,t);
   for(const e of m.eyes)e.scale.y=1-.94*(arc(50.11,50.26,t)+arc(52.7,52.84,t));
-  plant(m,'R',.15,.1*arc(51.16,51.87,t)+.107*arc(52.58,53.17,t),-.215*s(51.16,51.87,t)+.48*s(52.58,53.17,t));
-  plant(m,'L',-.15,.102*arc(52.29,52.68,t),.112*load+.48*s(52.29,52.68,t));
+  plant(m,'R',.15,.1*arc(51.16,51.87,t)+.107*arc(52.51,52.89,t),-.126*s(51.16,51.87,t)+.39*s(52.51,52.89,t));
+  plant(m,'L',-.15,.102*arc(52.19,52.51,t),.44*s(52.19,52.51,t));
   if(t>=52.39){
    const arm=m.armR,el=m.elbowR;
-   arm.scale.setScalar(1);arm.updateWorldMatrix(true,true);
+   const from=arm.quaternion.clone(),fore=el.quaternion.clone();arm.scale.setScalar(1);arm.updateWorldMatrix(true,true);
    const target=el.localToWorld(V(0,-.343,0));
    target.lerp(V(.12,1.23,1.39),hit);
    ik(arm,el,target,V(1,-.8,-.4),.343);
+   const blend=1-s(52.39,52.57,t)+s(53.1,53.42,t); arm.quaternion.slerp(from,blend);el.quaternion.slerp(fore,blend);
    m.elbowL.rotation.x-=.52*hit
   }
  }
