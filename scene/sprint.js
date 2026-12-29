@@ -23,8 +23,8 @@ export function dash(m,d,len,w=1,style=0){
   m.position.y=(h-.72)*w;
   m['leg'+q].rotation.set(th*w,0,a*.041*w);
   m['knee'+q].rotation.set(k*w,0,0);
-  m['arm'+q].rotation.set((.42-.82*a*s)*w,0,a*(.11+.07*w));
-  m['elbow'+q].rotation.set(-.19-(1.19+.28*a*s)*w,0,0);
+  m['arm'+q].rotation.set((.42+.82*a*s)*w,0,a*(.11+.07*w));
+  m['elbow'+q].rotation.set(-.19-(1.19-.28*a*s)*w,0,0);
  }
  m.body.rotation.set((style===1?.38:.28)*w+.044*w*cos(2*phase),.31*w*s,.088*w*cos(phase));
  m.body.position.x=.042*w*cos(phase);

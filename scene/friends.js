@@ -623,7 +623,7 @@ export function friends(scene,rig){
    A.head.rotation.y=.96*s(11.5,12.66,t);
    if(idx===5)shot([.17+.16*sin(4*t),1.18+.035*sin(15*t),z+4.45],[0,1.12,z],39);
    if(idx===6)shot([2.58,5.94,z+4.25],[0,1,z-4.55],54,-.056);
-   if(idx===7)shot([-3.04,.71,z+.82],[0,1.09,z-.53],48,-.064);
+   if(idx===7)shot([-2.64,.96,z+2.07],[0,1.09,z-.53],48,-.064);
    let catchFoot=s(11.47,11.81,t)-s(11.82,12.09,t),rise=s(12.67,13.16,t);
    B.legR.rotation.x=mix(B.legR.rotation.x,-.43,catchFoot);
    B.kneeR.rotation.x=mix(B.kneeR.rotation.x,.36,catchFoot);
@@ -660,8 +660,8 @@ export function friends(scene,rig){
     groundRun(bolt,pos+10.4,.89,effort,1.4);
     bolt.body.rotation.y+=.065*sin(phase-.25);bolt.head.rotation.z=-.05*sin(phase-.41);
     dash(bolt,pos+15.13,1.36,effort,2);shadowBolt.position.set(-.58,.052,pos);
-    if(t<15.03)shot([1.14+1.57*k,.85,pos+3.25-2.53*k],[-.58,1.12,pos],43,-.036);
-    else if(t<16.48)shot([3.62,1.01,2.91],[-.58,1.1,pos],42,-.061);
+    if(t<15.03)shot([1.44+1.51*k,.95,pos+3.7-2.3*k],[-.58,1.12,pos],43,-.036);
+    else if(t<16.48)shot([3.12,1.04,pos+1.86],[-.58,1.1,pos],42,-.061);
     else shot([.27+1.2*k,1.47,pos+3.21],[-.58,1.41,pos],39);
    }else{bolt.visible=false;run(B,.51,z,(t-18.87)*1.72,1-s(21,21.34,t));groundRun(B,(t-18.87)*2.25,.55,1-s(21,21.34,t));B.head.rotation.x=.14;B.body.rotation.x=.36;}
    shadowBolt.visible=fast;
