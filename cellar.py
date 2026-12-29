@@ -308,6 +308,11 @@ for f in range(544):
  swim=cue(f,[(0,0),(226,0),(247,1),(292,1),(310,0)])
  z=cue(f,[(0,0),(31,0),(56,-3.84),(59,-3.89),(66,-3.85),(191,-3.85),(217,-3.85),(237,-3.85),(251,-3.79),(273,-3.86),(310,-3.85)])+swim*.039*sin(f*.28)
  drop=cue(f,[(0,.022),(32,.022),(54,.008),(59,.135),(69,.025),(191,.023),(206,.076),(224,.047),(250,.021)])+.035*weight-bob
+ if 31<=f<=58:
+  t=(f-31)/30
+  x=-1.931+1.791*t/.9
+  z=max(-3.85,.1386*t-4.905*t*t)
+ if 24<=f<=70:drop=cue(f,[(24,.023),(29,.095),(32,.01),(46,.143),(55,.026),(58,.018),(61,.205),(66,.07),(70,.026)])
  key(g,f,'location',(x,-.32,z-drop));key(g,f,'rotation_euler',(0,0,yaw))
  lean=cue(f,[(0,.13),(31,.16),(58,.39),(70,.08),(130,.02),(188,0),(199,.1),(211,.24),(223,.26),(236,.21),(246,.06),(267,.17),(308,0),(367,-.1),(380,.18),(421,0),(452,.12),(510,.09),(527,.01)])
  key(spine,f,'rotation_euler',(lean+.016*sin(.135*f),.065*sway+.035*sin(.12*f),.095*sway+.09*swim*sin(.29*f)))
@@ -319,6 +324,9 @@ for f in range(544):
   u=2*q-1
   dy=(stride*(q*2-.5) if q<.5 else stride*(.5+u-6*u*u+4*u*u))*weight
   lift=.115*sin(pi*u)**2*weight if q>=.5 else 0
+  air=cue(f,[(31,0),(42,1),(49,.92),(58,0)])
+  dy+=k*.205*air
+  lift+=.078*air*(1+k*.6)
   h=.597-drop-lift
   # solve sagittal two-bone chain, with level ankle
   bend=acos(max(-1,min(1,(dy*dy+h*h-.302**2-.295**2)/(2*.302*.295))))
@@ -328,6 +336,8 @@ for f in range(544):
   stroke=.28*f+k*1.56
   shoulder=.11-1.24*dy-1.44*salute-.72*swim*sin(stroke)-.52*lean
   spread=.13-.06*salute+swim*(1.19+.41*cos(stroke))+.21*lean
+  spread+=air*(1.19+k*.23)
+  shoulder-=air*(.62-k*.45)
   key(arms[k],f,'rotation_euler',(shoulder,-k*spread,0))
   key(elbows[k],f,'rotation_euler',(-.15-.35*weight-1.90*salute-swim*(.74+.38*cos(stroke)),k*.28*salute,0))
 for item in g.children_recursive:
@@ -353,7 +363,8 @@ for f,x in [(0,1),(315,1),(395,1.64),(899,1.64)]:key(bay,f,'scale',(x,1,1))
 boundary=set(s.objects)
 # shoring and structural phases
 def install(o,f,e=900):
- live(o,f,e);x,y,z=o.location;move(o,(f,x+.48,y,z+.6),(f+11,x,y,z))
+ live(o,f,e);x,y,z=o.location; 
+ for j in range(12):key(o,f+j,'location',(x+.48*(1-j/11)**2,y,z+.00545*(121-j*j)))
  ghost=make('cube',(x,y-.13,z),o.scale,neon);ghost.rotation_euler=o.rotation_euler;live(ghost,f-(25 if f<550 else 21),f+10)
 neon.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.17
 for j in range(7):

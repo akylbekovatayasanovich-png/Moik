@@ -22,7 +22,7 @@ cast(g,[(1046,1171),(1334,1448),(1568,1678),(2366,2614),(3339,3489)])
 cast(gr,[(900,962),(3210,3350),(3542,3630)])
 for part in [g,gr,spine,head,*hips.values(),*knees.values(),*feet.values(),*arms.values(),*elbows.values()]:
  for prop in ['location','rotation_euler']:key(part,899,prop,getattr(part,prop)[:])
-for f in range(900,3757,2):
+for f in range(900,3757):
  if not any(lo-2<=f<=hi+2 for lo,hi in [(1046,1171),(1334,1448),(1568,1678),(2366,2614),(3339,3489)]):continue
  x,y,z=-.6,-.32,-3.64
  walk=0;turn=0
@@ -33,6 +33,47 @@ for f in range(900,3757,2):
   x=min(-2.4,-4.55+max(0,f-1610)*.049);walk=int(1610<=f<1654);turn=1.34*walk;z=-3.5
  elif f<2700:x=-1.55;y=.05;z=-3.76+.018*sin(.17*f)
  else:x=4.14+.05*sin(f*.16);y=-.36;z=-4.03+.04*sin(.15*f);turn=1.29
+ if f<1172 or 1566<=f<1680:
+  # Each foot rests in world space until the next swing.
+  first=f<1172
+  start,frames,x0,L,floor=(1046,45,-2.86,2.66,-3.635) if first else (1610,45,-4.55,2.15,-3.50)
+  u=max(0,min(1,(f-start)/frames))
+  d=L*(u+.065*sin(2*pi*u)-.065*sin(4*pi*u)/2)
+  n=8
+  step=L/(n-1)
+  phase=n*u
+  d=step*(phase-.5) if 1<=phase<=n-1 else step*(phase**2/2 if phase<1 else n-1-(n-phase)**2/2)
+  x=x0+d
+  turn=pi/2*cue(f,[(start-12,0),(start,1),(start+frames,1),(start+frames+13,0)])
+  chill=cue(f,[(1096,0),(1107,.35),(1117,1),(1171,1)]) if first else 0
+  offsets={}
+  for k in [-1,1]:
+   j=int(phase)
+   if j==n:j=n-1
+   q=phase-j
+   active=k==(-1 if j%2==0 else 1)
+   w=q*q*q*(10+q*(-15+6*q))
+   left=max(0,j-1)
+   target=step*(left+(min(n-1,j+1)-left)*w if active else j)
+   offsets[k]=(d-target,.097*sin(pi*q)**2 if active else 0)
+  sway=sin(pi*phase); pulse=sin(2*pi*phase)
+  dip=max(.023+.017*cos(pi*phase*2)+.035*chill,.601-sqrt(.594**2-min(.55,max(abs(v[0]) for v in offsets.values()))**2))
+  shiver=chill*sin(.97*f)
+  key(g,f,'location',(x,y+.038*sway,floor-.003-dip))
+  key(g,f,'rotation_euler',(0,0,turn))
+  key(spine,f,'rotation_euler',(.085+.142*chill+.018*pulse,.058*sway+.018*shiver,.108*cos(pi*phase)-.108+.025*shiver))
+  key(head,f,'rotation_euler',(-.12+.27*chill+.024*shiver,-.032*sway,-.24*cue(f,[(start+30,0),(start+41,1),(start+54,0)])))
+  for k,(dy,lift) in offsets.items():
+   h=.597-dip-lift
+   bend=acos(max(-1,min(1,(dy*dy+h*h-.302**2-.295**2)/(2*.302*.295))))
+   theta=atan2(dy,h)-atan2(.295*sin(bend),.302+.295*cos(bend))
+   key(hips[k],f,'rotation_euler',(theta,0,0))
+   key(knees[k],f,'rotation_euler',(bend,0,0))
+   key(feet[k],f,'rotation_euler',(-theta-bend-.14*lift/.097,0,0))
+   hug=cue(f-k*2,[(1097,0),(1108,.5),(1117,1)]) if first else 0
+   key(arms[k],f,'rotation_euler',(.13-1.47*dy-.93*hug+.04*shiver,-k*(.14+.13*hug),-k*.51*hug))
+   key(elbows[k],f,'rotation_euler',(-.33-.45*abs(dy)-1.2*hug,k*1.23*hug,0))
+  continue
  ph=f*.334
  key(g,f,'location',(x,y,z+.025*walk*cos(2*ph)))
  key(g,f,'rotation_euler',(0,0,turn))
@@ -62,7 +103,12 @@ def addprop(name,x,y,z,t,end=3800,ghost=None):
  global parent
  parent=group(name,x,y,z)
  if t>900:
-  for f,r in [(t-1,.0001),(t,.012),(t+10,1.025),(t+14,1)]:key(parent,f,'scale',(r,r,r))
+  key(parent,t-1,'scale',(.00001,)*3);key(parent,t,'scale',(1,)*3)
+  if name not in ('Garden can','Cottage finish','Partition','Exit shaft','Screen','Seascape'):
+   frames=7 if name in ('Kitchen','Shower','Icebox','Sauna','Shed') else 12
+   for j in range(frames+5):
+    rise=4.905*(frames**2-j**2)/900 if j<=frames else .00545*(j-frames)*(4-j+frames)
+    key(parent,t+j,'location',(x,y,z+rise))
  if end<3800:
   key(parent,end-1,'scale',(1,1,1));key(parent,end,'scale',(.00001,)*3)
  if ghost:
