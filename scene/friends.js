@@ -1,3 +1,4 @@
+import {bank} from "./bank.js";
 import {hunt} from "./hunt.js";
 import {cycle,dash} from "./sprint.js";
 import {performance as actScene} from "./acting.js";
@@ -465,7 +466,7 @@ export function friends(scene,rig){
  const contactZ=Array.from({length:10},(_,j)=>contact(scene,0,0,0,j?1.24:1.6,j?1.1:1.64,.72));
  const lake=group(scene),water=box(lake,0x21a4cf,0,-.068,1,45,.129,11);
  box(lake,'sand',0,-.068,-4.94,34,.143,.96);
- const ripple=[];for(let i=0;i<82;i++)ripple.push(box(lake,i%2?0x5ccbd8:0x9deaf9,R()*16-8,.009,R()*10-4,.15+R()*.68,.014,.046));
+ const shoreline=bank(lake);const ripple=[];for(let i=0;i<82;i++)ripple.push(box(lake,i%2?0x5ccbd8:0x9deaf9,R()*16-8,.009,R()*10-4,.15+R()*.68,.014,.046));
  const splashes=Array.from({length:4},(_,i)=>burst(scene,i%2?0xe1ffff:0x84ceff,18,87+i,{g:8,speed:.95,width:.18,up:1.45,size:.052}));
  const wakes=Array.from({length:40},()=>box(lake,0xbffaff,0,0,0,.1,.012,.12));
  const drops=burst(scene,0x96f9ff,74,2,{g:8,speed:1.82,width:.81,up:1.75,size:.085});
@@ -670,7 +671,7 @@ export function friends(scene,rig){
    if(idx===14){B.body.rotation.x=.52+.14*cos(8*t);B.elbowR.rotation.x=-.28+.12*cos(8*t-.55);B.elbowL.rotation.x=-.25+.15*cos(8*t-.7);B.head.rotation.x=-.37;B.armL.rotation.x=-.49;B.armR.rotation.x=-.48;}if(idx===14)shot([-.24,1.35,z+2.88],[.51,1.36,z],42,.045);
   }else if(wet){
    ripple.forEach((o,i)=>{o.scale.x=.36+.3*sin(i+t*4);o.position.y=.017+.01*sin(i+t*2)});
-   army(-5.32);let z=-3.77+(t-21.85)*1.61;
+   shoreline(t,Z);let z=-3.77+(t-21.85)*1.61;
    for(let [i,m] of [A,B].entries()){
     let X=i?.71:-.77,Z=z-i*(.38+.14*(t-21.85)),rate=i?9.7:7.45,cycle=(t-21.85)*rate+i;
     person(m,X,Z);m.rotation.x=i?.71:1.015;
@@ -692,7 +693,7 @@ export function friends(scene,rig){
    retarget(A,'Swim_Fwd_Loop',((t-21.85)*.98)%1,.93);
    if(idx===15)shot([3.56,5.42,7.72],[0,.21,-2.35],49);
    if(idx===16)shot([1.01,.91,z+4.47],[.065,.32,z+.69],36);
-   if(idx===17)shot([-.55,1.49,-2.72-.55*k],[-.48,1.31,-5.76],36);
+   if(idx===17)shot([1.72-2.59*k,1.24+.49*k,.42+.68*k],[-.68,.85,-4.56],43,-.043+.06*k);
   }else if(t<32.95){
    if(t<30.05){
     person(A,-.79,1.7,2.84);person(B,.65,1.45,3.36);
