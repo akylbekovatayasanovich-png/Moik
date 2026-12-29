@@ -197,10 +197,10 @@ for j in range(2):
  for h in range(22):
   t=1511+j*5+h*2;o=ball(x,.5,1,.041,.041,.093,aqua if j==0 else heat)
   show(o,t,t+12);move(o,(t,x,.5,.87),(t+12,x+(.29 if j else -.53),.5,1.62))
-for i in range(23):
+for i in range(0 if 'wire.py' in sys.argv else 23):
  show(box(-6+i*.55,.947,-.738,.55,.038,.031,iron),1620+i)
  show(box(-6+i*.55,.929,-.738,.55,.04,.047,neon),1615+i,1644+i)
-for i in range(8):
+for i in range(0 if 'wire.py' in sys.argv else 8):
  x=-5.45+i*1.55
  show(box(x,.94,-1.276,.31,.178,.42,iron,.061),1667)
  show(box(x,.838,-1.276,.251,.116,.353,hot,.152),1682,1724)
