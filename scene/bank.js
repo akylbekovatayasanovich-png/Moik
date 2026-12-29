@@ -40,6 +40,7 @@ export function bank(lake){
     yaw=side*(-.54+2.11*k);look=-side*.45;
     reach=b(arrival,arrival+.31,pivot,pivot+.38);nod=.41*reach;
    }
+   if(j>=96){const dt=t-25.7; x=side*(.94+.83*(j-96)+dt*1.63);z=-10.84+dt*2.48-.58*(j-96);yaw=side*.62;path=dt*2.97;wait=0;look=-side*.38}
    const wave=sin(phase+t*4);
    Z.add(j,x,z,yaw,t,0,{path,wait,y:.72-lower,pitch:0,roll,lean,twist:.14*wave,look,nod,flare:0,
     arm:a=>-1.18+.63*wait+.24*sin(phase+t*3+a)-.99*reach+flail*(-.79+a*.97*sin(t*13)),
