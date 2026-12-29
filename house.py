@@ -36,10 +36,9 @@ for f in range(900,3757):
  if f<1172 or 1566<=f<1680:
   # Each foot rests in world space until the next swing.
   first=f<1172
-  start,frames,x0,L,floor=(1046,45,-2.86,2.66,-3.635) if first else (1610,45,-4.55,2.15,-3.50)
+  start,frames,x0,L,floor=(1046,54,-2.40,2.20,-3.635) if first else (1604,54,-4.55,2.15,-3.439)
   u=max(0,min(1,(f-start)/frames))
-  d=L*(u+.065*sin(2*pi*u)-.065*sin(4*pi*u)/2)
-  n=8
+  n=6
   step=L/(n-1)
   phase=n*u
   d=step*(phase-.5) if 1<=phase<=n-1 else step*(phase**2/2 if phase<1 else n-1-(n-phase)**2/2)
@@ -64,12 +63,14 @@ for f in range(900,3757):
   key(spine,f,'rotation_euler',(.085+.142*chill+.018*pulse,.058*sway+.018*shiver,.108*cos(pi*phase)-.108+.025*shiver))
   key(head,f,'rotation_euler',(-.12+.27*chill+.024*shiver,-.032*sway,-.24*cue(f,[(start+30,0),(start+41,1),(start+54,0)])))
   for k,(dy,lift) in offsets.items():
-   h=.597-dip-lift
+   from mathutils import Euler
+   roll=atan2(.038*sway,.597-dip-lift)
+   h=hypot(.597-dip-lift,.038*sway)
    bend=acos(max(-1,min(1,(dy*dy+h*h-.302**2-.295**2)/(2*.302*.295))))
    theta=atan2(dy,h)-atan2(.295*sin(bend),.302+.295*cos(bend))
-   key(hips[k],f,'rotation_euler',(theta,0,0))
+   key(hips[k],f,'rotation_euler',(theta,roll,0))
    key(knees[k],f,'rotation_euler',(bend,0,0))
-   key(feet[k],f,'rotation_euler',(-theta-bend-.14*lift/.097,0,0))
+   key(feet[k],f,'rotation_euler',Euler((theta+bend+.14*lift/.097,roll,0)).to_matrix().transposed().to_euler())
    hug=cue(f-k*2,[(1097,0),(1108,.5),(1117,1)]) if first else 0
    key(arms[k],f,'rotation_euler',(.13-1.47*dy-.93*hug+.04*shiver,-k*(.14+.13*hug),-k*.51*hug))
    key(elbows[k],f,'rotation_euler',(-.33-.45*abs(dy)-1.2*hug,k*1.23*hug,0))
