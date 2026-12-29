@@ -1,3 +1,4 @@
+import {cycle,dash} from "./sprint.js";
 import {performance as actScene} from "./acting.js";
 import {play,swarm,moves,spring} from "./motion.js";
 import * as T from 'three';
@@ -344,7 +345,7 @@ function crowd(scene){
    const punch=j===0&&t>52.5,shock=punch?pulse(t,52.74,52.86,53.31):0;
    let strideZ=action?action.path:lake?-2.1*(1-clamp((t-21.85-.11*(j%6))/1.02))**2:t<14?z: -Math.hypot(x,z);
    const strideLen=.56+.036*cos(j*29),gait=strideZ*PI/strideLen+phase;
-   const hip=mix(.64+.048*sin(gait)**2,.704,wait),rootY=hip-.72;
+   const chase=t>=7.1&&t<11.98,paceLen=1.14+.074*cos(phase);const hip=chase?cycle(z+phase,paceLen,0)[0]:mix(.64+.048*sin(gait)**2,.704,wait),rootY=hip-.72;
    ob.position.set(x,mix(rootY,.294,fall)+.19*sin(PI*fall)+.068*shock,z);ob.rotation.set(-fall*1.56,angle,0,'YXZ');ob.scale.setScalar(.98+.05*cos(j*18));ob.updateMatrix();tr.copy(ob.matrix);
    if(action){
     const a=action;
@@ -390,7 +391,7 @@ function crowd(scene){
      arm=action.arm(a)+.095*sin(phase+t*3+a)+.22*swing*a;
      bend=action.elbow(a)+.076*cos(phase+t*4+a)
     }
-    let ex=a*.388,ey=1.36-.405*cos(arm),ez=-.405*sin(arm);
+    if(chase){arm=-1.19+.33*a*sin(PI*(z+phase)/paceLen);bend=-.46+.22*cos(t*8+phase+a)}let ex=a*.388,ey=1.36-.405*cos(arm),ez=-.405*sin(arm);
     part(ex,1.36-.134*cos(arm),-.134*sin(arm),.27,.289,.27,shirt,arm);
     part(ex,1.36-.335*cos(arm),-.335*sin(arm),.246,.176,.246,c,arm);
     let fore=arm+bend;
@@ -398,7 +399,7 @@ function crowd(scene){
     part(ex,ey-.373*cos(fore),ez-.373*sin(fore),.243,.126,.247,0x48833a,fore);
     tr.copy(pelvis);
     let [th,knee]=footArc(strideZ+phase*strideLen/PI,strideLen,a>0?1.5:.5,hip,1-wait,.15*(1-wait));
-    if(action){th+=action.thigh(a);knee+=action.knee(a)}else{th+=shock*a*.37;knee+=fall*(1-fall)*(2.9+a)}let calf=th+knee,ky=.72-.36*cos(th),kz=-.36*sin(th);
+    if(chase){[,th,knee]=cycle(z+phase,paceLen,a>0?1:0,.77)}if(action){th+=action.thigh(a);knee+=action.knee(a)}else{th+=shock*a*.37;knee+=fall*(1-fall)*(2.9+a)}let calf=th+knee,ky=.72-.36*cos(th),kz=-.36*sin(th);
     part(a*.132,.72-.18*cos(th),-.18*sin(th),.254,.377,.268,0x463d99,th);
     part(a*.132,ky-.132*cos(calf),kz-.132*sin(calf),.249,.294,.266,0x3c3386,calf);
     part(a*.132,ky-.299*cos(calf),kz-.299*sin(calf)+.035,.257,.124,.327,0x595354,calf);
@@ -561,7 +562,7 @@ export function friends(scene,rig){
   const dusk=s(22,29,t)-s(35,36.72,t);
   scene.fog.color.set(0x8ed9fd).lerp(new T.Color(0xeaa571),dusk);scene.fog.density=.016;
   rig.hemi.color.set(0xb2ccff);rig.hemi.groundColor.set(0xb29add);rig.hemi.intensity=1.68;rig.key.color.set(inside?0xffb553:0xffdfae);rig.rim.intensity=3.85;
-  rig.key.intensity=inside?3.5:4.95;rig.set(0,1,t>7.1&&t<13.65?(t-7.1)*2.65-11.4:0,15,[-.88,.84,.43],[.68,.27,-1]);rig.bounce.color.set(0xb5caff);rig.bounce.intensity=.95;
+  rig.key.intensity=inside?3.5:4.95;rig.set(0,1,t>7.1&&t<13.65?(t-11.4)*5.32:0,15,[-.88,.84,.43],[.68,.27,-1]);rig.bounce.color.set(0xb5caff);rig.bounce.intensity=.95;
   rig.opts.ray=.07;rig.opts.sun=[.89,1.14];rig.opts.exposure=inside?1.16:1.05;rig.opts.bloom=.23;
   dust(t);slide(-1);high(-1);Z.begin();contactZ.forEach(m=>m.visible=false);
   for(let i=0;i<all.length;i++){
@@ -610,18 +611,19 @@ export function friends(scene,rig){
    if(idx===3)shot([-1.29,1.52,2.8],[.21,1.35,0],42);
    if(idx===4)A.visible=false;if(idx===4)shot([.91,1.72,1.74],[.61,1.62,0],39,.07);
   }else if(t<13.65){
-   let d=(t-7.1)*2.65,z=d-11.4,f=s(11.82,12.51,t);
+   let d=(t-7.1)*5.32,z=(t-11.4)*5.32,f=s(11.82,12.51,t);
    run(A,-.67,z,d);run(B,.74,min(.85,z-.96),d+.1,1-f);
    retarget(A,'Jog_Fwd_Loop',d/1.4%1,.81,false);groundRun(A,d,.7);
    retarget(B,'Jog_Fwd_Loop',(d/1.25+.31)%1,.74*(1-f),false);groundRun(B,d+.3875,.625,1-f);
-   army(z-4.32);
+   dash(A,d,1.19);dash(B,d+.37,1.075,1-f,1);
+   army(Math.min(z-4.32,-.86));
    B.rotation.x=1.51*f;B.position.y+=.3*sin(f*PI)+.323*f;B.armR.rotation.z+=f*.85;B.armL.rotation.z-=f*.85;
    B.armR.rotation.x-=f*1.93;B.armL.rotation.x-=f*1.93;B.kneeL.rotation.x+=.93*sin(PI*f);B.legR.rotation.x+=.57*sin(PI*f);B.head.rotation.x=-.14*f;
    B.body.rotation.x*=1-f;
    A.head.rotation.y=.96*s(11.5,12.66,t);
    if(idx===5)shot([.17+.16*sin(4*t),1.18+.035*sin(15*t),z+4.45],[0,1.12,z],39);
    if(idx===6)shot([2.58,5.94,z+4.25],[0,1,z-4.55],54,-.056);
-   if(idx===7)shot([-2.34,1.46,z+1.9],[-.11,1.43,z-.85],41);
+   if(idx===7)shot([-3.04,.71,z+.82],[0,1.09,z-.53],48,-.064);
    let catchFoot=s(11.47,11.81,t)-s(11.82,12.09,t),rise=s(12.67,13.16,t);
    B.legR.rotation.x=mix(B.legR.rotation.x,-.43,catchFoot);
    B.kneeR.rotation.x=mix(B.kneeR.rotation.x,.36,catchFoot);
@@ -635,9 +637,9 @@ export function friends(scene,rig){
    }
    if(idx===9){shot([1.87,1.27-.43*rise,4.34],[.76,.59,2.26],43);shake(cam,t,.028*pulse(t,12.46,12.51,12.79))}
   }else if(park){
-   let fast=t<18.87,z=min(1.5,(t-20.66)*2.25);
+   let fast=t<18.87,z=min(1.5,(t-20.66)*3.56);
    if(fast){
-    let d=t-13.65,after=max(0,t-16.1),pos=1+4.25*(min(0,t-16.1)+after-.177*after*after),effort=1-s(16.2,18.86,t);
+    let d=t-13.65,after=max(0,t-16.1),pos=1+6.45*min(0,t-16.1)+6.45*after/(1+.87*after),effort=1-s(16.2,18.86,t);
     for(let j of ["kneeL","kneeR","legL","legR","elbowR","elbowL"])bolt[j].rotation.set(0,0,0);
     run(bolt,-.58,pos,pos+10,effort);
     bolt.body.rotation.x=.18*effort+.36*sin(PI*s(15.88,16.38,t));
@@ -657,13 +659,13 @@ export function friends(scene,rig){
     let h=retarget(bolt,'Sprint_Loop',((pos+10.4)/1.87)%1,.89*effort);
     groundRun(bolt,pos+10.4,.89,effort,1.4);
     bolt.body.rotation.y+=.065*sin(phase-.25);bolt.head.rotation.z=-.05*sin(phase-.41);
-    shadowBolt.position.set(-.58,.052,pos);
-    if(t<15.03)shot([.45-.78*k,1.16,pos+2.96],[-.58,1.56,pos],38,-.036);
+    dash(bolt,pos+15.13,1.36,effort,2);shadowBolt.position.set(-.58,.052,pos);
+    if(t<15.03)shot([1.14+1.57*k,.85,pos+3.25-2.53*k],[-.58,1.12,pos],43,-.036);
     else if(t<16.48)shot([3.62,1.01,2.91],[-.58,1.1,pos],42,-.061);
     else shot([.27+1.2*k,1.47,pos+3.21],[-.58,1.41,pos],39);
    }else{bolt.visible=false;run(B,.51,z,(t-18.87)*1.72,1-s(21,21.34,t));groundRun(B,(t-18.87)*2.25,.55,1-s(21,21.34,t));B.head.rotation.x=.14;B.body.rotation.x=.36;}
    shadowBolt.visible=fast;
-   if(idx===13)shot([1.86,1.06,z+3.3],[.53,1.12,z],42);
+   dash(B,(t-20.66)*3.56,.85,1-s(20.31,21.09,t),1);if(idx===13)shot([1.86,1.06,z+3.3],[.53,1.12,z],42);
    if(idx===14){B.body.rotation.x=.52+.14*cos(8*t);B.elbowR.rotation.x=-.28+.12*cos(8*t-.55);B.elbowL.rotation.x=-.25+.15*cos(8*t-.7);B.head.rotation.x=-.37;B.armL.rotation.x=-.49;B.armR.rotation.x=-.48;}if(idx===14)shot([-.24,1.35,z+2.88],[.51,1.36,z],42,.045);
   }else if(wet){
    ripple.forEach((o,i)=>{o.scale.x=.36+.3*sin(i+t*4);o.position.y=.017+.01*sin(i+t*2)});

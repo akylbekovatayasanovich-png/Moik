@@ -43,8 +43,8 @@ export function performance(t,A,B,C,D,G,bolt,cam,aim,shake){
   B.armL.rotation.z-=1.06*trip;B.armR.rotation.z+=1.68*trip;
   B.drip.rotation.z=.36*sin(t*14)+.41*trip;
   if(t<9.2){
-   const z=(t-7.1)*2.65-11.4,k=go(7.12,9.4);
-   aim(cam,[1.75-3.32*k,.54+.83*k+.041*sin(t*15),z+4.08],[0,1.13,z-.48],42,-.069+.11*k);
+   const z=(t-11.4)*5.32,k=go(7.12,9.4);
+   aim(cam,[3.13-2.97*k,.57+.43*k+.029*sin(t*15),z+1.24+2.68*k],[0,1.13,z-.48],46,-.069+.11*k);
   }
   if(t>11.73){
    const fall=p(11.74,12.17,12.49,12.91),recover=go(12.55,13.11);
