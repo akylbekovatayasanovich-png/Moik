@@ -1,3 +1,4 @@
+import {direct,moves,spring} from "./motion.js";
 import * as T from 'three';
 import {box,batch,mat,tex,group,aim,s,clamp,rng,mix} from './lib.js';
 import {miner} from './cast.js';
@@ -294,6 +295,33 @@ function pal(p,town=false){
  return f
 }
 // A single instance buffer for the entire moving crowd.
+// Foot remains in world space through stance. The returning toe follows a raised Hermite arc.
+function footArc(d,span,offset,h,amp,flex){
+ const u=((d/span+offset)%2+2)%2, stance=u<1;
+ const v=u-1,arc=stance?0:sin(PI*v)**2;
+ const z=span*(stance?.5-u:-.5-v+2*v*v*(3-2*v))*amp;
+ const y=h-arc*flex;
+ const knee=Math.acos(clamp(Math.hypot(z,y)/.72));
+ return [-Math.atan2(z,y)-knee,2*knee,arc]
+}
+function groundRun(m,d,span,weight=1,pace=1){
+ const phase=d*PI/span, bob=.058*sin(phase)**2, high=.632+bob-(span>.76?.046:0);
+ const hip=mix(.704,high,weight);
+ m.position.y=hip-.72+.008;
+ for(let [i,q] of ['L','R'].entries()){
+  let [thigh,bend]=footArc(d,span,i+.5,hip,weight,weight*(.212+.066*pace));
+  m['leg'+q].rotation.set(thigh,0,0);
+  m['knee'+q].rotation.set(bend,0,0)
+ }
+ m.body.rotation.z+=.056*sin(phase-.42)*weight;
+ m.body.rotation.y=.234*sin(phase-.38)*weight;
+ m.head.rotation.y-=.037*sin(phase-.68)*weight;
+}
+// Fast approach and continuous braking. At the end speed and acceleration both reach zero.
+function land(x){return 1-(1-clamp(x))**3}
+function settle(x){return x<0?0:Math.exp(-11*x)*sin(22*x)}
+function pulse(t,a,b,c){return s(a,b,t)*(1-s(b,c,t))}
+
 function crowd(scene){
  const noise=new Uint8Array(8*8*4),rng1=rng(683);
  for(let i=0;i<64;i++){const c=196+Math.floor(rng1()*60);noise.set([c,c,c,255],i*4)}
@@ -308,16 +336,25 @@ function crowd(scene){
  return {begin(){n=0},end(){inst.count=n;inst.instanceMatrix.needsUpdate=true;if(n)inst.instanceColor.needsUpdate=true},
   add(j,x,z,angle,t,fall=0){
    const lake=t>=21.85&&t<27.58,phase=j*2.39,breath=sin(t*(2.4+.21*(j%5))+phase);
-   const wait=lake?s(22.14+.11*(j%6),22.87+.11*(j%6),t):t<7.1?1:t<14?0:j===0?1-(s(50.37,50.68,t)-s(51.8,52.12,t)):s(47.98,48.63,t);
+   const wait=lake?s(21.85+.11*(j%6),22.87+.11*(j%6),t):t<7.1?1:t<14?0:j===0?1-(s(50.37,50.68,t)-s(51.8,52.12,t)):s(47.98,48.63,t);
    const pace=lake?10.3:t<7?2.4:t<14?12.9:5.4;
    const step=sin(t*pace+phase)*(1-wait)*(1-fall),c=[0x46703a,0x3b682e,0x507a3c][j%3],shirt=[0x00a4ac,0x0796a4,0x0da8ae][j%3];
-   const lean=lake?wait*(.075+.048*breath+.105*sin(PI*s(25.37,26.76,t))):.045*(1-wait);
-   ob.position.set(x,.05*abs(step)+.012*(1+breath)*wait+.33*fall+.19*sin(PI*fall),z);ob.rotation.set(lean-fall*1.56,angle+.065*step+wait*.14*sin(t*1.9+phase),.045*step+.025*wait*breath,'YXZ');ob.scale.setScalar(.98+.05*cos(j*18));ob.updateMatrix();tr.copy(ob.matrix);
+   const punch=j===0&&t>52.5,shock=punch?pulse(t,52.74,52.86,53.31):0;
+   let strideZ=lake?-2.1*(1-clamp((t-21.85-.11*(j%6))/1.02))**2:t<14?z: -Math.hypot(x,z);
+   const strideLen=.56+.036*cos(j*29),gait=strideZ*PI/strideLen+phase;
+   const hip=mix(.64+.048*sin(gait)**2,.704,wait),rootY=hip-.72;
+   ob.position.set(x,mix(rootY,.294,fall)+.19*sin(PI*fall)+.068*shock,z);ob.rotation.set(-fall*1.56,angle,0,'YXZ');ob.scale.setScalar(.98+.05*cos(j*18));ob.updateMatrix();tr.copy(ob.matrix);
+   const pelvis=tr.clone();
+   const lean=lake?wait*(.075+.048*breath+.105*sin(PI*s(25.37,26.76,t))):.105*(1-wait);
+   let swing=(1-wait)*sin(gait-.33); const recoil=j===0?0:moves.fear(t-52.78-.045*(j%5));
+   tr.multiply(new T.Matrix4().makeTranslation(.033*swing,.72+.014*breath,0))
+     .multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(lean-.26*recoil-.36*shock+.14*spring(t-53.67)*fall+.025*breath,.16*swing+wait*.12*sin(t*1.9+phase)+shock*.21,.055*swing+.027*wait*breath,'YXZ')))
+     .multiply(new T.Matrix4().makeTranslation(0,-.72,0));
    part(0,1.06,0,.525,.786,.287,shirt);
    const giveUp=lake?gesture((t-26.69)*24-(j%4)*1.5,10,21,12):0;
    const base=tr.clone(),neck=new T.Matrix4().makeTranslation(0,1.46,0);
    neck.multiply(new T.Matrix4().makeRotationY(wait*(.22*sin(phase+t*2.6)+(lake?.35*cos(phase+2*t):0))));
-   neck.multiply(new T.Matrix4().makeRotationX(.049*step+wait*.09*breath+.35*giveUp));
+   neck.multiply(new T.Matrix4().makeRotationX((punch?-.36*pulse(t,52.76,52.96,53.39):0)+.049*step+wait*.09*breath+.35*giveUp));
    tr.multiply(neck.multiply(new T.Matrix4().makeTranslation(0,-1.46,0)));
    part(0,1.755,.034,.626,.626,.626,c);
    part(0,1.91,.351,.472,.158,.009,0x618347);
@@ -337,14 +374,24 @@ function crowd(scene){
     part(a*.158,1.773,.38,.081,.062,.018,0xf00008);
     let reach=lake?wait*(.87+.38*breath*a+.28*sin(t*4+phase+a)-.81*s(25.6,26.3,t)*(1-s(26.67,27.45,t))):wait*.46;
     let give=lake?gesture((t-26.69)*24-(j%4)*1.5,10,21,12):0;
-    let arm=-1.47+reach+.22*step*a+.13*sin(phase+t*3+a)+.75*fall;
+    let arm=-1.47+reach+.22*step*a+.13*sin(phase+t*3+a)+.18*fall;
     arm=mix(arm,-.27+.09*breath,give);
     if(j===0&&t>51)arm+=.72*s(51,52.2,t);
-    for(let [d,h,w,color] of [[.134,.285,.27,shirt],[.5,.49,.246,c],[.779,.092,.251,0x48833a]])
-      part(a*.388,1.36-d*cos(arm),-d*sin(arm),w,h,w,color,arm);
-    let leg=step*.56*a;
-    part(a*.132,.72-.34*cos(leg),-.34*sin(leg),.254,.69,.268,0x463d99,leg);
-    part(a*.132,.72-.64*cos(leg),-.64*sin(leg)+.04,.257,.148,.327,0x595354,leg)
+    let bend=-.23-.2*sin(phase+t*3.7+a)-.25*(1-wait)-.43*shock;
+    arm+=.45*recoil*a+.52*fall*(1-fall)*sin(9*t+a)+.26*swing*a+.14+.55*shock;
+    let ex=a*.388,ey=1.36-.405*cos(arm),ez=-.405*sin(arm);
+    part(ex,1.36-.134*cos(arm),-.134*sin(arm),.27,.289,.27,shirt,arm);
+    part(ex,1.36-.335*cos(arm),-.335*sin(arm),.246,.176,.246,c,arm);
+    let fore=arm+bend;
+    part(ex,ey-.166*cos(fore),ez-.166*sin(fore),.234,.38,.241,c,fore);
+    part(ex,ey-.373*cos(fore),ez-.373*sin(fore),.243,.126,.247,0x48833a,fore);
+    tr.copy(pelvis);
+    let [th,knee]=footArc(strideZ+phase*strideLen/PI,strideLen,a>0?1.5:.5,hip,1-wait,.15*(1-wait));
+    th+=shock*a*.37-.48*fall*(1-fall)*(2+a);knee+=fall*(1-fall)*(2.9+a);let calf=th+knee,ky=.72-.36*cos(th),kz=-.36*sin(th);
+    part(a*.132,.72-.18*cos(th),-.18*sin(th),.254,.377,.268,0x463d99,th);
+    part(a*.132,ky-.132*cos(calf),kz-.132*sin(calf),.249,.294,.266,0x3c3386,calf);
+    part(a*.132,ky-.299*cos(calf),kz-.299*sin(calf)+.035,.257,.124,.327,0x595354,calf);
+    tr.copy(base)
    }
   }}
 }
@@ -492,10 +539,10 @@ export function friends(scene,rig){
   return m
  }
  return (t,cam)=>{
-  const idx=cuts.findLastIndex(k=>t>=k),u=t-cuts[idx],k=s(0,1.55,u);
+  const idx= t>=16.13&&t<16.48?11:cuts.findLastIndex(k=>t>=k),u=t-cuts[idx],k=land(u/min(1.37,(cuts[idx+1]??59.67)-cuts[idx]));
   const park=t>=13.65&&t<21.85,wet=t>=21.85&&t<27.58,inside=t>=32.95&&t<36.72;
   animateWorld(t);world.visible=!inside;track.visible=park;street.visible=!wet&&!park&&!inside;
-  lake.visible=wet;bed.visible=inside;G.visible=t>=36.72&&t<39.1;stone.visible=t>=11.35&&t<13.65;
+  lake.visible=wet;bed.visible=inside;G.visible=t>=36.72&&t<39.1;stone.visible=t>=10.55&&t<13.65;
   verge.visible=t<27.58;decor.visible=t<11.33||t>54.7;villageSet.visible=t>=27.58&&!inside;conf.visible=t>=3.05&&t<5||t>=54.68;
   const dusk=s(22,29,t)-s(35,36.72,t);
   scene.fog.color.set(0x8ed9fd).lerp(new T.Color(0xeaa571),dusk);scene.fog.density=.016;
@@ -505,9 +552,10 @@ export function friends(scene,rig){
   dust(t);Z.begin();
   for(let i=0;i<all.length;i++){
    let m=all[i];m.visible=false;m.rotation.set(0,0,0);
+   m.body.position.set(0,.72,0);m.armR.scale.setScalar(1);m.armL.scale.setScalar(1);
    m.body.rotation.set(0,0,0);m.head.rotation.set(0,0,0);
    for(let j of ["kneeL","kneeR","legL","legR"])m[j].rotation.set(0,0,0);m.elbowL.rotation.set(0,0,0);m.elbowR.rotation.set(0,0,0);stride(m,0,0);m.armL.rotation.z=-.12;m.armR.rotation.z=.12;
-   m.body.rotation.x=.023*sin(t*4+i);m.head.rotation.z=.063*cos(t*3+i);
+   m.body.rotation.x=.022*sin(t*2.9+i);m.head.rotation.z=.039*cos(t*2.1+i);
   }
   let scare=wet||t>=7.1&&t<13.65||t>=37.5&&t<41.62||t>=46.58&&t<50;
   let brave=t>=43.45&&t<54.68;
@@ -516,14 +564,24 @@ export function friends(scene,rig){
   B.drip.scale.y=1+.036*sin(9*t);B.drip.rotation.z=.021*sin(11*t);B.eyes.forEach(e=>e.scale.y=(t>34.85&&inside)?.05:1-.94*blink(t%3.2,.86));
   B.brows.forEach((b,i)=>b.rotation.z=(i?1:-1)*(scare?-.27:brave?.35:.07));
   flakes.forEach((f,i)=>{f.position.y=5-((i*.713+t*2)%5);f.rotation.set(t*4,i+t*2,t+i)});
-  const shot=(eye,at,fov=39,tilt=0)=>{eye[0]+=.115*k;aim(cam,eye,at,fov-2.4*k,tilt)};
+  const shot=(eye,at,fov=39,tilt=0)=>{
+   let start=idx===8&&t>=11.93?11.93:idx===35&&t>=51.7?51.7:idx===12?16.48:cuts[idx];
+   let end=idx===8&&t<11.93?11.93:idx===35&&t<51.7?51.7:idx===11?16.48:cuts[idx+1]??59.67;
+   const brake=land((t-start)/min(1.15,end-start)),wide=[1,6,15,19,31].includes(idx);
+   let distance=Math.hypot(...eye.map((x,i)=>x-at[i]));
+   let approach=(1-brake)*(wide?.106:idx===36?.165:.078);
+   if(idx===36)approach+=.062*settle(t-52.75);
+   for(let i=0;i<3;i++)eye[i]+=(eye[i]-at[i])*approach;
+   eye[0]+=.092*brake;eye[1]+=min(.14,distance*.026)*(1-brake);
+   aim(cam,eye,at,fov-1.72*brake,tilt*(1-.47*brake))
+  };
   const run=(m,x,z,d,speed=1)=>{person(m,x,z);stride(m,d,speed);let ph=d*PI/.58;m.body.rotation.x=.19+.055*cos(2*ph);m.body.rotation.y=.24*sin(ph);m.body.rotation.z=.07*cos(ph);m.head.rotation.x=-.17+.035*sin(2*ph);m.head.rotation.y=-.16*sin(ph);m.position.y+=.065*sin(ph)**2*speed;for(let side of ['L','R']){m['elbow'+side].rotation.x-=.59*speed;m['arm'+side].rotation.x+=.22*speed}};
   function army(z,cols=10){for(let j=0;j<100;j++){
     let row=Math.floor(j/cols),offset=(j%cols-(cols-1)/2)*1.09;
     let q=clamp((t-21.85-.11*(j%6))/1.02),dist=wet?-2.1*(1-q)**2:t<7.1?.015*sin(j):.31*sin(j*17)+.16*sin(.94*t+j);
     Z.add(j,offset+.13*sin(j*19)+(wet?0:.09*cos(t*1.47+j)),z-row*1.21+dist+.085*sin(9*j),wet?-.066*offset:0,t)
   }}
-  pow(t-12.5,.8,.25,1.32);star(t-52.74,.21,1.46,.93);
+  pow(t-12.5,.8,.25,1.32);star(t-52.75,.13,1.22,1.41);
   for(let splash of splashes)splash(-1);drops(-1);
   if(t<7.1){
    person(A,-.48,0);person(B,.61,-.1);army(-3.7);
@@ -538,10 +596,10 @@ export function friends(scene,rig){
    if(idx===3)shot([-1.29,1.52,2.8],[.21,1.35,0],42);
    if(idx===4)A.visible=false;if(idx===4)shot([.91,1.72,1.74],[.61,1.62,0],39,.07);
   }else if(t<13.65){
-   let d=(t-7.1)*2.65,z=d-11.4,f=s(11.78,12.56,t);
-   run(A,-.67,z,d);run(B,.74,min(.85,z-.69),d+.1,1-f);
-   retarget(A,'Jog_Fwd_Loop',d/1.4%1,.81);
-   retarget(B,'Jog_Fwd_Loop',(d/1.25+.31)%1,.74*(1-f));
+   let d=(t-7.1)*2.65,z=d-11.4,f=s(11.82,12.51,t);
+   run(A,-.67,z,d);run(B,.74,min(.85,z-.96),d+.1,1-f);
+   retarget(A,'Jog_Fwd_Loop',d/1.4%1,.81,false);groundRun(A,d,.7);
+   retarget(B,'Jog_Fwd_Loop',(d/1.25+.31)%1,.74*(1-f),false);groundRun(B,d+.3875,.625,1-f);
    army(z-4.32);
    B.rotation.x=1.51*f;B.position.y+=.3*sin(f*PI)+.323*f;B.armR.rotation.z+=f*.85;B.armL.rotation.z-=f*.85;
    B.armR.rotation.x-=f*1.93;B.armL.rotation.x-=f*1.93;B.kneeL.rotation.x+=.93*sin(PI*f);B.legR.rotation.x+=.57*sin(PI*f);B.head.rotation.x=-.14*f;
@@ -550,8 +608,18 @@ export function friends(scene,rig){
    if(idx===5)shot([.17+.16*sin(4*t),1.18+.035*sin(15*t),z+4.45],[0,1.12,z],39);
    if(idx===6)shot([2.58,5.94,z+4.25],[0,1,z-4.55],54,-.056);
    if(idx===7)shot([-2.34,1.46,z+1.9],[-.11,1.43,z-.85],41);
-   if(idx===8)shot([3.58,.83,z+1.12],[.75,.91,z-.34],43,-.045);
-   if(idx===9){shot([3.87,1.01,3.29],[.72,.53,1.84],42);shake(cam,t,.029*(1-s(12.45,12.84,t)))}
+   let catchFoot=s(11.47,11.81,t)-s(11.82,12.09,t),rise=s(12.67,13.16,t);
+   B.legR.rotation.x=mix(B.legR.rotation.x,-.43,catchFoot);
+   B.kneeR.rotation.x=mix(B.kneeR.rotation.x,.36,catchFoot);
+   B.head.rotation.x+=.34*catchFoot-.79*rise;
+   B.position.y+=.104*rise+.046*settle(t-12.5)-.065*sin(PI*s(12.49,12.68,t));
+   B.armL.rotation.z-=.29*rise;B.armR.rotation.z+=.29*rise;
+   A.head.rotation.y+=.55*s(11.96,12.53,t);
+   if(idx===8){
+    if(t<11.93)shot([1.99,.32,.62],[.76,.23,-.25],37,-.058);
+    else shot([3.45,1.25,2.38],[.77,1.24-.74*f,1.04+1.23*f],52,-.055)
+   }
+   if(idx===9){shot([1.87,1.27-.43*rise,4.34],[.76,.59,2.26],43);shake(cam,t,.028*pulse(t,12.46,12.51,12.79))}
   }else if(park){
    let fast=t<18.87,z=min(1.5,(t-20.66)*2.25);
    if(fast){
@@ -573,22 +641,23 @@ export function friends(scene,rig){
     }
     bolt.position.y=.02+effort*(.096*sin(phase)**2-.027);
     let h=retarget(bolt,'Sprint_Loop',((pos+10.4)/1.87)%1,.89*effort);
-    if(h)bolt.position.y=.03+effort*(h-.82)*.94;
+    groundRun(bolt,pos+10.4,.89,effort,1.4);
+    bolt.body.rotation.y+=.065*sin(phase-.25);bolt.head.rotation.z=-.05*sin(phase-.41);
     shadowBolt.position.set(-.58,.052,pos);
     if(t<15.03)shot([.45-.78*k,1.16,pos+2.96],[-.58,1.56,pos],38,-.036);
     else if(t<16.48)shot([3.62,1.01,2.91],[-.58,1.1,pos],42,-.061);
     else shot([.27+1.2*k,1.47,pos+3.21],[-.58,1.41,pos],39);
-   }else{bolt.visible=false;run(B,.51,z,(t-18.87)*1.72,1-s(21,21.34,t));B.head.rotation.x=.14;B.body.rotation.x=.36;}
+   }else{bolt.visible=false;run(B,.51,z,(t-18.87)*1.72,1-s(21,21.34,t));groundRun(B,(t-18.87)*2.25,.55,1-s(21,21.34,t));B.head.rotation.x=.14;B.body.rotation.x=.36;}
    shadowBolt.visible=fast;
    if(idx===13)shot([1.86,1.06,z+3.3],[.53,1.12,z],42);
-   if(idx===14){B.body.rotation.x=.52+.14*cos(14*t);B.head.rotation.x=-.37;B.armL.rotation.x=-.49;B.armR.rotation.x=-.48;}if(idx===14)shot([-.24,1.35,z+2.88],[.51,1.36,z],42,.045);
+   if(idx===14){B.body.rotation.x=.52+.14*cos(8*t);B.elbowR.rotation.x=-.28+.12*cos(8*t-.55);B.elbowL.rotation.x=-.25+.15*cos(8*t-.7);B.head.rotation.x=-.37;B.armL.rotation.x=-.49;B.armR.rotation.x=-.48;}if(idx===14)shot([-.24,1.35,z+2.88],[.51,1.36,z],42,.045);
   }else if(wet){
    ripple.forEach((o,i)=>{o.scale.x=.36+.3*sin(i+t*4);o.position.y=.017+.01*sin(i+t*2)});
    army(-5.32);let z=-3.77+(t-21.85)*1.61;
    for(let [i,m] of [A,B].entries()){
     let X=i?.71:-.77,Z=z-i*(.38+.14*(t-21.85)),rate=i?9.7:7.45,cycle=(t-21.85)*rate+i;
     person(m,X,Z);m.rotation.x=i?.71:1.015;
-    m.position.y=(i?-1.04:-.64)+.074*cos(2*cycle);m.body.rotation.y=.24*sin(cycle);
+    m.position.y=(i?-1.04:-.6)+.058*cos(2*cycle-.6);m.rotation.z=(i?.08:.18)*sin(cycle-.42);m.body.rotation.y=.24*sin(cycle);
     m.head.rotation.x=-m.rotation.x+.08*sin(cycle);m.head.rotation.y=-.25*sin(cycle)+.67*(s(23.26,23.66,t)-s(24.07,24.55,t))*(i?-1:1);
     for(let j=0;j<2;j++){
      let side=j?'R':'L',sign=j?1:-1,v=cycle+j*PI;
@@ -605,7 +674,7 @@ export function friends(scene,rig){
    }
    retarget(A,'Swim_Fwd_Loop',((t-21.85)*.98)%1,.93);
    if(idx===15)shot([3.56,5.42,7.72],[0,.21,-2.35],49);
-   if(idx===16)shot([1.14,.92,z+3.78],[.31,.32,z+.69],34);
+   if(idx===16)shot([1.01,.91,z+4.47],[.065,.32,z+.69],36);
    if(idx===17)shot([-.55,1.49,-2.72-.55*k],[-.48,1.31,-5.76],36);
   }else if(t<32.95){
    if(t<30.05){
@@ -618,7 +687,7 @@ export function friends(scene,rig){
     A.armR.rotation.x=-1.23+.37*cos(t*11);A.armL.rotation.x=-1.21-.34*cos(t*11);
     for(let [j,m] of [C,D].entries()){
      m.armL.rotation.x=m.armR.rotation.x=-.51;m.elbowL.visible=m.elbowR.visible=false;
-     m.head.rotation.x=.21*sin((t-j*.32)*8);m.head.rotation.y=.48*(s(30.8,31.19,t)-s(31.6,32.12,t))*(j?-1:1);
+     m.head.rotation.x=.27*pulse(t,30.42+j*.29,30.77+j*.29,31.2+j*.29)+.21*pulse(t,31.44+j*.36,31.62+j*.36,32.17+j*.36);m.head.rotation.y=.48*(s(30.8,31.19,t)-s(31.6,32.12,t))*(j?-1:1);
      m.body.rotation.x=.12*sin(PI*s(31+j*.39,31.66+j*.39,t));m.eyes.forEach(e=>e.scale.y=1-.91*blink(t,31.47+j*.46))
     }
     retarget(A,'Idle_Talking_Loop',(t-30.05)/3.04,.76,false);
@@ -628,14 +697,16 @@ export function friends(scene,rig){
   }else if(inside){
    let rest=s(34.41,34.99,t);
    person(A,-.96,-.69);A.position.y=.76;A.head.rotation.y=.68;
-   person(B,.97,mix(-.58,1.09,rest));B.rotation.x=-1.57*rest;B.position.y=.81+.31*rest+.026*sin(t*6);B.legL.rotation.x=-.45*sin(rest*PI);B.armL.rotation.z=-.1-.56*sin(rest*PI);B.armR.rotation.z=.1+.56*sin(rest*PI);
+   person(B,.97,mix(-.58,1.09,rest));B.rotation.x=-1.57*rest+.085*settle(t-34.99);B.head.rotation.x=.32*sin(PI*rest)-.13*settle(t-35.03);B.position.y=.81+.31*rest+.026*sin(t*6);B.legL.rotation.x=-.45*sin(rest*PI);B.armL.rotation.z=-.1-.56*sin(rest*PI);B.armR.rotation.z=.1+.56*sin(rest*PI);
    if(idx===22)shot([.61,3.89,5.9],[0,1.21,0],44);
    else shot([1.44,2.75,.37],[.95,1.18,-.61],42,-.09);
   }else if(t<46.58){
    let hide=s(40,40.81,t)*(1-s(41.34,42.14,t));person(A,-.53,0);person(B,.68-hide*.89,-.04-hide*.89);
    if(G.visible){let progress=s(36.72,38.19,t),step=sin(progress*2*PI);
-    G.position.set(1.83,.065*step*step,-2.93+progress*1.22);G.rotation.y=-.19;
-    G.l.rotation.x=step*.27;G.r.rotation.x=-step*.27;G.L.rotation.x=-step*.21-.21*progress;G.R.rotation.x=.21*step-.13*progress;
+    G.position.set(1.83+.085*sin(progress*PI*2-.2),.06*step*step-.049*pulse(t,37.97,38.2,38.45),-2.93+progress*1.22);G.rotation.y=-.19;
+    G.l.rotation.x=step*.27;G.r.rotation.x=-step*.27;let sway=sin(s(36.85,38.32,t)*2*PI);
+    G.L.rotation.x=-sway*.29-.21*progress;G.R.rotation.x=.29*sway-.13*progress;
+    G.rotation.z=-.027*step;G.L.rotation.z=-.054+.043*step;G.R.rotation.z=.054+.037*step;
     G.head.rotation.y=-.33*s(37.42,38.35,t);G.head.rotation.x=.29*s(37.65,38.45,t);}
    A.head.rotation.y=t<41.6?.75:.44*sin(3*t);
    const wt=(t-39.33)*24,w=gesture(wt,6,18,8);
@@ -647,18 +718,18 @@ export function friends(scene,rig){
    if(idx===29){A.armR.rotation.x=-1.36*s(43.45,44,t);A.elbowR.rotation.x=-.99*s(43.85,44.3,t)}
    if(idx===24)shot([.48,1.95,7.03],[.88,2.06,-.64],39);
    if(idx===24)G.position.x=2.08; if(idx===25){shot([1.44,2.91,1.88],[1.83,3.15,-1.71],41);A.visible=B.visible=false;}
-   if(idx===26)shot([.25,1.35,3.51],[.29,1.31,0],42);
+   if(idx===26){B.head.rotation.x=-.24*w;A.head.rotation.y=.86-.58*s(39.3,39.91,t);shot([.25,1.35,3.51],[.29,1.31,0],42)}
    if(idx===27)shot([1.11,1.62,2.79],[-.35,1.55,-.31],37);
    if(idx===28){A.armL.rotation.z=-1.14;A.armR.rotation.z=1.14;shot([-.63,1.39,3.76],[0,1.24,0],42)}
    if(idx===29)shot([.24,1.78,2.06],[-.53,1.72,.01],39);
    if(idx===30){B.position.set(.6,0,0);A.armR.rotation.z=.1+.245*s(45.14,45.81,t);B.armL.rotation.z=-.1-.245*s(45.14,45.81,t);shot([-.14,1.24,2.96],[0,1.38,.04],42)}
   }else if(t<54.68){
-   const arrive=s(48.9,50.21,t),hit=s(52.49,52.76,t),fall=s(52.75,53.76,t);
+   const arrive=s(48.9,50.21,t),hit=s(52.53,52.75,t),fall=moves.fall(t-52.79);
    person(B,0,0,.14);person(A,-1.04,3.58*(1-arrive)-.11,-.14);
    if(t<48.9)A.visible=false;
    if(arrive>0&&arrive<1){stride(A,3.69*arrive,1);A.rotation.y=PI}
    for(let j=0;j<10;j++){
-    let a=j*PI/5,rad=j===0?2.35-.91*s(50.47,52.1,t)+fall*1.53:4.06-1.34*s(46.58,48.64,t);
+    let a=j*PI/5,rad=j===0?2.35-.68*s(50.47,52.1,t)+fall*1.27+.33*s(52.75,52.98,t):4.06-1.34*s(46.58,48.64,t);
     if((t>=50.12&&[1,2,3,4].includes(j))||(idx===33&&[4,5,6,7].includes(j)||idx===32&&j<2))continue;Z.add(j,sin(a)*rad,cos(a)*rad,a+PI,t,j===0?fall:0)
    }
    const prep=s(51.12,51.99,t),recover=s(52.87,53.75,t),coil=prep-hit;
@@ -672,13 +743,47 @@ export function friends(scene,rig){
    B.head.rotation.y=-.48*coil+.26*hit;B.head.rotation.x=-.23*prep;
    A.armR.rotation.x=-1.47*arrive;A.elbowR.rotation.x=-.38*arrive;
    retarget(B,'Punch_Cross',clamp((t-52.43)/1.2),gesture((t-52.61)*24,6,10,12)*.87,false);
+   const flex=gesture((t-52.37)*24,8,9,5),brace=pulse(t,52.64,52.75,52.94);
+   const drive=s(52.37,52.66,t),turn=s(52.45,52.69,t),snap=s(52.60,52.75,t);
+   const relax=s(52.88,53.62,t),load=s(51.16,52.29,t);
+   B.rotation.y+=.26*(load-drive)-.17*(drive-relax);
+   B.body.rotation.y=.48*(load-turn)-.48*(turn-relax)+.11*settle(t-52.77);
+   B.body.rotation.x=.22*(load-relax)+.18*brace-.073*settle(t-52.83);
+   B.body.position.x=.079*(load-drive)-.057*(turn-relax);
+   B.position.z=.43*drive-.13*(load-drive);
+   B.position.y=-.121*(load-drive)-.068*(drive-relax)-.054*pulse(t,52.76,52.9,53.31);
+   B.head.rotation.y-=B.rotation.y-.14;
+   B.armR.scale.set(1+.078*flex+.05*brace,1-.026*flex,1+.095*flex);
+   B.armL.scale.set(1+.055*flex,1,1+.055*flex);
+   let extension=s(52.51,52.69,t)*(1-s(52.82,53.2,t));
+   B.armR.rotation.x=mix(B.armR.rotation.x,-1.52+.16*settle(t-52.76),extension);
+   B.elbowR.rotation.x=mix(B.elbowR.rotation.x,-.09,extension*snap);
+   B.armR.rotation.z+=.13*(load-hit);
+   B.armL.rotation.x-=.34*flex;
+   // Load the rear foot first. Once the front foot is planted, solve both knees to the floor.
+   let backZ=-.235*load+.32*s(52.65,53.1,t),frontZ=.19*load+.44*s(52.29,52.68,t);
+   for(let [side,zFoot,lift] of [['R',backZ,.093*pulse(t,52.63,52.84,53.12)],['L',frontZ,.084*pulse(t,52.28,52.48,52.68)]]){
+    let dz=zFoot-B.position.z,h=.696+B.position.y-lift;
+    let alpha=Math.acos(clamp(Math.hypot(dz,h)/.72)),w=s(51.12,51.52,t);
+    B['leg'+side].rotation.x=mix(B['leg'+side].rotation.x,-Math.atan2(dz,h)-alpha,w);
+    B['knee'+side].rotation.x=mix(B['knee'+side].rotation.x,2*alpha,w)
+   }
+   let retract=s(52.79,53.05,t)-s(53.14,53.57,t);
+   B.elbowR.rotation.x=mix(B.elbowR.rotation.x,-1.17,retract);
+   B.armR.rotation.x=mix(B.armR.rotation.x,-.75,retract);
+   if(t>=52.75){A.body.rotation.x=-.16*pulse(t,52.75,52.92,53.42);A.armR.rotation.x+=.65*s(52.79,53.34,t)}
    if(idx===31)shot([.57,10.51,4.92],[0,.25,0],51,.035);
    if(idx===32)shot([.55,1.63,1.52],[.02,1.57,0],45);
    if(idx===33)shot([-1.85,2.24,-1.51],[-.86,1.18,1.09],54);
-   if(idx===34)shot([-.44,1.68,1.38],[0,1.62,0],38);
-   if(idx===35)shot([2.6,1.68,.59],[.11,1.26,.48],47,-.039);
-   if(idx===36){shot([2.62,1.56,.56],[0,1.27,.48],46);shake(cam,t,.04*(s(52.68,52.75,t)-s(52.75,53.18,t)))}
-   if(idx===37)shot([3.48,2.56,1.09],[0,.84,1.31],51);
+   if(idx===34){B.head.rotation.x=.26*sin(PI*s(50.28,51.19,t));B.head.rotation.y=-.58*(s(50.17,50.58,t)-s(50.77,51.19,t));shot([-.61,1.68,1.66],[0,1.63,0],35)}
+   if(idx===35){
+    if(t<51.7)shot([1.94,.34,.54],[0,.27,0],31);
+    else shot([2.34,1.48,.51],[.15,1.22,.56],48,-.039);
+   }
+   if(idx===36){shot([2.64-.12*hit,1.46,.91],[.1,1.25,.91],43);shake(cam,t,.04*(s(52.68,52.75,t)-s(52.75,53.18,t)))}
+   if(idx===37){shot([4.25,1.88,1.39],[0,.84,1.98],55);shake(cam,t,.022*(s(53.63,53.73,t)-s(53.73,53.95,t)))}
+   if(t>52.75){A.head.rotation.x=.4*fall;B.head.rotation.x=.32*fall;B.head.rotation.y=-.6*s(53.83,54.51,t)}
+
   }else{
    person(A,-.61,0);person(B,.62,.03);
    const cheer=s(54.72,55.49,t)-s(57.04,57.63,t);
@@ -688,6 +793,38 @@ export function friends(scene,rig){
    if(idx===39)shot([-1.09,.48,3.29],[.02,1.49,0],42);
    if(idx===40){A.head.rotation.z=.16;A.armR.rotation.x=-1.28*s(57.77,58.59,t);shot([-.11,1.67,2.81],[0,1.53,.06],38)}
   }
-  Z.end();all.forEach((m,i)=>{sh[i].visible=m.visible&&!inside&&!wet;sh[i].position.set(m.position.x,.049,m.position.z)});
+  // Secondary responses on gestures and landings, never carry a previous frame's pose.
+  if(idx===38||idx===39){
+   for(let [i,m] of [A,B].entries()){
+    const elapsed=t-55.7-.12*i;
+    m.armL.rotation.z+=.14*settle(elapsed);m.armR.rotation.z-=.14*settle(elapsed);
+    m.head.rotation.x+=.19*settle(elapsed-.06)
+   }
+  }
+  for(let [i,m] of all.entries()){
+   if(!m.visible||wet||park||t>=7.1&&t<13.65||inside&&m===B)continue;
+   let breathing=sin(t*(2.37+.12*i)+2.9*i),shift=sin(2*t+2*i+.47*sin(1.4*t));
+   let free=m===B&&t>50?0:m===A&&t>48.9&&t<50.21?0:1;
+   m.body.position.y+=.012*breathing*free;
+   m.body.position.x+=.037*shift*free;
+   m.body.rotation.z+=.042*free*shift;
+   m.head.rotation.z-=.032*free*sin(2*t+2*i-.25);
+   m.head.rotation.x+=.024*free*sin(t*2.53-.36+i);
+   if(i<2){
+    m.elbowL.rotation.x-=.09*free*(1+sin(t*2.57+i));
+    m.elbowR.rotation.x-=.073*free*(1+sin(t*2.57+i-.7));
+    m.armL.rotation.z-=.038*free*breathing;
+    m.armR.rotation.z+=.033*free*breathing;
+   }
+   if(t>=54.68||t>=5&&t<6.13&&i===1){
+    let a=t<7?5:55.1+i*.12,dur=t<7?.58:.60,v=(t-a)/dur;
+    let compress=.114*pulse(t,a-.24,a-.045,a+.06)+.134*pulse(t,a+dur-.035,a+dur+.07,a+dur+.38);
+    let air=clamp(v);m.position.y=(t<7?.19:.27)*4*air*(1-air)-compress;
+    let bend=Math.acos(clamp((.716-compress)/.72));
+    for(let q of ['L','R']){m['leg'+q].rotation.x=-bend;m['knee'+q].rotation.x=2*bend}
+    m.body.rotation.x+=compress*1.84;m.head.rotation.x-=compress*.89;
+   }
+  }
+  if(t>=48&&t<58)direct(A,B,t); Z.end();all.forEach((m,i)=>{sh[i].visible=m.visible&&!inside&&!wet;sh[i].position.set(m.position.x,.049,m.position.z)});
  }
 }
