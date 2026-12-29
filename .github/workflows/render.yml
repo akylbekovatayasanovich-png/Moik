@@ -1,7 +1,7 @@
 name: Lime and friends • Three.js
 on:
   push:
-    branches: [motion-test-10]
+    branches: [lime-full-action]
 permissions:
   contents: read
 env:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0,1,2,3,4,5,6,7]
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,17 +25,18 @@ jobs:
           node-version: 24
       - run: |
           timeout 120 sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq || true
-          timeout 150 sudo apt-get install -y ffmpeg fonts-dejavu-core
+          timeout 220 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=12 install -y --no-install-recommends ffmpeg fonts-dejavu-core || timeout 180 sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           timeout 140 npm install --fetch-retries=2 --fetch-timeout=60000 --prefix "$MC_HOME/three" --no-audit --no-fund three@0.187.0 puppeteer-core@26.3.0
       - run: |
-          a=$((${{ matrix.part }} * 30 + 1152))
-          b=$((a+29))
+          a=$((${{ matrix.part }} * 64))
+          if [ "$a" = 1152 ]; then a=1392; fi
+          b=$((a+63))
           if [ "$b" -gt 1431 ]; then b=1431; fi
           node scripts/mc.mjs render scene --samples 1 --frames "$a-$b"
           test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of default=nw=1:nk=1 scene/out/part.mp4)" = "$((b-a+1))"
-          mv scene/out/part.mp4 clip-${{ matrix.part }}.mp4
+          mv scene/out/part.mp4 reel-${{ matrix.part }}.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: clip-${{ matrix.part }}
-          path: clip-*.mp4
+          name: reel-${{ matrix.part }}
+          path: reel-*.mp4
           retention-days: 2

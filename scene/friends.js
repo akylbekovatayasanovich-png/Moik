@@ -1,3 +1,4 @@
+import {performance as actScene} from "./acting.js";
 import {play,swarm,moves,spring} from "./motion.js";
 import * as T from 'three';
 import {box,batch,mat,tex,group,aim,s,clamp,rng,mix} from './lib.js';
@@ -562,7 +563,7 @@ export function friends(scene,rig){
   rig.hemi.color.set(0xb2ccff);rig.hemi.groundColor.set(0xb29add);rig.hemi.intensity=1.68;rig.key.color.set(inside?0xffb553:0xffdfae);rig.rim.intensity=3.85;
   rig.key.intensity=inside?3.5:4.95;rig.set(0,1,t>7.1&&t<13.65?(t-7.1)*2.65-11.4:0,15,[-.88,.84,.43],[.68,.27,-1]);rig.bounce.color.set(0xb5caff);rig.bounce.intensity=.95;
   rig.opts.ray=.07;rig.opts.sun=[.89,1.14];rig.opts.exposure=inside?1.16:1.05;rig.opts.bloom=.23;
-  dust(t);Z.begin();contactZ.forEach(m=>m.visible=false);
+  dust(t);slide(-1);high(-1);Z.begin();contactZ.forEach(m=>m.visible=false);
   for(let i=0;i<all.length;i++){
    let m=all[i];m.visible=false;m.rotation.set(0,0,0);
    m.body.position.set(0,.72,0);m.armR.scale.setScalar(1);m.armL.scale.setScalar(1);
@@ -739,6 +740,8 @@ export function friends(scene,rig){
   }else{
    let time=t-48;
    play(A,B,time,cam,aim,shake);
+   if(t<48){let v=s(46.58,48,t); A.visible=false; B.head.rotation.y=.87*sin((t-46.58)*5)*(1-v); aim(cam,[1.72+1.08*v,1.28+8.37*v,2.25-1.1*v],[0,1.57-.52*v,0],39+14*v,-.13*v)}
+   if(t>=58){let v=s(58,58.93,t),q=pulse(t,58.45,58.92,59.62);A.head.rotation.y+=.57*q;B.head.rotation.y-=.47*v;B.armR.rotation.z+=1.93*q;B.elbowR.rotation.z+=.56*q*cos(16*t);A.armR.rotation.x-=.42*v;A.act({smile:.84,open:.42+.31*q,brow:.14,lookX:.54*q,blink:blink(t,58.6)})}
    swarm(time,(j,x,z,yaw,state)=>{
     Z.add(j,x,z,yaw,t,0,state);
     let blob=contactZ[j];blob.visible=true;blob.position.set(x,.023,z);blob.material.uniforms.opacity.value=.72/(1+3*Math.max(0,state.y-.72));
@@ -782,6 +785,7 @@ export function friends(scene,rig){
     m.body.rotation.x+=compress*1.84;m.head.rotation.x-=compress*.89;
    }
   }
+  actScene(t,A,B,C,D,G,bolt,cam,aim,shake);
   Z.end();all.forEach((m,i)=>{sh[i].visible=m.visible&&!inside&&!wet;sh[i].position.set(m.position.x,.049,m.position.z)});
  }
 }
