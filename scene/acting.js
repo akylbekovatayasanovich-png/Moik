@@ -61,7 +61,7 @@ export function performance(t,A,B,C,D,G,bolt,cam,aim,shake){
    }
    B.head.rotation.y=-.69*recover;B.head.rotation.z=.16*kick(12.54);
    B.eyes.forEach(e=>e.scale.y=1-.94*p(12.37,12.47,12.8,12.97));
-   if(t>=12.38)aim(cam,[2.19-.99*recover,.44+.42*recover,4.73],[.75,.56,2.41],39,-.073+.085*recover);
+   if(t>=12.38)aim(cam,[1.34-.86*recover,1.13+.32*recover,5.32],[.69,.86,1.56],45,-.073+.085*recover);
   }
  }else if(t<18.87){
   const finish=p(15.75,16.09,16.16,16.54),glance=p(16.33,16.95,17.49,18.43);

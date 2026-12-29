@@ -1,3 +1,4 @@
+import {hunt} from "./hunt.js";
 import {cycle,dash} from "./sprint.js";
 import {performance as actScene} from "./acting.js";
 import {play,swarm,moves,spring} from "./motion.js";
@@ -345,7 +346,7 @@ function crowd(scene){
    const punch=j===0&&t>52.5,shock=punch?pulse(t,52.74,52.86,53.31):0;
    let strideZ=action?action.path:lake?-2.1*(1-clamp((t-21.85-.11*(j%6))/1.02))**2:t<14?z: -Math.hypot(x,z);
    const strideLen=.56+.036*cos(j*29),gait=strideZ*PI/strideLen+phase;
-   const chase=t>=7.1&&t<11.98,paceLen=1.14+.074*cos(phase);const hip=chase?cycle(z+phase,paceLen,0)[0]:mix(.64+.048*sin(gait)**2,.704,wait),rootY=hip-.72;
+   const chase=t>=7.1&&t<13.65,paceLen=1.14+.074*cos(phase);const hip=chase?cycle(z+phase,paceLen,0)[0]:mix(.64+.048*sin(gait)**2,.704,wait),rootY=hip-.72;
    ob.position.set(x,mix(rootY,.294,fall)+.19*sin(PI*fall)+.068*shock,z);ob.rotation.set(-fall*1.56,angle,0,'YXZ');ob.scale.setScalar(.98+.05*cos(j*18));ob.updateMatrix();tr.copy(ob.matrix);
    if(action){
     const a=action;
@@ -391,7 +392,7 @@ function crowd(scene){
      arm=action.arm(a)+.095*sin(phase+t*3+a)+.22*swing*a;
      bend=action.elbow(a)+.076*cos(phase+t*4+a)
     }
-    if(chase){arm=-1.19+.33*a*sin(PI*(z+phase)/paceLen);bend=-.46+.22*cos(t*8+phase+a)}let ex=a*.388,ey=1.36-.405*cos(arm),ez=-.405*sin(arm);
+    if(chase&&!action){arm=-1.19+.33*a*sin(PI*(z+phase)/paceLen);bend=-.46+.22*cos(t*8+phase+a)}let ex=a*.388,ey=1.36-.405*cos(arm),ez=-.405*sin(arm);
     part(ex,1.36-.134*cos(arm),-.134*sin(arm),.27,.289,.27,shirt,arm);
     part(ex,1.36-.335*cos(arm),-.335*sin(arm),.246,.176,.246,c,arm);
     let fore=arm+bend;
@@ -599,7 +600,7 @@ export function friends(scene,rig){
   pow(t-12.5,.8,.25,1.32);star(t-52.75,.13,1.22,1.41);
   for(let splash of splashes)splash(-1);drops(-1);
   if(t<7.1){
-   person(A,-.48,0);person(B,.61,-.1);army(-3.7);
+   person(A,-.48,0);person(B,.61,-.1);hunt(Z,t);
    A.armL.rotation.z=-.18-2.31*s(.65,1.55,t);
    B.armR.rotation.z=.16+2.17*s(5.05,5.62,t);
    B.elbowR.rotation.z=.43*sin(t*12)*(s(5,5.4,t)-s(6.3,6.7,t));B.head.rotation.z=.15*sin(t*4);B.position.y+=.19*sin(PI*s(5,5.58,t));
@@ -616,13 +617,13 @@ export function friends(scene,rig){
    retarget(A,'Jog_Fwd_Loop',d/1.4%1,.81,false);groundRun(A,d,.7);
    retarget(B,'Jog_Fwd_Loop',(d/1.25+.31)%1,.74*(1-f),false);groundRun(B,d+.3875,.625,1-f);
    dash(A,d,1.19);dash(B,d+.37,1.075,1-f,1);
-   army(Math.min(z-4.32,-.86));
+   hunt(Z,t);
    B.rotation.x=1.51*f;B.position.y+=.3*sin(f*PI)+.323*f;B.armR.rotation.z+=f*.85;B.armL.rotation.z-=f*.85;
    B.armR.rotation.x-=f*1.93;B.armL.rotation.x-=f*1.93;B.kneeL.rotation.x+=.93*sin(PI*f);B.legR.rotation.x+=.57*sin(PI*f);B.head.rotation.x=-.14*f;
    B.body.rotation.x*=1-f;
    A.head.rotation.y=.96*s(11.5,12.66,t);
    if(idx===5)shot([.17+.16*sin(4*t),1.18+.035*sin(15*t),z+4.45],[0,1.12,z],39);
-   if(idx===6)shot([2.58,5.94,z+4.25],[0,1,z-4.55],54,-.056);
+   if(idx===6)shot([1.66,8.64,z+4.45],[0,.85,z-5.31],59,-.056);
    if(idx===7)shot([-2.64,.96,z+2.07],[0,1.09,z-.53],48,-.064);
    let catchFoot=s(11.47,11.81,t)-s(11.82,12.09,t),rise=s(12.67,13.16,t);
    B.legR.rotation.x=mix(B.legR.rotation.x,-.43,catchFoot);
