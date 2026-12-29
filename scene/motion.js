@@ -47,6 +47,16 @@ function limb(m,q,x,z,k,twist=0){
 function reach(m,q,target,pole,w){
  if(w<=0)return;
  let arm=m['arm'+q],el=m['elbow'+q],a=arm.quaternion.clone(),b=el.quaternion.clone();
+ if(m.handR&&q==='R'){
+  const span=.337;
+  arm.updateWorldMatrix(true,true);
+  const end=el.localToWorld(V(0,-span,0));
+  const local=el.position.clone().applyQuaternion(a);
+  // In endpoint space, remain on the same pole side when the target crosses the shoulder.
+  const side=local.normalize().lerp(pole.clone().normalize(),Math.sqrt(w));
+  end.lerp(target,w);end.z+=.18*sin(pi*w);
+  ik(arm,el,end,side,span);return
+ }
  ik(arm,el,target,pole,m['hand'+q]?.337:.329);
  arm.quaternion.slerp(a,1-w);el.quaternion.slerp(b,1-w)
 }
