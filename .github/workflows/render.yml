@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
+        part: [4,5]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +31,7 @@ jobs:
           a=$((${{ matrix.part }} * 64))
           if [ "$a" = 1152 ]; then a=1392; fi
           b=$((a+63))
+          if [ "$a" = 256 ]; then a=292; b=309; else a=310; b=327; fi
           if [ "$b" -gt 1431 ]; then b=1431; fi
           node scripts/mc.mjs render scene --samples 1 --frames "$a-$b"
           test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of default=nw=1:nk=1 scene/out/part.mp4)" = "$((b-a+1))"

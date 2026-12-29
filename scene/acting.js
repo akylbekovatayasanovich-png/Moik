@@ -51,6 +51,14 @@ export function performance(t,A,B,C,D,G,bolt,cam,aim,shake){
    B.body.rotation.z+=.21*fall;B.body.rotation.y+=.13*fall;
    B.kneeL.rotation.x+=1.1*fall;B.kneeR.rotation.x+=.63*p(12.08,12.42,12.63,13.05);
    B.elbowR.rotation.x-=.69*fall+.37*recover;B.elbowL.rotation.x-=.56*fall;
+   const brace=go(12.18,12.51);
+   B.position.y-=.068*brace+.092*recover;
+   B.body.rotation.x-=.155*recover;
+   for(let sign of [-1,1]){
+    const q=sign<0?'L':'R';
+    const wrist=new V(.74+sign*(.55-.074*recover),.146,2.15+.07*sign);
+    touch(B,q,wrist,brace,new V(sign,.05,-.68));
+   }
    B.head.rotation.y=-.69*recover;B.head.rotation.z=.16*kick(12.54);
    B.eyes.forEach(e=>e.scale.y=1-.94*p(12.37,12.47,12.8,12.97));
    if(t>=12.38)aim(cam,[2.19-.99*recover,.44+.42*recover,4.73],[.75,.56,2.41],39,-.073+.085*recover);
