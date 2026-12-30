@@ -63,7 +63,7 @@ function bucket(scene){
 function set(scene,rig,zone){
  const lake=zone===0,cave=zone===1,pink=zone===2,rain=zone===3,R=rng(863+zone)
  scene.background=new T.Color([0x233f72,0x07343e,0x995ad9,0x608995][zone]);let fog=[0x527bb1,0x185157,0xed94ff,0x98cabb][zone]
- scene.fog=new T.FogExp2(fog,cave?.105:pink?.074:.049)
+ scene.fog=new T.FogExp2(fog,cave?.105:pink?.036:.049)
  rig.hemi.color.set(pink?0xffdeec:0xa7cbff);rig.hemi.groundColor.set(cave?0x2aceba:0x8f80ae);rig.hemi.intensity=1.24
  rig.key.color.set(pink?0xffcfff:cave?0x99ede7:0xb1cdff);rig.key.intensity=pink?2.19:1.54;rig.rim.color.set(pink?0xff96dd:0x69baff);rig.rim.intensity=3.11
  rig.bounce.color.set(0x9eafff);rig.bounce.intensity=.47
@@ -125,7 +125,7 @@ function set(scene,rig,zone){
  for(let j=0;j<5;j++)tile('oak_log',x+.37*k*Math.floor(j/2),j+.5,-2,1,1,1)
  for(let j=0;j<32;j++)tile(leaf,x+R()*4-2,3.15+R()*2.91,-2+R()*3-1.5,1.1,1,1.1,0,0,0,pink?[0xff78c4,0xffb6df,0xc64397][j%3]:0x358e46)
  }
- if(pink)for(let j=0;j<510;j++)tile(j%2?0xf598d6:0xffd0f5,R()*10-5,.016,R()*5-2,.09+R()*.19,.021,.15)
+ if(pink)for(let j=0;j<1750;j++)tile(j%2?0xf598d6:0xffd0f5,R()*10-5,.016,R()*5-2,.09+R()*.19,.021,.15)
  if(lake){
  for(let j=0;j<110;j++){
  let x=R()*31-14,z=-14-R()*9,H=(1+sin(x*.84))*.59+R()*1.05
@@ -245,11 +245,13 @@ if(Z===0)for(let j=0;j<6;j++){
  let eyes=[]
  if(Z===2)for(let j=0;j<3;j++){let o=actor(scene,true);eyes.push(o);box(scene,mat(0x479e46,{map:tex('oak_leaves')}),j-1,.36,-4,1.05,1,1)}
  return (t,cam)=>{
+ E.rotation.z=0
+ for(let k of side)E['l'+k].rotation.z=0
  tick(t);rig.opts.exposure=Z===2?1.08:1.03;rig.opts.bloom=.5
  const shot=(x,y,z,X,Y,F=38,T=0)=>{aim(cam,[x+.038*sin(t*2.1),y+.027*sin(t*1.6),z+.052*cos(t*1.93)],[X,Y,T],F);cam.userData.aperture=.135}
  let steam=-1,loc=v(),size=1,haze=(p,a,k=1)=>{loc=p;steam=a;size=k}
  let grip=(k,p)=>hand(E,k,p,v(.65*k,-1,0)),drop=(p,z=1)=>{D.visible=true;D.position.copy(p);D.scale.setScalar(z)}
- let tub=(p,angle=0)=>{bucket1.visible=true;bucket1.position.copy(p);bucket1.rotation.z=angle;bucket1.water.visible=true}
+ let tub=(p,angle=0)=>{bucket1.visible=true;bucket1.position.copy(p);bucket1.rotation.set(0,0,angle);bucket1.water.visible=true}
  for(let o of [P,P.shadow,block,...road,D,bucket1,water,...eyes,...eyes.map(x=>x.shadow)])o.visible=false
  E.h.rotation.z=0
  let blink=bell(t%3.74,1.71,1.79,1.88)
@@ -353,7 +355,29 @@ if(Z===0)for(let j=0;j<6;j++){
  for(let o of pails)o.visible=false
  let B=(a,b,c)=>bell(t,a,b,c),S=(a,b)=>s(a,b,t)
  let h1=(k,x,y,z=.35)=>hand(E,k,v(x,y,z),v(.69*k,-1,.2))
- let C=(x,y,z,X,Y,F=38,T=0)=>aim(cam,[x,y,z],[X,Y,T],F)
+ const land=(start,dur)=>1-(1-clamp((t-start)/dur))**4
+ let C=(x,y,z,X,Y,F=38,T=0)=>{
+ let cut=[0,1.1,4.17,5.25,5.76,7.83,11.5,15.58,18.07,19.47,20.58,22.42,24.42,28.34,30.1,31.14,34.18,37.76,41.3,44.5,46.1,48,49.68,51.5,53.17,55,56.67,58.5].filter(i=>i<=t).pop()
+ let tail=1-land(cut,.62)
+ aim(cam,[x+.14*tail,y+.08*tail,z+(z-T)*.092*tail],[X,Y,T],F)
+ }
+ // World space contacts. Swing foot moves only between lift-off and heel strike.
+ function walk(o,from,to,start,end,count,yaw,height=0){
+ const u=clamp((t-start)/(end-start))*count, stride=(to-from)/count
+ for(let k of side){
+ let x=from,lift=0
+ for(let j=(k===1?0:1);j<count;j+=2){
+ let f=clamp(u-j)
+ x=mix(x,from+stride*min(count,j+1.5),s(0,1,f))
+ lift+=.16*arc(f)
+ }
+ foot(o,k,v(x+k*.126*cos(yaw),height+lift,o.position.z-k*.126*sin(yaw)),v(sin(yaw),0,cos(yaw)))
+ }
+ }
+ function hold(o,k,g,local,pole){
+ let point=g.localToWorld(local)
+ return hand(o,k,point,pole)
+ }
  if(Z===0){
  scene.userData.moon.position.set(t>=22.4?-.1:t>15.5?3.8:4.6,t>=22.4?4.03:5.5,-20)
  for(let j=0;j<6;j++){let u=(t*1.23+j/6)%1,r=ring[j];r.position.set(P.position.x,-.282,.28);r.visible=P.visible&&P.position.y<-.64;r.scale.setScalar(.24+1.27*u);r.material.opacity=.57*(1-u)**2}
@@ -371,7 +395,7 @@ if(Z===0)for(let j=0;j<6;j++){
  let run=S(1.12,2.03),pain=S(2.38,2.75),shake=B(2.39,2.68,3.2)
  let ex=-1.44+1.16*run-.36*pain
  pose(E,ex,0,0,1.41,.16+.36*B(1.5,1.98,2.38)-.42*shake+.43*S(3.14,3.41),.3+.38*run-.34*shake,.01,.72*sin(13*t)*(1-run),.14+.16*B(1.39,1.58,1.86)+.22*S(3.12,3.43))
- let q=B(1.58,2.04,2.45)
+ walk(E,-1.44,-.28,1.12,2.03,4,1.41);if(t>2.03)walk(E,-.28,-.64,2.38,2.75,2,1.41);let q=B(1.58,2.04,2.45)
  for(let k of side){
  let p=h1(k,ex+1.31-2.24*q-.61*pain+.14*sin(34*t)*shake,1.77+.92*q+pain*(k>0?.31:-.38)+shake*.45,k*.3)
  if(k>0&&t>2.36&&t<3.48)haze(p,t-2.36,.62)
@@ -402,9 +426,12 @@ if(Z===0)for(let j=0;j<6;j++){
  let dump=B(8.8,9.33,9.9),burn=S(9.4,9.8),hop=arc((t-9.48)/.74),duck=S(10.18,10.8)
  pose(P,px,0,.33,-1.37,.19+.43*dump-.21*burn,.03+.32*dump,-.17,.11,.086)
  pose(E,ex,.27*hop,0,1.29,.25+.17*advance-.64*hop+.51*duck,.22+.56*burn,.14,.55*sin(12*t)*advance*(1-duck),.09+.75*duck)
- let p=v(px-.47-.11*dump,1.06+.29*burn,.55)
+ walk(P,-.61,-.77,8.15,9.13,2,-1.37)
+ walk(E,-2.84,-2.15,8.15,9.13,3,1.29,.27*hop)
+ if(t>9.77)walk(E,-2.15,-3.95,9.77,10.98,5,1.29,.27*hop)
+ let p=v(px-.49-.12*dump,1.19+.29*burn,.33)
  tub(p,.13+1.5*dump);bucket1.water.visible=t<9.43
- for(let k of side){hand(P,k,p.clone().add(v(.09,-.15,k*.21)))
+ for(let k of side){hold(P,k,bucket1,v(.02,-.12,k*.29),v(0,-1,k*.6))
  h1(k,ex+.86-.71*burn,1.67+(k>0?.87*B(8.3,8.72,9.19):0)+1.19*hop-1.1*duck,k*.27)}
  if(t>9.19&&t<9.8)pour(p,v(ex+.21,0,.21),B(9.19,9.46,9.8),t)
  if(t>9.35)haze(v(ex+.14,.26,.18),t-9.35,.95)
@@ -417,29 +444,30 @@ if(Z===0)for(let j=0;j<6;j++){
  pose(P,px,0,.48,.05,.23*swat,-.07+.56*swat,-.36*S(15,15.55),0,.08)
  pose(E,ex,-1+pop,-.32,.16,.16+.89*swat,.33+.64*swat,.04,0,.21+.8*swat)
  for(let k of side){h1(k,ex+k*1.27,2.72+.25*pop-2.4*swat,.23)}
- let p=v(px-.46+.18*swat,1.02+.83*dodge-.34*swat,.89)
+ let p=v(px-.69+.1*swat,1.11+.61*dodge-.23*swat,.82)
  tub(p,-2.34*dodge-.8*swat);bucket1.water.visible=t<13.3
- hand(P,-1,p.clone().add(v(.04,-.15,0)));hand(P,1,v(px+.51-.9*swat,.72+.23*swat,1.02))
+ hold(P,-1,bucket1,v(.07,-.11,-.29),v(-1,-1,0));hand(P,1,v(px+.51-.9*swat,.72+.23*swat,1.02))
  if(t>13.06&&t<13.67)pour(p,v(ex,1.6,-.11),1,t)
  if(t>13.14)haze(v(ex,1.41,-.12),t-13.14,1.15)
  if(t>14.09&&t<14.9)haze(v(ex,.35,-.11),t-14.09,.55)
  C(-1.1,1.43,4.19,-1.12,1.56,44)
  }else if(t<19.47){
- let ex=-.47+1.63*S(16.1,17.86),trip=S(18.07,18.28),fall=S(18.91,19.42)
+ let ex=-.47+1.63*clamp((t-16.1)/1.76),trip=S(18.07,18.28),fall=S(18.91,19.42)
  let sx=3.41
  pose(P,sx,-1.32-.66*B(17.24,17.65,17.96)+.05*sin(t*9),.19,-1.21,.34*B(17.12,17.5,17.86),-.29,0)
  for(let k of side)hand(P,k,v(sx-.48,.08+.13*sin(8*t+k),.43*k))
  pose(E,ex,-.85*trip-1.31*fall,0,1.38-1.29*trip,.79*B(15.62,16.07,16.51)+.17,.36+.42*trip,0,.43*sin(10*t)*(1-trip),.13)
  E.b.rotation.z=.29*fall
- block.visible=t<16.11;block.position.set(.36,1.02-1.34*S(15.74,16.08),0)
- for(let j=0;j<3;j++){road[j].visible=t>16.06+j*.38&&t<17.51+(2-j)*.23;road[j].position.set(.47+j,-.27,0)}
+ let put=S(15.76,16.08)
+ block.visible=t<16.08;block.position.set(.39+.08*put,1.06-1.33*put,0)
+ block.scale.y=1-.404*put
+ for(let j=0;j<3;j++){road[j].visible=t>=16.08+j*.38&&t<17.61+(2-j)*.23;road[j].position.set(.47+j,-.27,0)}
+ if(t<18.07)walk(E,-.47,1.16,16.1,17.86,4,1.38,.01)
  for(let k of side){
- let raise=B(16.46,16.94,17.71)
- if(t<18.07){
- let u=clamp((t-16.1)/1.76),f=clamp(2*u-(k>0?0:1))
- foot(E,k,v(-.44+1.65*s(0,1,f)+(k<0?.19:-.1),.04+.32*arc(f),k*.16),v(1,0,0))
- }
- let p=h1(k,t<16.08?.22:ex+1.4*(1-trip)+k*.62*trip,1.49+.97*raise*k+.36*S(17.31,17.89)+trip*k-.97*fall,.25*k)
+ let raise=B(16.46,16.94,17.71),free=S(16.08,16.55)
+ let dest=v(ex+1.4*(1-trip)+k*.62*trip,1.49+.97*raise*k+.36*S(17.31,17.89)+trip*k-.97*fall,-.25*k)
+ let base=v(.32,.98-.96*put,-.54*k)
+ hand(E,k,base.lerp(dest,free),v(-.25,-1,-k*.51))
  }
  if(t>17.45)splatter(v(2.52,-.25,.2),t-17.45,.56)
  if(t<18.07)C(1.33,1.28,5.73,1.33,1.32,39)
@@ -510,47 +538,60 @@ if(Z===0)for(let j=0;j<6;j++){
  if(t<31.14)C(.22,1.56,7.62,.12,1.41,36)
  else if(t<34.18)C(.37,1.14,3.22,.22,1.18,35)
  else if(t<37.76)C(.28,1.28,2.64,.27,1.41,36)
- else if(t<41.3)C(.18,1.33,3.49,.24,1.78,37)
- else C(.17,1.48,3.06,.21,1.41+.31*lift,37)
+ else if(t<41.3)C(.18,1.54,3.06,.24,1.99,37)
+ else C(.17,1.68,2.94,.21,1.92+.16*lift,37)
  }
  if(Z===2){
  steam=-1;water.visible=bucket1.visible=false
- let hit=B(46.29,46.56,47.42),fall=S(50.09,50.64)*(1-S(51.47,51.5)),soak=B(53.38,53.79,54.33),left=B(44.65,44.98,45.37)+B(48.02,48.42,48.74)+B(51.59,51.96,52.37)
- let toss=S(53.79,54.48),push=S(54.17,54.74),relax=S(54.85,55.77),check=B(55.31,55.72,56.29)
- let X=.34*fall+.07*sin(35*t)*hit,y=3.49+.055*sin(4*t)-.16*left-.41*soak
  if(t<56.67){
+ let first=t<48,second=t>=48&&t<51.5,start=first?44.47:second?48:51.5
+ let tip=first?46.21:second?49.88:53.36
+ let tilt=S(tip,tip+.23),brace=B(tip-.13,tip+.12,tip+.37)
+ let leap=first?S(46.44,46.77):0,release=first?S(46.52,46.7):second?S(50.61,50.74):S(53.72,53.98)
+ let fall=second?clamp((t-50.13)/.56):0,smack=second?B(50.67,50.74,50.98):0
+ let rot=fall*fall*1.57-.11*smack,look=B(55.2,55.64,56.23),ready=S(start,start+.32)
+ let spread=S(53.8,54.19),rest=S(54.87,55.31),happy=B(55.24,55.77,56.55)
+ let bend=.081+.17*brace+.14*happy,hip=1.42-bend
+ let X=.13*sin(5*(t-start))*(1-tilt)-.44*fall,base=hip*cos(rot)+.29*fall+leap*3.22
  E.visible=true
- pose(E,X,hit*1.05+.32*fall,0,.02+.21*check,.065*sin(t*4)-.18*hit,.03+.24*left-.49*soak+.37*check,.14*sin(10*t)*check,.64*hit,.11+.21*soak)
- E.rotation.z=fall*1.55-.25*hit
- E.h.rotation.z=.26*left-.13*check
- E.shadow.visible=hit<.42
- let p=v(X-.17*left+1.85*toss,y-2.99*fall-3.2*toss+.7*arc(toss),.17+.29*soak)
- if(t<55.01){tub(p,.86*left+fall*2.66+soak*2.98+6*toss);bucket1.water.visible=soak<.67&&toss<.5}
+ pose(E,X,0,0,.12*look,.045*sin(t*5)-.14*brace,.16*brace-.23*tilt+.38*look,.41*sin(t*7)*look,0,bend)
+ E.rotation.z=rot
+ E.position.set(X+1.42*sin(rot),base-1.42*cos(rot),0)
+ E.shadow.position.x=X;E.shadow.visible=leap<.7
+ E.h.rotation.z=.15*sin((t-start)*6)*(1-tilt)-.15*smack
+ if(!fall&&!leap)for(let k of side)foot(E,k,v(.21*k,.02,0),v(0,0,1))
+ let p=E.localToWorld(v(.07*sin(6*t)*(1-tilt),3.57-.35*(1-ready)-.46*tilt,.16+.38*(1-ready)))
+ let angle=PI*tilt+.24*sin((t-start)*6)*(1-tilt)
+ if(first&&t>46.55){
+ let f=clamp((t-46.55)/.68)
+ p.set(-1.32*f,4.03+.92*f-4.52*f*f,.21);angle=PI+6.28*f
+ }else if(second&&t>50.61){
+ let f=S(50.61,50.86)
+ p.lerp(v(-2.11,.43,.34),f);angle+=2.9*f
+ }else if(!first&&!second&&t>53.76){
+ let f=clamp((t-53.76)/.65)
+ p.set(1.86*f,3+.51*f-3.09*f*f,.19);angle+=6.28*f
+ }
+ tub(p,angle);bucket1.rotation.z=rot;bucket1.rotation.x=angle;bucket1.water.visible=tilt<.49
  for(let k of side){
- let dst=v(X+k*(.22+1.15*push-.94*relax),y-.13-1.43*push-1.26*relax+.55*check,.24+.5*check)
- let elbow=v(X+k*(1.04+.18*push-.36*relax),2.67-.46*push-.89*relax,.13)
- if(fall>.01){elbow.set(X-1.87,.42+k*.45,.12);dst.set(X-2.3,.29,.12)}
- joint(E,k,elbow,dst)
+ let goal=bucket1.localToWorld(v(k*.333,-.12,0))
+ let free=E.localToWorld(v(k*(.49+.73*spread-.57*rest+.43*happy),.79+1.27*spread-1.36*rest+.58*happy+.26*k*look,.25))
+ if(second)free.set(-1.16+.46*k,.15,.51*k)
+ hand(E,k,goal.lerp(free,release),v(k*cos(rot),k*sin(rot)-.11,.06))
  }
- expression(E,.71+1.09*hit+1.31*soak+.44*push,.27*(1-push),B(45.27,45.38,45.5)+B(52.52,52.66,52.79))
- if(t>=46.26&&t<48){
- haze(v(.03,2.16+1.86*hit,0),(t-46.26)%1.14,.86)
- E.position.y+=S(46.54,46.82,t)*2.31
- bucket1.position.y+=S(46.54,46.82,t)*2.31
- if(t>46.86){E.visible=E.shadow.visible=bucket1.visible=false;haze(v(0,.17,0),t-46.86,1.43)}
+ expression(E,.79+1.43*brace+.53*happy,.26*(1-spread)-.24*happy,B(start+.74,start+.85,start+.96))
+ if(t>tip+.09&&t<tip+1.42){
+ let head=E.h.localToWorld(v(0,.52,.1))
+ if(tilt>.2&&release<.63)pour(p,head,.83,t)
+ haze(head,t-tip-.09,first?1.2:second?1.09:.45)
  }
- if(t>=49.86&&t<51.5){
- haze(v(-.65*fall,2.36-1.06*fall,0),t-49.86,.82)
- splatter(v(-1.68,.11,.1),t-50.42,1.17)
- }
- if(t>53.45&&t<55.88){
- pour(v(0,3.36,.22),v(0,1.42,.46),soak,t)
- splatter(v(0,2.36-.96*S(53.51,55,t),.22),(t-53.45)%.92,.79)
- }
- if(t<46.1||t>=48&&t<49.68||t>=51.5&&t<53.17)C(.09,2.91,2.7,0,2.91,43)
- else if(t<48)C(.08,1.13,9.42,0,2.16,35)
- else if(t<51.5)C(.11,1.31,6.94,-.33,1.71,39)
- else if(t<55)C(.11,1.26,5.29,0,1.91,40)
+ if(first&&t>46.81){E.visible=false;haze(v(0,3.64,.1),t-46.81,.77)}
+ if(second&&t>50.63)splatter(v(-1.41,.12,.12),t-50.63,.68)
+ if(t>53.54&&t<54.8)splatter(v(0,2.54-1.8*S(53.54,54.7),.22),t-53.54,.82)
+ if(t<46.1||t>=48&&t<49.68||t>=51.5&&t<53.17)C(.04,2.72,3.2,0,2.65,43)
+ else if(first)C(.08,1.13,8.17-.61*leap,0,2.53+1.36*land(46.49,.71),37)
+ else if(second){let catchup=land(50.54,.53);C(.11,1.19-.7*catchup,6.13-.84*catchup,-.23-.56*catchup,1.64-.7*catchup+.067*smack,39)}
+ else if(t<55)C(.11,1.26,5.69,0,1.86,40)
  else C(.09,1.54,4.98,0,1.54,39)
  }else{
  E.visible=E.shadow.visible=false
@@ -559,8 +600,8 @@ if(Z===0)for(let j=0;j<6;j++){
  let xx=(j-1)*1.35,yy=1.09+.17*u-.15*a
  o.visible=true;pose(o,xx,yy-2.52,-4.54,0,.04,-.03,.27*sin(t*6+j),0)
  o.shadow.visible=false;o.scale.setScalar(.92);o.position.y+=.22
- for(let k of side)hand(o,k,v(xx+k*.23,yy+.87*u-.78*a,-4.41),v(k,-.12,0))
- let q=pails[j];q.visible=u>.05&&a<.9;q.position.set(xx,yy+.92*u-.83*a,-4.4);q.rotation.z=2.43*a
+ 
+ let q=pails[j];q.visible=true;q.position.set(xx,yy-.66+1.53*u-.99*a,-4.21);q.rotation.x=2.43*a;for(let k of side)hold(o,k,q,v(k*.33,-.13,0),v(k,-.12,0))
  if(j===1&&t>57.21)haze(v(xx,1.39,-4.32),t-57.21,.44)
  })
  C(.13,1.29,.18,0,1.37,38,-4.49)
@@ -569,7 +610,7 @@ if(Z===0)for(let j=0;j<6;j++){
  if(Z===3){
  let u=S(58.95,60),x=-.89+u*.8
  pose(E,x,0,0,1.41-.87*u,.13-.12*u,.17-.34*u,.12*sin(6*t),.55*sin(10*t)*u,.1)
- for(let k of side)grip(k,v(x+.27+.55*u,1.03+1.38*u,k*.45))
+ walk(E,-.89,-.09,58.95,60,3,1.41-.87*u);C(.1,1.37,5.46,0,1.47,39);for(let k of side)grip(k,v(x+.27+.55*u,1.03+1.38*u,k*.45))
  }
 
  fume.visible=steam>=0
