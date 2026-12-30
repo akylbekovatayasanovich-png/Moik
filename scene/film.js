@@ -10,7 +10,7 @@ const lens=pipeline(renderer,W,H),cam=new T.PerspectiveCamera(42,16/9,.036,510);
 const setups=[[0,'water','shore','cave'],[30.08,'water','cave','cave'],[44.5,'water','pink','cave'],[58.5,'water','rain','cave']],breaks=[],accents=[];
 let active;
 export async function frame(n){
- let [_,file,id,kind]=setups.findLast(a=>Math.round(a[0]*24)<=n);
+ let [_,file,id,kind]=setups.findLast(a=>Math.round(a[0]*60)<=n);
  if(active?.id!==id){
   if(active){active.rig.key.shadow.dispose();active.scene.clear();renderer.renderLists.dispose()}
   let scene=new T.Scene(),rig=lights(scene,kind),module=await import('./'+file+'.js'),update=module[id](scene,rig);
@@ -24,7 +24,7 @@ export async function frame(n){
   // Centred short shutter, staying on the correct side of each cut.
   let phase=(i+.5)/count;
   let shutter=(n>=538&&n<=545)?.115:fast?.224:.37;
-  let t=(n+(count===1?0:hard||hit?phase*shutter*.56:(phase-.5)*shutter))/24;
+  let t=(n+(count===1?0:hard||hit?phase*shutter*.56:(phase-.5)*shutter))/60;
   rig.start();cam.userData.aperture=.15;cam.near=.036;cam.far=510;update(t,cam,rig);
   if(rig.dome)rig.dome.position.copy(cam.position);
   if(count>1){

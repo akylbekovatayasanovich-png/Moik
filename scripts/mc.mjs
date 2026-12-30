@@ -34,7 +34,7 @@ const DATA = process.env.MC_HOME || join(HOME, '.minecraft-animation');
 const VENV = join(DATA, 'venv');
 const PY_PACKAGES = ['numpy', 'pillow'];
 const THREE_DEPS = { three: '0.187.0', 'puppeteer-core': '26.3.0' };   // puppeteer-core brings @puppeteer/browsers (downloads the headless Chrome)
-const FPS = 24, LENGTH = 30, FRAMES = FPS * LENGTH;
+const FPS = 60, LENGTH = 30, FRAMES = FPS * LENGTH;
 const EXAMPLES = {
   portrait: { engines: ['three'], skins: { lime: 'hero', gus: 'mentor' } },
   bridge: { engines: ['three'], skins: { lime: 'hero', gus: 'mentor' } },

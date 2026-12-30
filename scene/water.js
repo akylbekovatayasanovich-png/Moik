@@ -11,15 +11,15 @@ function sk(p,x,y,z,w,h,d,u,r,row=0,n=h){
 }
 function actor(scene,dark){
  let m=group(scene),L=m.L=dark?.71:.375,B=m.B=dark?.84:.75,F=m.F=dark?.76:.365
- let b=m.b=group(m,0,L*2),h=m.h=group(b,0,B),black=0x141126
+ let b=m.b=group(m,0,L*2),h=m.h=group(b,0,B),black=0x141226
  if(dark){
- box(b,0x141122,0,.414,0,.52,.85,.28);box(h,black,0,.29,0,.58,.58,.58)
+ box(b,0x161526,0,.414,0,.52,.85,.28);box(h,black,0,.29,0,.58,.58,.58)
  let R=rng(444);for(let j=0;j<20;j++)box(h,j%2?0x1a152d:0x100e20,(R()-.5)*.49,.04+.5*R(),.291,.071,.069,.005)
  for(let k of side){
  let e=m['eye'+k]=group(h,.143*k,.25,.303)
  box(e,glow(0xfc48ff,3),0,0,0,.214,.061,.018);box(e,glow(0xbc00fb,2.5),0,0,.012,.069,.067,.014)
  }
- point(h,0xec24ff,.24,.95,0,.23,.41)
+ point(h,0xec24ff,.39,.95,0,.23,.41)
  }else{
  sk(b,0,.375,0,8,12,4,16,16);sk(h,0,.25,0,8,8,8,0,0)
  for(let k of side){let e=m['eye'+k]=group(h,k*.126,.221,.26);box(e,0xffffff,0,0,0,.135,.104,.017);box(e,0x33225c,-k*.018,.004,.014,.054,.072,.018);box(e,0x361919,0,.082,0,.15,.022,.02)}
@@ -62,10 +62,10 @@ function bucket(scene){
 }
 function set(scene,rig,zone){
  const lake=zone===0,cave=zone===1,pink=zone===2,rain=zone===3,R=rng(863+zone)
- scene.background=new T.Color([0x275499,0x064451,0xd491f4,0x688794][zone]);let fog=[0x436ca9,0x125566,0xe59df5,0x72978f][zone]
- scene.fog=new T.FogExp2(fog,cave?.101:pink?.058:.041)
- rig.hemi.color.set(pink?0xffdeec:0xa7cbff);rig.hemi.groundColor.set(cave?0x2aceba:0x8f80ae);rig.hemi.intensity=1.33
- rig.key.color.set(pink?0xffcfda:cave?0x95ffe3:0x99bcff);rig.key.intensity=pink?2.19:1.54;rig.rim.color.set(pink?0xff96dd:0x69baff);rig.rim.intensity=3.11
+ scene.background=new T.Color([0x233f72,0x07343e,0x995ad9,0x608995][zone]);let fog=[0x527bb1,0x185157,0xed94ff,0x98cabb][zone]
+ scene.fog=new T.FogExp2(fog,cave?.105:pink?.074:.049)
+ rig.hemi.color.set(pink?0xffdeec:0xa7cbff);rig.hemi.groundColor.set(cave?0x2aceba:0x8f80ae);rig.hemi.intensity=1.24
+ rig.key.color.set(pink?0xffcfff:cave?0x99ede7:0xb1cdff);rig.key.intensity=pink?2.19:1.54;rig.rim.color.set(pink?0xff96dd:0x69baff);rig.rim.intensity=3.11
  rig.bounce.color.set(0x9eafff);rig.bounce.intensity=.47
  rig.set(0,1,0,12,[-.48,1,.69],[.6,.5,-1])
  let batches=new Map
@@ -74,13 +74,18 @@ function set(scene,rig,zone){
  function white(){return 0xffffff}
  const sand=mat(0xc1b59e,{map:tex('sand')})
  let moon
+ if(!cave){
+ let glowSky=new T.Mesh(new T.SphereGeometry(68,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 sky;void main(){sky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:
+ 'varying vec3 sky;void main(){vec3 d=normalize(sky);float d0=distance(d,normalize(vec3(.18,.21,-1.)));vec3 rgb=mix('+(pink?'vec3(.94,.43,.84),vec3(.27,.065,.42)':rain?'vec3(.39,.67,.78),vec3(.12,.26,.42)':'vec3(.21,.39,.74),vec3(.007,.02,.071)')+',smoothstep(-.07,.53,d.y));gl_FragColor=vec4(rgb+vec3(.19,.28,.49)*exp(-8.*d0),1.);}' }))
+ scene.add(glowSky)
+ }
  if(lake){
- moon=group(scene,4,6,-20)
+ moon=group(scene,4.2,5.7,-20);scene.userData.moon=moon
  box(moon,glow(0xceeaff,3),0,0,0,2.92,2.92,.14)
  for(let j=0;j<16;j++)box(moon,glow(0x849fd2,1.4),(R()-.5)*2.53,(R()-.5)*2.53,.09,.39,.39,.04)
  for(let j=0;j<76;j++)tile(0xd4f5ff,(R()-.5)*67,R()*16+2,-24,.049,.049,.049)
  let sea=new T.Mesh(new T.PlaneGeometry(100,100),new T.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:`varying vec3 p;uniform float t;
- void main(){float f=sin(4.*p.x+5.*p.z+t)+sin(2.4*p.x-7.8*p.z+t*1.7);float w=sin(32.*p.z+sin(5.*p.x+t)+t*3.+3.*f)*.17+sin(p.z*72.+p.x*2.-4.*t+2.*f)*.15+sin(13.*p.z+sin(p.x*2.)+t+f)*.12;float path=exp(-abs(p.x-1.1+.12*p.z+w*1.3)*.93);gl_FragColor=vec4(mix(vec3(.018,.083,.22),vec3(.062,.16,.37),.52+w)+vec3(.51,.8,1.)*path*pow(max(.0,w+.65),4.),1.);}`}))
+ void main(){float f=sin(4.*p.x+5.*p.z+t)+sin(2.4*p.x-7.8*p.z+t*1.7);float w=sin(32.*p.z+sin(5.*p.x+t)+t*3.+3.*f)*.17+sin(p.z*72.+p.x*2.-4.*t+2.*f)*.15+sin(13.*p.z+sin(p.x*2.)+t+f)*.12;float path=exp(-abs(p.x-1.5+.13*p.z+w*1.3)*.93);gl_FragColor=vec4(mix(vec3(.018,.083,.22),vec3(.12,.28,.54),.44+w)+vec3(.51,.8,1.)*path*pow(max(.0,w+.79),4.),1.);}`}))
  sea.rotation.x=-PI/2;sea.position.y=-.29;scene.add(sea);scene.userData.sea=sea
  let boat=group(scene,-2.18,.02,-1.85);boat.rotation.y=-.4
  box(boat,'oak_planks',0,.1,0,1.55,.19,.79)
@@ -94,7 +99,7 @@ function set(scene,rig,zone){
  let h=flat?0:Math.floor((abs(i)+abs(j))*.17+R()*.7)*.65
  tile(cave?'stone':lake&&flat?sand:'grass_side',x,h-.53,z,1,1.05,1)
  if(!cave&&!(lake&&flat))tile(grass,x,h-.02,z,1,.04,1,0,0,0,pink?0x86cc67:0x508543)
- if(cave&&j<-4){let H=R()*8+4;tile('stone',x,H/2,z,1,H,1)}
+ if(cave&&j< -7){let H=R()*8+4;tile('stone',x,H/2,z,1,H,1)}
  if(!flat||!lake&&abs(z)>1.2)for(let r=0;r<3;r++){
  let X=x+R()-.5,Z=z+R()-.5
  tile(cave?0x25936f:0x669739,X,h+.1,Z,.034,.25+R()*.26,.04)
@@ -103,7 +108,7 @@ function set(scene,rig,zone){
  }
  for(let j=0;j<57;j++){
  let x=(R()-.5)*44,z=-5-R()*19,H=2+R()*6
- if(lake){if(x>0&&z>-14)continue;if(abs(x)<6)x+=x<0?-9:9;H*=.56;tile('grass_side',x,-.21,z,4.6,.6,3.3)}
+ if(lake){if(x>0)continue;if(abs(x)<6)x+=x<0?-9:9;H*=.4;tile('grass_side',x,-.21,z,4.6,.6,3.3)}
  if(cave){
  let Y=2+R()*5;for(let a=0;a<7;a++){tile(0x205336,x,Y+a*.44,z,.2,.48,.22);if(a%3===0)tile(0xff9a1e,x,Y+a*.44,z,.36,.34,.33)}
  }else{
@@ -121,12 +126,58 @@ function set(scene,rig,zone){
  for(let j=0;j<32;j++)tile(leaf,x+R()*4-2,3.15+R()*2.91,-2+R()*3-1.5,1.1,1,1.1,0,0,0,pink?[0xff78c4,0xffb6df,0xc64397][j%3]:0x358e46)
  }
  if(pink)for(let j=0;j<510;j++)tile(j%2?0xf598d6:0xffd0f5,R()*10-5,.016,R()*5-2,.09+R()*.19,.021,.15)
+ if(lake){
+ for(let j=0;j<110;j++){
+ let x=R()*31-14,z=-14-R()*9,H=(1+sin(x*.84))*.59+R()*1.05
+ if(abs(x-3)<3.9)continue
+ tile(0x182237,x,.08,z,1.8,.94,2)
+ tile(0x102039,x,H*.57,z,.84,H,.91)
+ tile(0x0f2032,x,H,z,.47,.72,.43)
+ }
+ for(let j=0;j<78;j++){
+ let x=-3.4-R()*3,z=R()*5-4
+ tile(0x264722,x,.12,z,.06,.57,.06)
+ }
+}
+if(cave){
+ for(let j=0;j<24;j++){
+ let x=R()*10-5,z=-1.6-R()*4.5
+ tile('stone',x,.04,z,.65,.2,.74)
+ for(let k=0;k<5;k++)tile(0x297546,x+R()*.6,.16,z+R()*.4,.06,.12+R()*.33,.073)
+ tile(glowGold,x+.3,.33,z,.09,.087,.09)
+ }
+ let blossoms=glow(0xb2fffa,3)
+ for(let k of [-2.3,-1.53,1.75,2.67]){
+ tile(0x1f7638,k,.21,-.58,.047,.54,.05)
+ for(let j=0;j<6;j++)tile(blossoms,k+.095*cos(j),.44+.08*sin(j),-.59,.083,.072,.082)
+ point(scene,0x68ffff,.56,2,k,.59,-.55)
+ }
+ for(let j=0;j<10;j++)tile('stone',-4+j,-.39,-.7,1.05,.77,1.4)
+}
+if(pink){
+ for(let j=0;j<420;j++){
+ let x=R()*9-4.5,z=R()*5-2.5
+ tile(j%2?0xff90d4:0xffd9f0,x,.027,z,.2+R()*.16,.017,.23)
+ }
+ for(let j=0;j<91;j++)tile(j%2?0xf572ba:0xfbddf4,R()*4.3-2.12,.58+R()*.36,-3.45,.067,.063,.07)
+ for(let i=-4;i<=4;i++)tile(leaf,i,.48,-3.97,1,.96,.87,0,0,0,0x69b638)
+ box(scene,glow(0xffedfd,3.7),-.34,5.6,-18,2,2,.23)
+}
+if(rain){
+ for(let k of [-1,1]){
+ tile('birch_log',k*2.7,2.1,-.6,.72,4.3,.75)
+ for(let j=0;j<4;j++)tile(0xc4362f,k*(2+.53*j),3.27,-1,1,1,2)
+ for(let j=0;j<24;j++)tile(0xfdfadf,k*(1.67+R()*2.3),2.89+.79*R(),.02,.12,.14,.1)
+ }
+ for(let i=0;i<290;i++)tile(0x386732,R()*8-4,.27,-1-R()*3,.07,.21+R()*.69,.07)
+}
+
  for(let [c,a] of batches){let q=batch(scene,c,a);q.castShadow=false}
- let airy=new T.InstancedMesh(new T.BoxGeometry(),glow(pink?0xffa3d9:rain?0x8abdcb:cave?0x80fff5:0xbb48ff,1.6),rain?700:132);airy.frustumCulled=false;scene.add(airy)
+ let airy=new T.InstancedMesh(new T.BoxGeometry(),glow(pink?0xffa3d9:rain?0x8abdcb:cave?0x80fff5:0xbb48ff,1.6),rain?1600:180);airy.frustumCulled=false;scene.add(airy)
  return t=>{
  if(lake)scene.userData.sea.material.uniforms.t.value=t
  for(let i=0;i<airy.count;i++){let y=7-((i*17.93+t*(rain?10:.53))%7)
- let d=rain?.009:pink?.047:.017
+ let d=rain?.013:pink?.052:.013
  airy.setMatrixAt(i,new T.Matrix4().makeScale(d,rain?.59:d,d).setPosition((i*5.67)%14-7+.4*sin(i+t),y,(i*4.62)%10-7))}
  airy.instanceMatrix.needsUpdate=true
  }
@@ -137,10 +188,64 @@ function direct(scene,rig,Z){
  let D=new T.Mesh(new T.OctahedronGeometry(.055),glow(0x218bff,3));scene.add(D);point(D,0x318aff,.51,.95,0,0,0)
  let water=box(scene,glow(0x3587fc,1.1),0,0,0,.22,.4,.2)
  let fume=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xdceafa,transparent:true,opacity:.46,depthWrite:false}),124);scene.add(fume);fume.frustumCulled=false
+ let FX=new T.InstancedMesh(new T.BoxGeometry(),glow(Z===2?0xffade7:0x92dbff,1.65),180)
+scene.add(FX);FX.frustumCulled=false
+let friend=actor(scene,true),pails=[bucket(scene),bucket(scene),bucket(scene)]
+let jet=new T.InstancedMesh(new T.BoxGeometry(),glow(0x68bdff,1.58),97);scene.add(jet);jet.frustumCulled=false
+const splatter=(o,dt,amp=1)=>{
+ FX.visible=dt>=0&&dt<1.3
+ if(!FX.visible)return
+ const R=rng(781)
+ for(let j=0;j<180;j++){
+ let u=clamp((dt-.22*R())/(.46+R()*.61)),d=amp*R()*u*1.92,th=R()*PI*2,size=amp*(.011+.062*R())*sin(PI*u)**.37
+ let p=o.clone().add(v(d*cos(th),arc(u)*amp*(.17+R()*1.21),d*sin(th)))
+ FX.setMatrixAt(j,new T.Matrix4().makeRotationZ(th+u).scale(v(size,size,size)).setPosition(p))
+ }FX.instanceMatrix.needsUpdate=true
+}
+function pour(start,end,amt,t){
+ if(amt<=0)return
+ jet.visible=true
+ for(let j=0;j<97;j++){
+ let r=(t*2.37+j*.618)%1
+ let p=start.clone().lerp(end,r*r);p.y+=.11*sin(PI*r)
+ p.x+=.058*sin(j*42)*r;p.z+=.072*cos(j*93)
+ let size=(.017+.043*(j%5)/4)*amt
+ jet.setMatrixAt(j,new T.Matrix4().makeRotationX(j).scale(v(size,size*1.35,size)).setPosition(p))
+ }jet.instanceMatrix.needsUpdate=true
+}
+function expression(o,wide,slant,blink=0){
+ for(let k of side){
+ let e=o['eye'+k]
+ e.rotation.z=k*slant;e.scale.y=max(.04,wide*(1-blink))
+ }
+}
+function joint(o,k,elbow,wrist){
+ let a=o['a'+k],e=o['e'+k]
+ for(let [g,p] of [[a,elbow],[e,wrist]]){
+ let dir=p.clone().sub(g.getWorldPosition(v())).normalize()
+ g.quaternion.copy(g.parent.getWorldQuaternion(new T.Quaternion()).invert()).multiply(new T.Quaternion().setFromUnitVectors(v(0,-1,0),dir))
+ }
+ return o['hand'+k].getWorldPosition(v())
+}
+function foot(o,k,dest,pole){
+ let l=o['l'+k],n=o['n'+k],base=l.getWorldPosition(v()),d=dest.clone().sub(base)
+ let len=min(2*o.L-.0001,d.length());d.normalize()
+ let hinge=pole.addScaledVector(d,-pole.dot(d)).normalize().multiplyScalar(sqrt(o.L**2-len**2/4))
+ for(let [g,sign] of [[l,1],[n,-1]]){
+ let dir=d.clone().multiplyScalar(len/2).addScaledVector(hinge,sign).normalize()
+ g.quaternion.copy(g.parent.getWorldQuaternion(new T.Quaternion()).invert()).multiply(new T.Quaternion().setFromUnitVectors(v(0,-1,0),dir))
+ }
+}
+const ring=[]
+if(Z===0)for(let j=0;j<6;j++){
+ let a=new T.Mesh(new T.RingGeometry(.965,1,64),new T.MeshBasicMaterial({color:0xc8f3ff,transparent:true,side:T.DoubleSide,depthWrite:false}))
+ scene.add(a);a.rotation.x=-PI/2;ring.push(a)
+}
+
  let eyes=[]
  if(Z===2)for(let j=0;j<3;j++){let o=actor(scene,true);eyes.push(o);box(scene,mat(0x479e46,{map:tex('oak_leaves')}),j-1,.36,-4,1.05,1,1)}
  return (t,cam)=>{
- tick(t);rig.opts.exposure=Z===2?.96:1.08;rig.opts.bloom=.35
+ tick(t);rig.opts.exposure=Z===2?1.08:1.03;rig.opts.bloom=.5
  const shot=(x,y,z,X,Y,F=38,T=0)=>{aim(cam,[x+.038*sin(t*2.1),y+.027*sin(t*1.6),z+.052*cos(t*1.93)],[X,Y,T],F);cam.userData.aperture=.135}
  let steam=-1,loc=v(),size=1,haze=(p,a,k=1)=>{loc=p;steam=a;size=k}
  let grip=(k,p)=>hand(E,k,p,v(.65*k,-1,0)),drop=(p,z=1)=>{D.visible=true;D.position.copy(p);D.scale.setScalar(z)}
@@ -244,10 +349,233 @@ function direct(scene,rig,Z){
  pose(E,-1+s(58.5,60,t),0,0,1.18,.09,-.42,.12,.47*sin(t*7))
  grip(1,v(E.position.x+.97,1.94,.31));shot(.1,1.37,5.46,0,1.47,39)
  }
+  friend.visible=friend.shadow.visible=jet.visible=FX.visible=false
+ for(let o of pails)o.visible=false
+ let B=(a,b,c)=>bell(t,a,b,c),S=(a,b)=>s(a,b,t)
+ let h1=(k,x,y,z=.35)=>hand(E,k,v(x,y,z),v(.69*k,-1,.2))
+ let C=(x,y,z,X,Y,F=38,T=0)=>aim(cam,[x,y,z],[X,Y,T],F)
+ if(Z===0){
+ scene.userData.moon.position.set(t>=22.4?-.1:t>15.5?3.8:4.6,t>=22.4?4.03:5.5,-20)
+ for(let j=0;j<6;j++){let u=(t*1.23+j/6)%1,r=ring[j];r.position.set(P.position.x,-.282,.28);r.visible=P.visible&&P.position.y<-.64;r.scale.setScalar(.24+1.27*u);r.material.opacity=.57*(1-u)**2}
+ if(t<1.1){
+ let turn=S(.44,.84),bounce=sin(19*t)
+ pose(P,-.49,.018*bounce,.31,.21-.16*turn,.038*bounce,-.16,-1.27*turn,.43*sin(t*16),.025)
+ pose(E,-1.36,0,-.28,.45,.22,.22,.1,.54*sin(13*t+.65),.1)
+ for(let k of side){P['a'+k].rotation.set(-2.48+.42*k*bounce,0,k*.53);P['e'+k].rotation.x=-.44+.2*cos(t*17)}
+ joint(E,1,v(-1.05,2.92,.05),v(-.27,2.6,.03));h1(-1,-2.33+.18*bounce,1.22,.3)
+ C(-.89,1.67,2.9,-.87,1.81,47)
+ }else if(t<4.17){
+ let u=clamp((t-1.22)/.63),w=S(1.74,2.02),b=S(2.21,2.85),px=-.27+1.99*u+.22*b
+ pose(P,px,1.02*arc(u)-1.92*w+.57*b+.043*sin(12*t),.23,1.49-2.84*b,.15+.76*u-.97*b,.19-.31*b,0,.73*sin(17*t)*(1-u),.16*B(1.1,1.22,1.34))
+ for(let k of side){P['a'+k].rotation.x=-1.87+.93*sin(11*t+k*2.1);P['e'+k].rotation.x=-.98+.51*k*sin(t*8)}
+ let run=S(1.12,2.03),pain=S(2.38,2.75),shake=B(2.39,2.68,3.2)
+ let ex=-1.44+1.16*run-.36*pain
+ pose(E,ex,0,0,1.41,.16+.36*B(1.5,1.98,2.38)-.42*shake+.43*S(3.14,3.41),.3+.38*run-.34*shake,.01,.72*sin(13*t)*(1-run),.14+.16*B(1.39,1.58,1.86)+.22*S(3.12,3.43))
+ let q=B(1.58,2.04,2.45)
+ for(let k of side){
+ let p=h1(k,ex+1.31-2.24*q-.61*pain+.14*sin(34*t)*shake,1.77+.92*q+pain*(k>0?.31:-.38)+shake*.45,k*.3)
+ if(k>0&&t>2.36&&t<3.48)haze(p,t-2.36,.62)
+ }
+ splatter(v(1.48,-.26,.23),t-1.77,1.05)
+ C(.31,1.28,5.83,.33,1.42,41)
+ }else if(t<5.25){
+ pose(P,1.42,-1.37+.05*sin(6*t),.22,-2.28,.16,-.6,.08*sin(t*7),0)
+ for(let k of side){P['a'+k].rotation.set(-.58-.41*sin(7*t+k),0,k*.75);P['e'+k].rotation.x=-1.03}
+ pose(E,-.32,0,0,1.39,.21,.68,0)
+ C(-.81,3.6,-.97,1.12,.4,43,.32)
+ }else if(t<5.76){
+ let anger=S(5.4,5.62);expression(E,1.14+.26*anger,.44*anger,B(5.45,5.5,5.57))
+ E.h.rotation.x=.31-.48*anger;E.h.rotation.z=-.18+.13*anger
+ C(-1.13,2.39,1.47,-1.38,2.53,33)
+ }else if(t<7.83){
+ let q=B(5.76,6.13,6.91),f=S(6.17,6.69),j=B(6.17,6.58,7.03),ex=-.59-.41*f
+ pose(E,ex,.22*j,0,1.42,.16+1.01*q-.5*j+.53*f,.51-.24*q,.08,.38*j,.2+.29*q)
+ foot(E,1,v(-.88,0,.2),v(1,0,0));foot(E,-1,v(-.42-.24*f,.43*j,-.21),v(1,0,0))
+ let hit=h1(1,ex+1.21+.73*q-.69*f,1.18-.94*q+.76*f+.23*sin(23*t)*j,.34)
+ h1(-1,ex-1.28+1.89*f,1.36+.45*q-.18*j,-.38)
+ if(t>6.12)haze(hit,t-6.12,.76)
+ pose(P,1.63,-1.34+.03*sin(t*9),.2,-1.07,.05,-.28,.29*S(7.43,7.8))
+ for(let k of side)hand(P,k,v(1.26+.18*k,.21+.08*sin(9*t+k),.45))
+ C(.35,.94,3.89-.38*B(5.8,6.21,6.8),.47,1.01,41)
+ }else if(t<11.5){
+ let advance=S(8.15,9.13),ex=-2.84+.69*advance-1.8*S(9.77,10.98),px=-.61-.16*advance
+ let dump=B(8.8,9.33,9.9),burn=S(9.4,9.8),hop=arc((t-9.48)/.74),duck=S(10.18,10.8)
+ pose(P,px,0,.33,-1.37,.19+.43*dump-.21*burn,.03+.32*dump,-.17,.11,.086)
+ pose(E,ex,.27*hop,0,1.29,.25+.17*advance-.64*hop+.51*duck,.22+.56*burn,.14,.55*sin(12*t)*advance*(1-duck),.09+.75*duck)
+ let p=v(px-.47-.11*dump,1.06+.29*burn,.55)
+ tub(p,.13+1.5*dump);bucket1.water.visible=t<9.43
+ for(let k of side){hand(P,k,p.clone().add(v(.09,-.15,k*.21)))
+ h1(k,ex+.86-.71*burn,1.67+(k>0?.87*B(8.3,8.72,9.19):0)+1.19*hop-1.1*duck,k*.27)}
+ if(t>9.19&&t<9.8)pour(p,v(ex+.21,0,.21),B(9.19,9.46,9.8),t)
+ if(t>9.35)haze(v(ex+.14,.26,.18),t-9.35,.95)
+ splatter(v(-1.73,.05,.32),t-9.39,.59)
+ C(-1.58,1.31,5.68,-1.67,1.39,37)
+ }else if(t<15.58){
+ let pop=S(12.51,12.89),dodge=B(12.95,13.37,14.27),swat=S(14,14.45)
+ let ex=-1.35,px=-.79
+ E.visible=t>12.59&&t<15.11
+ pose(P,px,0,.48,.05,.23*swat,-.07+.56*swat,-.36*S(15,15.55),0,.08)
+ pose(E,ex,-1+pop,-.32,.16,.16+.89*swat,.33+.64*swat,.04,0,.21+.8*swat)
+ for(let k of side){h1(k,ex+k*1.27,2.72+.25*pop-2.4*swat,.23)}
+ let p=v(px-.46+.18*swat,1.02+.83*dodge-.34*swat,.89)
+ tub(p,-2.34*dodge-.8*swat);bucket1.water.visible=t<13.3
+ hand(P,-1,p.clone().add(v(.04,-.15,0)));hand(P,1,v(px+.51-.9*swat,.72+.23*swat,1.02))
+ if(t>13.06&&t<13.67)pour(p,v(ex,1.6,-.11),1,t)
+ if(t>13.14)haze(v(ex,1.41,-.12),t-13.14,1.15)
+ if(t>14.09&&t<14.9)haze(v(ex,.35,-.11),t-14.09,.55)
+ C(-1.1,1.43,4.19,-1.12,1.56,44)
+ }else if(t<19.47){
+ let ex=-.47+1.63*S(16.1,17.86),trip=S(18.07,18.28),fall=S(18.91,19.42)
+ let sx=3.41
+ pose(P,sx,-1.32-.66*B(17.24,17.65,17.96)+.05*sin(t*9),.19,-1.21,.34*B(17.12,17.5,17.86),-.29,0)
+ for(let k of side)hand(P,k,v(sx-.48,.08+.13*sin(8*t+k),.43*k))
+ pose(E,ex,-.85*trip-1.31*fall,0,1.38-1.29*trip,.79*B(15.62,16.07,16.51)+.17,.36+.42*trip,0,.43*sin(10*t)*(1-trip),.13)
+ E.b.rotation.z=.29*fall
+ block.visible=t<16.11;block.position.set(.36,1.02-1.34*S(15.74,16.08),0)
+ for(let j=0;j<3;j++){road[j].visible=t>16.06+j*.38&&t<17.51+(2-j)*.23;road[j].position.set(.47+j,-.27,0)}
+ for(let k of side){
+ let raise=B(16.46,16.94,17.71)
+ if(t<18.07){
+ let u=clamp((t-16.1)/1.76),f=clamp(2*u-(k>0?0:1))
+ foot(E,k,v(-.44+1.65*s(0,1,f)+(k<0?.19:-.1),.04+.32*arc(f),k*.16),v(1,0,0))
+ }
+ let p=h1(k,t<16.08?.22:ex+1.4*(1-trip)+k*.62*trip,1.49+.97*raise*k+.36*S(17.31,17.89)+trip*k-.97*fall,.25*k)
+ }
+ if(t>17.45)splatter(v(2.52,-.25,.2),t-17.45,.56)
+ if(t<18.07)C(1.33,1.28,5.73,1.33,1.32,39)
+ else C(1.33,1.38,3.44,1.29,1.22-.67*fall,43)
+ if(t>19.25)haze(v(1.18,-.05,.17),t-19.25,1.65)
+ }else if(t<22.42){
+ let u=S(20.45,21.87),rise=B(20.8,21.6,22.12),crawl=S(21.49,22.25),xx=.59-1.22*u
+ pose(P,2.26,-1.22+.12*sin(t*8),-.38,-.42,0,0,.22)
+ P.a1.rotation.x=-2.8+.27*sin(15*t)
+ pose(E,xx,-1.87+1.27*rise+.55*crawl,0,-1.38+.77*crawl,.78+.68*crawl,.31,0,.51*sin(18*t),.35)
+ for(let k of side){h1(k,-.47+sin(12*t+k)*.41,.04+.51*max(0,sin(11*t+k)),k*.42)}
+ haze(v(xx,.1+rise*.35,0),(t-19.46)%.87,t<20.58?1.77:.78)
+ splatter(v(xx,-.24,0),(t-19.43)%1.1,.93)
+ if(t<20.58)C(3.12,1.74,11.41,1.6,1.16,38)
+ else C(-.45,1.19,4.61,.66,.76,38)
+ }else if(t<28.34){
+ let sad=B(24.42,25.11,25.68),ouch=B(25.37,25.79,26.3),firm=S(27.48,28.23)
+ pose(E,-.83,0,0,t<24.42?2.01:.11,.14+.37*sad-.23*ouch,.27+.28*sad-.44*ouch-.36*firm,-.09,0,1.06)
+ for(let k of side){
+ E['l'+k].rotation.x=-2.08;E['n'+k].rotation.x=1.74
+ grip(k,v(-.83+k*.31,.49+.17*sad,.58))
+ }
+ E.h.rotation.z=-.18+.11*firm
+ expression(E,.69+ouch*1.92,-.29*(1-firm)+.67*firm,B(24.42,24.61,24.85)+B(26.31,26.42,26.55))
+ let eye=E.eye1.getWorldPosition(v())
+ if(t>24.74&&t<25.65)drop(eye.clone().add(v(0,-.06-.29*S(24.94,25.61),.082)),.92)
+ if(t>25.36)haze(eye.clone().add(v(.09,-.2,.08)),t-25.36,.41)
+ if(t<24.42)C(-2.17,1.74,4.43,-.59,1.02,39)
+ else C(-.63,1.39,2.23,-.76,1.27,39)
+ }else{
+ let u=S(28.39,28.93),turn=S(29.1,29.7)
+ pose(E,-.81,0,0,PI*(1-turn),.08+.62*(1-u),-.13,.14*(1-turn),.18*sin(9*t),1.1*(1-u))
+ C(-.81,1.57,4.91-1.42*S(28.39,30.07),-.81,1.61,39)
+ }
+ }
+ if(Z===1){
+ D.visible=false;steam=-1
+ let burn=B(31.47,32.04,32.52)+B(35.29,35.71,36.17),flinch=B(32,32.45,33.17)
+ let curious=B(38.64,39.25,39.87),fear=B(40.17,40.57,41.39),joy=S(42.26,43.69),lift=S(42.09,43.12)
+ let A=B(31.33,31.64,32.11)+B(35.15,35.5,35.98)
+ pose(E,-.43,0,.09,.78,.13+.36*flinch-.54*burn,.11+.31*flinch-.44*lift,.07-.62*curious,0,1.14)
+ for(let k of side){E['l'+k].rotation.x=-1.88;E['n'+k].rotation.x=1.63;E['l'+k].rotation.z=k*.52}
+ let shoulder=E.a1.getWorldPosition(v()),tip=v(.96,.97,0)
+ let p1=joint(E,1,v(.18,.76+.2*A,.39),v(1.16,1.28+.77*A+.72*lift,.35))
+ if(lift>0)p1=hand(E,1,v(.96-.39*lift,1.18+.8*lift,.44),v(.24,-1,0))
+ let p2=grip(-1,v(.66-.46*flinch,.56+.5*A+.87*flinch,.18+.35*flinch))
+ expression(E,.73+1.54*burn+1.22*curious+.93*fear,.29*(1-joy),B(33.56,33.68,33.79)+B(40.63,40.76,40.92))
+ E.h.rotation.z=.24*burn-.1*joy
+ for(let k of side){
+ let q=E['eye'+k]
+ if(!q.smile){q.smile=group(q);for(let j of side)box(q.smile,glow(0xf353ff,3),j*.051,0,.02,.138,.039,.03).rotation.z=-j*.66}
+ q.smile.visible=joy>.64;q.children[0].visible=q.children[1].visible=!q.smile.visible
+ }
+ for(let d of [31.47,35.32,38.26,40.84,41.96]){
+ let f=t-d
+ if(f>-.7&&f<.09)drop(p1.clone().add(v(0,.1+1.85*(1-S(d-.7,d)),0)),1.03)
+ if(f>0&&f<1.1&&d<36)haze(p1.clone().add(v(0,.19,0)),f,.56)
+ if(f>0&&f<.81&&d>36)splatter(p1,f,.22)
+ }
+ if(t>41.96)drop(p1.clone().add(v(0,.104,.015)),1.28)
+ friend.visible=t>=38.18&&t<40.27
+ if(friend.visible){
+ let q=B(38.17,38.6,40.3)
+ pose(friend,.28,-.13-.69*(1-q),-1.56,-.23,.83,.89,-.08,0,.49)
+ friend.shadow.visible=false;friend.h.rotation.z=.28
+ grip(-1,v(.52,.84,.26));hand(friend,1,v(.87,1.58,-.55))
+ }
+ if(t<31.14)C(.22,1.56,7.62,.12,1.41,36)
+ else if(t<34.18)C(.37,1.14,3.22,.22,1.18,35)
+ else if(t<37.76)C(.28,1.28,2.64,.27,1.41,36)
+ else if(t<41.3)C(.18,1.33,3.49,.24,1.78,37)
+ else C(.17,1.48,3.06,.21,1.41+.31*lift,37)
+ }
+ if(Z===2){
+ steam=-1;water.visible=bucket1.visible=false
+ let hit=B(46.29,46.56,47.42),fall=S(50.09,50.64)*(1-S(51.47,51.5)),soak=B(53.38,53.79,54.33),left=B(44.65,44.98,45.37)+B(48.02,48.42,48.74)+B(51.59,51.96,52.37)
+ let toss=S(53.79,54.48),push=S(54.17,54.74),relax=S(54.85,55.77),check=B(55.31,55.72,56.29)
+ let X=.34*fall+.07*sin(35*t)*hit,y=3.49+.055*sin(4*t)-.16*left-.41*soak
+ if(t<56.67){
+ E.visible=true
+ pose(E,X,hit*1.05+.32*fall,0,.02+.21*check,.065*sin(t*4)-.18*hit,.03+.24*left-.49*soak+.37*check,.14*sin(10*t)*check,.64*hit,.11+.21*soak)
+ E.rotation.z=fall*1.55-.25*hit
+ E.h.rotation.z=.26*left-.13*check
+ E.shadow.visible=hit<.42
+ let p=v(X-.17*left+1.85*toss,y-2.99*fall-3.2*toss+.7*arc(toss),.17+.29*soak)
+ if(t<55.01){tub(p,.86*left+fall*2.66+soak*2.98+6*toss);bucket1.water.visible=soak<.67&&toss<.5}
+ for(let k of side){
+ let dst=v(X+k*(.22+1.15*push-.94*relax),y-.13-1.43*push-1.26*relax+.55*check,.24+.5*check)
+ let elbow=v(X+k*(1.04+.18*push-.36*relax),2.67-.46*push-.89*relax,.13)
+ if(fall>.01){elbow.set(X-1.87,.42+k*.45,.12);dst.set(X-2.3,.29,.12)}
+ joint(E,k,elbow,dst)
+ }
+ expression(E,.71+1.09*hit+1.31*soak+.44*push,.27*(1-push),B(45.27,45.38,45.5)+B(52.52,52.66,52.79))
+ if(t>=46.26&&t<48){
+ haze(v(.03,2.16+1.86*hit,0),(t-46.26)%1.14,.86)
+ E.position.y+=S(46.54,46.82,t)*2.31
+ bucket1.position.y+=S(46.54,46.82,t)*2.31
+ if(t>46.86){E.visible=E.shadow.visible=bucket1.visible=false;haze(v(0,.17,0),t-46.86,1.43)}
+ }
+ if(t>=49.86&&t<51.5){
+ haze(v(-.65*fall,2.36-1.06*fall,0),t-49.86,.82)
+ splatter(v(-1.68,.11,.1),t-50.42,1.17)
+ }
+ if(t>53.45&&t<55.88){
+ pour(v(0,3.36,.22),v(0,1.42,.46),soak,t)
+ splatter(v(0,2.36-.96*S(53.51,55,t),.22),(t-53.45)%.92,.79)
+ }
+ if(t<46.1||t>=48&&t<49.68||t>=51.5&&t<53.17)C(.09,2.91,2.7,0,2.91,43)
+ else if(t<48)C(.08,1.13,9.42,0,2.16,35)
+ else if(t<51.5)C(.11,1.31,6.94,-.33,1.71,39)
+ else if(t<55)C(.11,1.26,5.29,0,1.91,40)
+ else C(.09,1.54,4.98,0,1.54,39)
+ }else{
+ E.visible=E.shadow.visible=false
+ eyes.forEach((o,j)=>{
+ let delay=[.33,.15,0][j],u=S(56.73+delay,56.95+delay),a=S(57.29+delay,57.61+delay)
+ let xx=(j-1)*1.35,yy=1.09+.17*u-.15*a
+ o.visible=true;pose(o,xx,yy-2.52,-4.54,0,.04,-.03,.27*sin(t*6+j),0)
+ o.shadow.visible=false;o.scale.setScalar(.92);o.position.y+=.22
+ for(let k of side)hand(o,k,v(xx+k*.23,yy+.87*u-.78*a,-4.41),v(k,-.12,0))
+ let q=pails[j];q.visible=u>.05&&a<.9;q.position.set(xx,yy+.92*u-.83*a,-4.4);q.rotation.z=2.43*a
+ if(j===1&&t>57.21)haze(v(xx,1.39,-4.32),t-57.21,.44)
+ })
+ C(.13,1.29,.18,0,1.37,38,-4.49)
+ }
+ }
+ if(Z===3){
+ let u=S(58.95,60),x=-.89+u*.8
+ pose(E,x,0,0,1.41-.87*u,.13-.12*u,.17-.34*u,.12*sin(6*t),.55*sin(10*t)*u,.1)
+ for(let k of side)grip(k,v(x+.27+.55*u,1.03+1.38*u,k*.45))
+ }
+
  fume.visible=steam>=0
  if(fume.visible){let r=rng(113)
  for(let j=0;j<fume.count;j++){
- let u=clamp((steam-r()*.33)/1.12),g=size*(.057+r()*.31)*sin(PI*u),a=r()*6.28,d=(.22+r()*.91)*size*sqrt(u)
+ let u=clamp((steam-r()*.33)/1.12),g=size*(.069+r()*.34)*sin(PI*u),a=r()*6.28,d=(.22+r()*.91)*size*sqrt(u)
  let q=new T.Matrix4().makeRotationZ(a+u*3).scale(v(g,g,g)).setPosition(loc.x+cos(a)*d,loc.y+u*(.88+2.52*r())*size,loc.z+sin(a)*d)
  fume.setMatrixAt(j,q)
  }fume.instanceMatrix.needsUpdate=true}
