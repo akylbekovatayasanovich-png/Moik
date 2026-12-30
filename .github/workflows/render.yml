@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0,1,2,3,4,5]
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,9 +28,9 @@ jobs:
           timeout 220 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=12 install -y --no-install-recommends ffmpeg fonts-dejavu-core || timeout 180 sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           timeout 140 npm install --fetch-retries=2 --fetch-timeout=60000 --prefix "$MC_HOME/three" --no-audit --no-fund three@0.187.0 puppeteer-core@26.3.0
       - run: |
-          a=$((525+23*${{ matrix.part }}))
-          b=$((a+22))
-          if [ "$b" -gt 661 ]; then b=661; fi
+          a=$((72*${{ matrix.part }}))
+          b=$((a+71))
+          if [ "$b" -gt 1431 ]; then b=1431; fi
           node scripts/mc.mjs render scene --samples 1 --frames "$a-$b"
           test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of default=nw=1:nk=1 scene/out/part.mp4)" = "$((b-a+1))"
           mv scene/out/part.mp4 reel-${{ matrix.part }}.mp4

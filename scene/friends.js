@@ -1,3 +1,4 @@
+import {star as leadActor,inhabit,giant} from "./recast.js";
 import {bank} from "./bank.js";
 import {hunt} from "./hunt.js";
 import {cycle,dash} from "./sprint.js";
@@ -455,11 +456,11 @@ function guardian(p){
  Object.values(bins).forEach(b=>b[1]());return g
 }
 export function friends(scene,rig){
- rig.key.shadow.mapSize.set(2048,2048);const A=miner();scene.add(A);const B=pal(scene),C=pal(scene,true),D=pal(scene,2);D.scale.setScalar(.83);
+ rig.key.shadow.mapSize.set(2048,2048);const A=leadActor(scene);const B=pal(scene),C=inhabit(scene),D=inhabit(scene,true);D.scale.setScalar(.83);
  const all=[A,B,C,D],sh=all.map(m=>contact(scene,0,0,0,1.53,1.05,.68)),Z=crowd(scene);
  const world=group(scene);landscape(world);const animateWorld=valley(world);
  const street=group(scene);floor(street,'gravel',.001,5,60,0,0xffedcb,6,65);
- const villageSet=group(scene);village(villageSet);garden(villageSet,true);const verge=group(street);garden(verge,false);const G=guardian(scene);
+ const villageSet=group(scene);village(villageSet);garden(villageSet,true);const verge=group(street);garden(verge,false);const G=giant(scene);
  const dust=air(scene,175,18,7,15,.022),pow=burst(scene,'dirt',48,5,{speed:2.38,size:.104}),star=burst(scene,glow(0xffbe36),32,8,{speed:3.3,size:.069,life:.58});
  const slide=burst(scene,'dirt',34,221,{size:.068,speed:1.8,up:.85,axis:[0,0,-1.8],life:.63,floor:0});
  const high=burst(scene,glow(0xffde62),21,56,{size:.043,speed:2.45,up:.73,life:.39,g:6});
@@ -735,7 +736,7 @@ export function friends(scene,rig){
    A.body.rotation.y=.26*sin(t*3);A.head.rotation.z=.093*cos(t*4);
    if(idx===29){A.armR.rotation.x=-1.36*s(43.45,44,t);A.elbowR.rotation.x=-.99*s(43.85,44.3,t)}
    if(idx===24)shot([.48,1.95,7.03],[.88,2.06,-.64],39);
-   if(idx===24)G.position.x=2.08; if(idx===25){shot([1.44,2.91,1.88],[1.83,3.15,-1.71],41);A.visible=B.visible=false;}
+   if(idx===24)G.position.x=2.08; if(idx===25){shot([1.44,2.91,1.88],[1.83,3.29,-1.71],41);A.visible=B.visible=false;}
    if(idx===26){B.head.rotation.x=-.24*w;A.head.rotation.y=.86-.58*s(39.3,39.91,t);shot([.25,1.35,3.51],[.29,1.31,0],42)}
    if(idx===27)shot([1.11,1.62,2.79],[-.35,1.55,-.31],37);
    if(idx===28){A.armL.rotation.z=-1.14;A.armR.rotation.z=1.14;shot([-.63,1.39,3.76],[0,1.24,0],42)}
