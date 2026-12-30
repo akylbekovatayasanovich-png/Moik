@@ -549,7 +549,7 @@ if(Z===0)for(let j=0;j<6;j++){
  let first=t<48,second=t>=48&&t<51.5,start=first?44.47:second?48:51.5
  let tip=first?46.21:second?49.88:53.36
  let tilt=S(tip,tip+.23),brace=B(tip-.13,tip+.12,tip+.37)
- let leap=first?S(46.44,46.77):0,release=first?S(46.52,46.7):second?S(50.61,50.74):S(53.72,53.98)
+ let leap=first?S(46.44,46.77):0,release=first?S(46.52,46.7):second?S(50.38,50.5):S(53.72,53.98)
  let fall=second?clamp((t-50.13)/.56):0,smack=second?B(50.67,50.74,50.98):0
  let rot=fall*fall*1.57-.11*smack,look=B(55.2,55.64,56.23),ready=S(start,start+.32)
  let spread=S(53.8,54.19),rest=S(54.87,55.31),happy=B(55.24,55.77,56.55)
@@ -574,7 +574,7 @@ if(Z===0)for(let j=0;j<6;j++){
  let f=clamp((t-53.76)/.65)
  p.set(1.86*f,3+.51*f-3.09*f*f,.19);angle+=PI*f
  }
- tub(p,angle);bucket1.rotation.z=rot*(1-S(50.61,50.86));bucket1.rotation.x=angle;bucket1.water.visible=tilt<.49
+ p.z+=first?1.28*S(46.55,46.69):second?1.18*S(50.38,50.63):1.14*S(53.77,54.04);tub(p,angle);bucket1.rotation.z=rot*(1-S(50.61,50.86));bucket1.rotation.x=angle;bucket1.water.visible=tilt<.49
  for(let k of side){
  let goal=bucket1.localToWorld(v(k*.333,-.12,0))
  let free=E.localToWorld(v(k*(.49+.73*spread-.57*rest+.43*happy),.79+1.27*spread-1.36*rest+.58*happy+.26*k*look,.25))
