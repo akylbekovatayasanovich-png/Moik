@@ -28,8 +28,8 @@ void main(){
  float dark=0.;
  if(center<zFar*.82){
   float rad=min(.025,ao/center);
-  for(int i=0;i<4;i++){
-    float f=(float(i)+1.)*.25;
+  for(int i=0;i<10;i++){
+    float f=(float(i)+1.)*.1;
     vec2 d=(pixel*1.25+stretch*rad*f*f)*dir;
     float a=(center-z(uv0+d))/center,b=(center-z(uv0-d))/center;
     float scale=.0006+rad*.3*f*f;
@@ -41,8 +41,8 @@ void main(){
  }
  if(blur>pixel.y*.55){
    float total=1.;
-   for(int i=0;i<6;i++){
-    vec2 coord=uv0+stretch*dir*sqrt((float(i)+.5)/6.)*blur;
+   for(int i=0;i<28;i++){
+    vec2 coord=uv0+stretch*dir*sqrt((float(i)+.5)/28.)*blur;
     float d=z(coord);
     float w=clamp(1.+(d-center)/(.45*center),.004,1.);
     c+=texture2D(pic,coord).rgb*w;
@@ -52,16 +52,6 @@ void main(){
  }
  if(any(isnan(c))||any(isinf(c)))c=vec3(.049,.021,.01);
 c*=max(.43,1.-dark*.105*clamp(1.3-blur*130.,.04,1.)*clamp(24./center,.0,1.));
-
- if(center<19.){
-  vec2 dp=vec2(.0012,.0021);
-  float a=smoothstep(.028,.108,z(uv0+dp)/center-1.);
-  float b=smoothstep(.027,.115,z(uv0-dp*.66)/center-1.);
-  float l=luminosity(c);
-  c*=mix(vec3(.78,.84,1.09),vec3(1.06,1.026,1.),smoothstep(.12,.19,l));
-  c*=1.-.45*b;
-  c+=vec3(1.,.62,.24)*a*(.19+.94*smoothstep(.018,.33,l))*(1.-smoothstep(7.,19.,center));
- }
  gl_FragColor=vec4(c*weight,weight);
 }`;
 const glow=common+`
@@ -102,19 +92,19 @@ void main(){
    c+=streak*ray*.033;
  }
  vec2 p=uv-.5;
- c*=exposure*(1.-dot(p,p)*.32);
+ c*=exposure*(1.-dot(p,p)*.82);
  c+=flash*flare;
  c=film(c);
  float l=luminosity(c);
- c=mix(vec3(l),c,1.15);
- c+=vec3(.009,.012,.036)*(1.-l)*(1.-l)*smoothstep(0.,.04,l)+vec3(.018,.006,-.009)*l;
+ c=mix(vec3(l),c,1.10);
+ c+=vec3(.001,.002,.006)*(1.-l)*(1.-l)*smoothstep(0.,.04,l)+vec3(.018,.006,-.009)*l;
  c=pow(max(c,vec3(.0)),vec3(.455));
- c+=(noise(gl_FragCoord.xy+grain)-.5)*.003;
+ c+=(noise(gl_FragCoord.xy+grain)-.5)*.011;
  gl_FragColor=vec4(c,1.);
 }`;
 export function pipeline(renderer,W,H){
  const rt=(w,h,options={})=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthBuffer:false,...options});
- const raw=rt(W,H,{samples:0,depthBuffer:true,depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType)});
+ const raw=rt(W,H,{samples:4,depthBuffer:true,depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType)});
  const accum=rt(W,H),mips=Array.from({length:6},(_,i)=>rt(Math.floor(W/(2**(i+1))),Math.floor(H/(2**(i+1)))));
  const camera=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;
  let u={};

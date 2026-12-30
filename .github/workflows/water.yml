@@ -1,0 +1,42 @@
+name: Water training • Three.js
+on:
+  push:
+    branches: [water-training]
+permissions:
+  contents: read
+env:
+  MC_HOME: /tmp/minecraft
+  MC_CHROME: /usr/bin/google-chrome
+  MC_CHROME_ARGS: --no-sandbox
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          timeout 120 sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq || true
+          timeout 220 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=12 install -y --no-install-recommends ffmpeg fonts-dejavu-core || timeout 180 sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          for retry in 1 2 3; do timeout 140 npm install --fetch-retries=2 --fetch-timeout=60000 --prefix "$MC_HOME/three" --no-audit --no-fund three@0.187.0 puppeteer-core@26.3.0 && break; sleep 5; done
+          test -d "$MC_HOME/three/node_modules/three"
+      - run: |
+          a=$((72*${{ matrix.part }}))
+          b=$((a+71))
+          if [ "$b" -gt 1439 ]; then b=1439; fi
+          node scripts/mc.mjs render scene --width 1280 --samples 1 --frames "$a-$b"
+          test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of default=nw=1:nk=1 scene/out/part.mp4)" = "$((b-a+1))"
+          mv scene/out/part.mp4 water-${{ matrix.part }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: water-${{ matrix.part }}
+          path: water-*.mp4
+          retention-days: 2
