@@ -145,6 +145,39 @@ function path(t){let i=max(1,route.findIndex(a=>a[0]>=t)),[a,x]=route[i-1],[b,y]
 let leaves=new T.InstancedMesh(unit,new T.MeshLambertMaterial(),86);leaves.frustumCulled=false;scene.add(leaves)
 for(let i=0;i<86;i++)leaves.setColorAt(i,new T.Color([0xfda21a,0xff5323,0xad3032][i%3]))
 const cuts=[[0,-.55,43,113],[3,.28,12,90],[6.75,-.36,24,79],[10,.27,8,99],[13.4,-.54,28,83],[16,.32,15,78],[19.4,-.13,48,90],[22,-.39,12,96],[25.5,.39,21,78],[27.88,-.22,50,120],[30,.23,13,84],[33.67,-.26,9,103],[36,.38,34,81],[38.4,-.36,17,76],[40,.19,38,107],[42,-.26,12,83],[45,.34,14,107],[47,-.36,25,86],[49.5,.24,13,79],[52.41,-.34,35,93],[55,.24,11,86],[57.5,-.5,23,96]]
+function face(m,i){
+ const mask=new T.Group();m.head.add(mask);mask.position.set(0,i?5.64:1.12,i?5.63:4.54)
+ function chip(col,x,y,z,w,h){
+ let q=new T.Mesh(unit,new T.MeshStandardMaterial({color:col}));mask.add(q);q.position.set(x,y,z);q.scale.set(w,h,.14);return q
+ }
+ let mouth=chip(0x220f18,0,0,0,3,1),teeth=chip(0xfff2df,0,.2,.12,2,.4),tongue=chip(0xc63346,0,-.3,.11,2,.4)
+ let tips=[-1,1].map(k=>chip(0x291319,k*1.5,.3,.015,.55,.55))
+ let sweat=chip(0x7ed9ff,i?3.98:-3.38,2,.03,.41,.61)
+ let bases=m.brows.map(b=>b.position.y)
+ return function(t,anger,shock,joy,effort,tilt){
+ let blink=pulse((t+i*.7)%3.13,1.34,1.4,1.49)
+ m.brows.forEach((b,j)=>{
+ let k=j?1:-1
+ b.rotation.z=k*(.05+.37*anger-.36*shock-.26*joy+.15*effort)+.11*tilt
+ b.position.y=bases[j]+.48*shock-.3*anger+.24*joy+.2*k*tilt
+ b.scale.y=1.28+.36*anger
+ let e=m.eyes[j]
+ e.scale.y=max(.05,(1-.94*blink)*(1+.47*shock-.49*effort-.33*anger-.47*joy))
+ e.rotation.z=k*(.18*anger-.18*joy)
+ })
+ let w=3.1+.87*joy-1.37*shock+.21*effort,h=.46+1.41*shock+.76*anger+.66*effort+.92*joy
+ mouth.scale.set(w,h,.16)
+ teeth.scale.set(w*.87,max(.01,h*(.67*effort+.47*anger+.39*joy)),.14);teeth.position.y=h*.35-teeth.scale.y*.38
+ tongue.scale.set(w*.56,h*(.25+.07*shock),.15);tongue.position.y=-h*.31;tongue.visible=effort<.5
+ tips.forEach((q,j)=>{q.visible=joy+anger+effort>.25;q.position.set((j?1:-1)*w*.49,1.04*joy-.41*anger+.14*tilt*(j?1:-1),.013)})
+ sweat.visible=shock>.37;sweat.position.y=(i?.85:2.32)-.54*sin(t*6)
+ mask.rotation.z=.11*tilt+.07*joy
+ m.head.rotation.z+=.11*tilt+.1*shock-.1*anger
+ if(i){m.drip.position.y=5.39-h*.51;m.drip.position.z=5.76;m.drip.scale.y=.53+.31*shock-.24*joy}
+ }
+}
+const masks=[face(H,0),face(D,1)]
+
 window.draw=(n,width=1280)=>{
 if(r.domElement.width!==width)r.setSize(width,width*9/16,false)
 let t=n/24,x=path(t),last=marks.findLastIndex(a=>a[0]<=t+1e-6),age=last<0?12:t-marks[last][0]
@@ -173,6 +206,12 @@ for(let [i,m] of [H,D].entries()){
  pose(m,dir,X,hop,1.04+(i?-.14:.15)*(1-press)+.14*sin(t*2+i)+.23*run,lean,-.41*w+.29*a+.24*dir*bump+.54*miss,hip)
  m.head.rotation.x+=.06*sin(5*t+i)+.46*fall+.2*end*i
  if(i){m.drip.rotation.z=.15*sin(t*8)+.26*jump;m.eyes.forEach(e=>e.scale.y=1-.94*pulse(t%3.13,1.34,1.4,1.49))}
+ let shock=i?max(1-ramp(1.3,2.6,t),duck,pulse(t,10.8,11.13,11.59),pulse(t,38.92,39.5,40.43)):max(end,duck,pulse(t,22.39,22.9,23.42))
+ let joy=i?max(pulse(t,8.2,8.73,9.22),ramp(57.14,58.42,t)):max(1-ramp(1.73,2.85,t),pulse(t,27,27.7,28.72))
+ let effort=cl(max(w,press,bind,load))*(1-end)
+ let anger=cl(.33+.74*w+.61*press+.56*bind+.32*sin(t*2+i))*(1-joy)*(1-shock)
+ masks[i](t,anger,shock,joy,effort,.62*sin(4*t+i)+.36*a)
+ if(i&&t>58)m.head.rotation.x-=.23*abs(sin(6*t))*joy
  for(let k of [-1,1]){
  let front=k===-dir,f=front?1:-1,step=phase+(front?0:PI)
  let reach=4.5+1.36*press+1.6*w+1.15*duck
@@ -201,6 +240,11 @@ let idx=cuts.findLastIndex(a=>a[0]<=t),[start,angle,h,radius]=cuts[idx],u=S((t-s
 angle*=1-1.64*u;radius-=6*u
 let sh=.026*exp(-16*age)*cos(88*age)
 c.position.set(x+radius*sin(angle),h+5*sin(PI*u),radius*cos(angle));c.lookAt(x-6*end,17+1.65*press+2*bind,0);c.rotateZ(sh+.025*sin(t*2));c.fov=40;c.updateProjectionMatrix()
+for(let [lo,hi,m,dir] of [[.58,1.48,D,-1],[1.48,2.48,H,1],[15.99,16.53,H,1],[16.53,17.05,D,-1],[39.28,40.02,D,-1],[57.9,58.64,H,1],[58.64,59.56,D,-1]]){
+ if(t>=lo&&t<hi){
+ let at=m.head.localToWorld(V(0,m===D?4.95:3.75,0)),u=S((t-lo)/(hi-lo))
+ c.position.copy(at).add(V(dir*(15+2*u),m===H&&t>57?-7:2.2,21-2*u));c.lookAt(at);c.fov=43;c.updateProjectionMatrix()
+ }}
 for(let m of [H,D]){m.sh.visible=m.visible;m.sh.position.set(m.position.x,.092,0);m.sh.material.opacity=.71-.52*cl(m.position.y/14)}
 sky.position.copy(c.position);sun.position.set(x-65,93,-75);sun.target.position.set(x,0,0)
 for(let i=0;i<140;i++){obj.position.set(x+((i*57.7+140-t*3)%144)-72,(i*13.24+t*2)%44,-30+(i*27.41)%49);obj.scale.setScalar(.09+.12*(i%4)/4);obj.rotation.set(t,i,t*2);obj.updateMatrix();motes.setMatrixAt(i,obj.matrix)}motes.instanceMatrix.needsUpdate=true

@@ -181,9 +181,6 @@ function pal(p,town=false){
   }
   box(body,0xffde45,0,.09,.201,.128,.087,.017)
   box(body,0x85431b,0,.09,.213,.074,.043,.013)
-  f.lip=box(head,0x100910,0,.389,.312,u*4,u,.018);
-  box(head,0x0e080f,-u*.5,.312,.312,u,u,.018);
-  box(head,0xd62735,u,.312,.312,2*u,u,.019);
   const drip=f.drip=group(head,0,.274,.332);
   for(const [x,y] of [[0,0],[1,1],[1,2],[0,3]])box(drip,0x179aff,(x+.5)*u,-(y+.5)*u,0,u+.001,u+.002,.021);
   box(drip,0x93eeff,.116,-.153,.014,.022,.092,.012)
