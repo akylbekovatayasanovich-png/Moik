@@ -381,6 +381,8 @@ if(Z===0)for(let j=0;j<6;j++){
  return hand(o,k,point,pole)
  }
  if(Z===0){
+ E.visible=true;water.visible=false
+ if(t>=7.83&&t<15.58)steam=-1
  scene.userData.moon.position.set(t>=22.4?-.1:t>15.5?3.8:4.6,t>=22.4?4.03:5.5,-20)
  for(let j=0;j<6;j++){let u=(t*1.23+j/6)%1,r=ring[j];r.position.set(P.position.x,-.282,.28);r.visible=P.visible&&P.position.y<-.64;r.scale.setScalar(.24+1.27*u);r.material.opacity=.57*(1-u)**2}
  if(t<1.1){
@@ -503,18 +505,19 @@ if(Z===0)for(let j=0;j<6;j++){
  }
  }else if(t<28.34){
  let sad=B(24.42,25.11,25.68),ouch=B(25.37,25.79,26.3),firm=S(27.48,28.23)
- pose(E,-.83,0,0,t<24.42?2.01:.11,.14+.37*sad-.23*ouch,.27+.28*sad-.44*ouch-.36*firm,-.09,0,1.06)
+ pose(E,-.83,0,0,t<24.42?2.01:.11,.14+.37*sad-.23*ouch,.27+.28*sad-.44*ouch-.36*firm,-.09,0,1.32)
  for(let k of side){
- E['l'+k].rotation.x=-2.08;E['n'+k].rotation.x=1.74
- grip(k,v(-.83+k*.31,.49+.17*sad,.58))
+ let target=E.localToWorld(v(k*.24,1.39,.97))
+ foot(E,k,target,v(0,1,0))
+ hand(E,k,E.localToWorld(v(k*.24,1.97+.17*sad,.62)),v(k,-.14,.13))
  }
  E.h.rotation.z=-.18+.11*firm
  expression(E,.69+ouch*1.92,-.29*(1-firm)+.67*firm,B(24.42,24.61,24.85)+B(26.31,26.42,26.55))
  let eye=E.eye1.getWorldPosition(v())
  if(t>24.74&&t<25.65)drop(eye.clone().add(v(0,-.06-.29*S(24.94,25.61),.082)),.92)
  if(t>25.36)haze(eye.clone().add(v(.09,-.2,.08)),t-25.36,.41)
- if(t<24.42)C(-2.17,1.74,4.43,-.59,1.02,39)
- else C(-.63,1.39,2.23,-.76,1.27,39)
+ if(t<24.42)C(-2.17,1.38,4.43,-.59,.99,39)
+ else C(-.63,1.12,1.87,-.76,1.17,39)
  }else{
  let u=S(28.39,28.93),turn=S(29.1,29.7)
  pose(E,-.81,0,0,PI*(1-turn),.08+.62*(1-u),-.13,.14*(1-turn),.18*sin(9*t),1.1*(1-u))
