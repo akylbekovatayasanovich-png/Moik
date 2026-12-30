@@ -155,6 +155,8 @@ if(cave){
  for(let j=0;j<10;j++)tile('stone',-4+j,-.39,-.7,1.05,.77,1.4)
 }
 if(pink){
+ tile('oak_log',1.75,4.68,-.75,4,.48,.58)
+ for(let j=0;j<26;j++)tile(leaf,(j%7)*.64-.59,5.37+.66*Math.floor(j/7),-.74+.55*Math.sin(j),1.23,1.12,1.56,0,0,0,[0xff96ce,0xffc5ea,0xe16aa8][j%3])
  for(let j=0;j<420;j++){
  let x=R()*9-4.5,z=R()*5-2.5
  tile(j%2?0xff90d4:0xffd9f0,x,.027,z,.2+R()*.16,.017,.23)
@@ -427,7 +429,7 @@ if(Z===0)for(let j=0;j<6;j++){
  pose(P,px,0,.33,-1.37,.19+.43*dump-.21*burn,.03+.32*dump,-.17,.11,.086)
  pose(E,ex,.27*hop,0,1.29,.25+.17*advance-.64*hop+.51*duck,.22+.56*burn,.14,.55*sin(12*t)*advance*(1-duck),.09+.75*duck)
  walk(P,-.61,-.77,8.15,9.13,2,-1.37)
- walk(E,-2.84,-2.15,8.15,9.13,3,1.29,.27*hop)
+ if(t<=9.77)walk(E,-2.84,-2.15,8.15,9.13,3,1.29,.27*hop)
  if(t>9.77)walk(E,-2.15,-3.95,9.77,10.98,5,1.29,.27*hop)
  let p=v(px-.49-.12*dump,1.19+.29*burn,.33)
  tub(p,.13+1.5*dump);bucket1.water.visible=t<9.43
@@ -564,15 +566,15 @@ if(Z===0)for(let j=0;j<6;j++){
  let angle=PI*tilt+.24*sin((t-start)*6)*(1-tilt)
  if(first&&t>46.55){
  let f=clamp((t-46.55)/.68)
- p.set(-1.32*f,4.03+.92*f-4.52*f*f,.21);angle=PI+6.28*f
+ p.set(-1.32*f,3.68+1.28*f-4.53*f*f,.21);angle=PI+PI*f
  }else if(second&&t>50.61){
  let f=S(50.61,50.86)
- p.lerp(v(-2.11,.43,.34),f);angle+=2.9*f
+ p.lerp(v(-2.61,.43,.46),f);angle+=PI*f
  }else if(!first&&!second&&t>53.76){
  let f=clamp((t-53.76)/.65)
- p.set(1.86*f,3+.51*f-3.09*f*f,.19);angle+=6.28*f
+ p.set(1.86*f,3+.51*f-3.09*f*f,.19);angle+=PI*f
  }
- tub(p,angle);bucket1.rotation.z=rot;bucket1.rotation.x=angle;bucket1.water.visible=tilt<.49
+ tub(p,angle);bucket1.rotation.z=rot*(1-S(50.61,50.86));bucket1.rotation.x=angle;bucket1.water.visible=tilt<.49
  for(let k of side){
  let goal=bucket1.localToWorld(v(k*.333,-.12,0))
  let free=E.localToWorld(v(k*(.49+.73*spread-.57*rest+.43*happy),.79+1.27*spread-1.36*rest+.58*happy+.26*k*look,.25))
@@ -599,9 +601,9 @@ if(Z===0)for(let j=0;j<6;j++){
  let delay=[.33,.15,0][j],u=S(56.73+delay,56.95+delay),a=S(57.29+delay,57.61+delay)
  let xx=(j-1)*1.35,yy=1.09+.17*u-.15*a
  o.visible=true;pose(o,xx,yy-2.52,-4.54,0,.04,-.03,.27*sin(t*6+j),0)
- o.shadow.visible=false;o.scale.setScalar(.92);o.position.y+=.22
+ o.shadow.visible=false;o.scale.setScalar(1);o.position.y+=.04
  
- let q=pails[j];q.visible=true;q.position.set(xx,yy-.66+1.53*u-.99*a,-4.21);q.rotation.x=2.43*a;for(let k of side)hold(o,k,q,v(k*.33,-.13,0),v(k,-.12,0))
+ let q=pails[j];q.visible=true;q.position.set(xx,yy-.54+1.41*u-.91*a,-4.21);q.rotation.x=2.43*a;for(let k of side)hold(o,k,q,v(k*.33,-.13,0),v(k,-.12,0))
  if(j===1&&t>57.21)haze(v(xx,1.39,-4.32),t-57.21,.44)
  })
  C(.13,1.29,.18,0,1.37,38,-4.49)
