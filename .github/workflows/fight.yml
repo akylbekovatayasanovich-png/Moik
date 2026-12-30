@@ -1,0 +1,39 @@
+name: Iron and diamond
+on:
+  push:
+    branches: [duel-iron-diamond]
+permissions:
+  contents: read
+env:
+  MC_HOME: /tmp/minecraft
+  MC_CHROME: /usr/bin/google-chrome
+  MC_CHROME_ARGS: --no-sandbox
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          timeout 120 sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq || true
+          timeout 220 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=12 install -y --no-install-recommends ffmpeg fonts-dejavu-core || timeout 180 sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          for retry in 1 2 3; do timeout 140 npm install --fetch-retries=2 --fetch-timeout=60000 --prefix duel --no-audit --no-fund three@0.187.0 puppeteer-core@26.3.0 && break; sleep 5; done
+          test -d duel/node_modules/three
+      - run: |
+          cd duel
+          node render.cjs ${{ matrix.part }}
+          ffmpeg -v error -framerate 24 -i %d.jpg -c:v libx264 -preset veryfast -crf 14 -pix_fmt yuv420p ../fight-${{ matrix.part }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fight-${{ matrix.part }}
+          path: fight-*.mp4
+          retention-days: 2
