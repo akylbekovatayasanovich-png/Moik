@@ -116,3 +116,9 @@ for(let k of A)for(let j=0;j<3;j++)strip(h,j===1?0x8b340e:brown,k*4.06,6.6-j*.75
 B(h,0x732507,0,8.16,-.1,7.56,1.29,7.58)
 strip(h,0x8c320b,1.44,8.97,1.22,3.8,1.13,4.26,.28)
 return packed(m)}
+
+export function sculpt(p,c,x,y,z,w,h,d){
+ const g=group(p,x,y,z)
+ add(g,c,0,0,0,w,h,d,bare,plain,.008)
+ return packed(g)
+}
