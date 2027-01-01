@@ -1,7 +1,11 @@
 name: Reel Studio
+run-name: Reel ${{ inputs.ticket }} ${{ inputs.task }} ${{ inputs.arg }}
 on:
   workflow_dispatch:
     inputs:
+      ticket:
+        type: string
+        default: manual
       task:
         type: choice
         options: [still, character, sheet, part]
