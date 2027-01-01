@@ -7,7 +7,7 @@ from imageio_ffmpeg import get_ffmpeg_exe
 os.environ['LIBGL_ALWAYS_SOFTWARE']='1'
 test=len(sys.argv)>1
 W,H=(270,480) if test else (1080,1920)
-ctx=gl.create_standalone_context(backend='egl')
+ctx=gl.create_standalone_context(backend='egl',libegl='libEGL.so.1',libgl='libGL.so.1')
 fb=ctx.simple_framebuffer((W,H));fb.use()
 def v(*x):return np.array(x,float)
 def unit(a):return a/np.linalg.norm(a)
