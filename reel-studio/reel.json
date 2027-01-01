@@ -687,7 +687,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "leo": {
@@ -766,7 +766,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": -6,
       "people": {}
     },
@@ -799,7 +799,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {}
     },
@@ -832,7 +832,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {}
     },
@@ -865,7 +865,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {}
     },
@@ -898,7 +898,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "leo": {
@@ -936,7 +936,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "leo": {
@@ -974,7 +974,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "leo": {
@@ -1014,7 +1014,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {}
     },
@@ -1047,7 +1047,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "gran": {
@@ -1061,12 +1061,12 @@
       "to": 13.28,
       "camera": [
         [
-          -1.0619432128318234,
+          -2.2619432128318233,
           29,
           15.935243728191908
         ],
         [
-          -2.5,
+          -3.3,
           29,
           0
         ]
@@ -1144,7 +1144,7 @@
             0
           ],
           "to": [
-            -1.4,
+            -0.95,
             0
           ],
           "y": 25,
@@ -1188,7 +1188,7 @@
       "people": {
         "gran": {
           "at": [
-            -1.4,
+            -0.95,
             0
           ],
           "to": [
@@ -1231,7 +1231,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "gran": {
@@ -1279,7 +1279,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "gran": {
@@ -1316,7 +1316,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {}
     },
@@ -1349,7 +1349,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "pa": {
@@ -1387,7 +1387,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {}
     },
@@ -1420,7 +1420,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "pa": {
@@ -1457,7 +1457,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "pa": {
@@ -1494,7 +1494,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {
         "pa": {
@@ -1532,7 +1532,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {}
     },
@@ -1565,7 +1565,7 @@
       ],
       "lens": 52,
       "move": "still",
-      "light": 1,
+      "light": 0.69,
       "roll": 0,
       "people": {}
     }
