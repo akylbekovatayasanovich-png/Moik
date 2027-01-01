@@ -12,4 +12,4 @@ export function build({scene,THREE:T}) {
   b.rotation.z=a;b.position.set(-Math.sin(a)*l/2,Math.cos(a)*l/2,.01);dial.add(b);
  }
 }
-export function frame(t){dial.position.set(.95,2.8+.12*Math.sin(t*3),1.6);dial.rotation.z=t*.22;}
+export function frame(t){dial.position.set(1.65,2.65+.12*Math.sin(t*3),1.6);dial.rotation.z=t*.22;}
