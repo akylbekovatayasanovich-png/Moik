@@ -1,0 +1,11 @@
+{
+  "skin": "#f4cfb6",
+  "hair": { "style": "spiky", "color": "#f3e9d8", "tip": "#ffd27a", "volume": 0.5 },
+  "face": { "eyes": "#f0a020", "brows": "#b08a50", "eyeShape": "sleepy" },
+  "top": { "color": "#ffb627", "pattern": "knit", "cuffs": "#a8580f", "hem": "#a8580f" },
+  "scarf": "#3a4fa8",
+  "bottom": { "color": "#3b4468" },
+  "shoes": { "color": "#f4f4f8", "sole": "#c8ccdc" },
+  "hat": { "style": "headphones", "color": "#2c3350", "trim": "#ffb627" },
+  "aura": "#ffc24a"
+}

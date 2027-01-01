@@ -1,0 +1,10 @@
+{
+  "skin": "#e9c4b4",
+  "hair": { "style": "twintails", "color": "#5a3fb0", "tip": "#9a7bff", "length": 0.45, "tie": "#7df0ff" },
+  "face": { "eyes": "#7a5cff", "brows": "#3a2a78", "eyeShape": "sharp", "lashes": true, "blush": "#ff9db0" },
+  "top": { "color": "#20243f", "sleeves": "#20243f", "cuffs": "#8f7bff", "jacket": "#343a66", "logo": "★", "logoColor": "#b9a6ff" },
+  "bottom": { "color": "#191c30" },
+  "shoes": { "color": "#8f7bff", "sole": "#e9e6ff" },
+  "hat": { "style": "cat-ears", "color": "#5a3fb0", "trim": "#ffb0cc" },
+  "aura": "#9b7bff"
+}

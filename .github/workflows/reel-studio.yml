@@ -1,0 +1,50 @@
+name: Reel Studio
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [still, character, sheet, part]
+        required: true
+      arg:
+        description: Seconds, character name or first frame
+        default: '0'
+      end:
+        description: Exclusive end frame for part
+        default: '90'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - working-directory: reel-studio
+        env:
+          TASK: ${{ inputs.task }}
+          ARG: ${{ inputs.arg }}
+          END: ${{ inputs.end }}
+        run: |
+          export CHROME="$(command -v google-chrome)"
+          node make.mjs check
+          case "$TASK" in
+            part) node make.mjs part "$ARG" "$END" ;;
+            character|still) node make.mjs "$TASK" "$ARG" ;;
+            sheet) node make.mjs sheet ;;
+            *) exit 2 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_id }}
+          path: |
+            reel-studio/out/*.jpg
+            reel-studio/out/*.mp4
+          if-no-files-found: error
+          retention-days: 7
