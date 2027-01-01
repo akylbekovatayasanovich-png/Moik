@@ -24,16 +24,20 @@ def camera(eye,aim,fov,roll=0):
  prog['vp'].write(vp.T.astype('f4').tobytes())
 prog=ctx.program(vertex_shader="""#version 330
 in vec3 p,n,o,u,b,c,col; uniform mat4 vp;
-out vec3 C,N,P;out float dist;
-void main(){mat3 m=mat3(u,b,c);P=o+m*p;N=normalize(m*n);C=col;gl_Position=vp*vec4(P,1);dist=gl_Position.w;}
+out vec3 C,N,P,local;out float dist;
+void main(){mat3 m=mat3(u,b,c);local=p;P=o+m*p;N=normalize(m*n);C=col;gl_Position=vp*vec4(P,1);dist=gl_Position.w;}
 """,fragment_shader="""#version 330
-in vec3 C,N,P;in float dist;out vec4 frag;uniform float night,haze,flash;
+in vec3 C,N,P,local;in float dist;out vec4 frag;uniform float night,haze,flash;
 void main(){
-float light=.76+.29*max(0.,dot(N,normalize(vec3(-.6,.83,.5))))+.12*N.y;
+float light=.67+.37*max(0.,dot(N,normalize(vec3(-.6,.83,.5))))+.12*N.y;
 vec3 s=C*light+vec3(.025,.037,.06)*(1.-max(N.y,0.));
+vec3 h=abs(local)*(vec3(1.)-abs(N));float edge=max(h.x,max(h.y,h.z));
+s+=.073*smoothstep(.462,.50,edge)*max(N.z,0.);
+s*=1.+.14*local.y;
 s=mix(s,vec3(.78,.86,.97),min(.36,dist*haze));
 s*=mix(vec3(1.06,1.045,1.01),vec3(.46,.58,.89),night);
 s+=flash*.35;
+s*=.98+.036*fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.7)))*4213.7);
 frag=vec4(s,1);}
 """)
 verts=[]
@@ -48,14 +52,14 @@ bg=ctx.program(vertex_shader="""#version 330
 out vec2 uv;void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0,1);}
 """,fragment_shader="""#version 330
 uniform sampler2D tex; uniform float t,night,storm,flash;in vec2 uv;out vec4 frag;
-void main(){vec2 q=uv;q.x+=t*.004;float a=texture(tex,q*vec2(1.1,1.85)).r;
-float b=texture(tex,uv*vec2(2.1,3.7)-vec2(t*.006,0.)).r;
+void main(){vec2 q=uv;q.x+=t*.004;float a=texture(tex,q*vec2(.45,.68)).r;
+float b=texture(tex,uv*vec2(.81,1.36)-vec2(t*.006,0.)).r;
 float h=uv.y+.1*(a-.5);
 vec3 sky=mix(vec3(.93,.95,1),vec3(.085,.46,.91),smoothstep(.23,1.07,h));
-sky=mix(sky,vec3(.94,.97,1.),smoothstep(.58,.69,a*.8+b*.2));
+sky=mix(sky,vec3(.94,.97,1.),smoothstep(.52,.75,a*.84+b*.16));
 float r=length((uv-vec2(.29,.884))*vec2(.5625,1.));
 sky=mix(sky,vec3(.016,.065,.24)+smoothstep(.55,.77,a)*.19+vec3(.83,.88,1.)*(1.-smoothstep(.034,.036,r)),night);
-vec3 fog=mix(vec3(.065,.106,.207),vec3(.64,.69,.8),smoothstep(.18,.83,b*.6+a*.4));
+vec3 fog=mix(vec3(.07,.097,.17),vec3(.58,.615,.70),smoothstep(.18,.83,b*.6+a*.4));
 sky=mix(sky,fog*(1.-night*.62),1.-smoothstep(storm-.045,storm+.035,h+.075*(b-.5)));
 frag=vec4(sky+flash*.6,1.);}
 """)
@@ -75,7 +79,7 @@ def ring(x,y,z,r,w,col,num=32):
  for j in range(num):
   a=j*2*pi/num;box((x+r*cos(a),y+r*sin(a),z),(w,6.36*r/num,w),col,rot(a))
 skin='ffdfb7';blue='237de5';red='e7262a';ink='281f26';gold='da993c';rope='efc78a'
-def doll(pos,kind='blue',angle=0,yaw=0,arms=(.48,-.48),swing=0,face='smile',lite=False):
+def doll(pos,kind='blue',angle=0,yaw=0,arms=(-.39,.39),swing=0,face='smile',lite=False):
  R=rot(angle,yaw);origin=v(*pos)
  def B(p,d,c,r=I):box(origin+R@p,d,c,R@r)
  leo=kind=='leo';gr=kind=='gran';pa=kind=='pa'
@@ -87,9 +91,9 @@ def doll(pos,kind='blue',angle=0,yaw=0,arms=(.48,-.48),swing=0,face='smile',lite
  B([0,2.28,0],[1.54,.39,1.46],hair)
  for i,j in enumerate((-1,1)):
   A=rot(arms[i]);L=rot(.08*j*swing,0,swing*j*.43)
-  shoulder=v(j*1.35,.6,0);hip=v(j*.51,-1,0)
+  shoulder=v(j*1.35,.77,0);hip=v(j*.51,-1,0)
   B(shoulder+A@[0,.52,0],[.88,1.6,1],coat,A)
-  B(shoulder+A@[0,1.68,0],[.85,.72,.95],skin,A)
+  B(shoulder+A@[0,1.81,0],[.85,.94,.95],skin,A)
   B(hip+L@[0,-.99,0],[.97,1.97,1],pants,L)
   if lite:continue
   B(hip+L@[0,-1.82,.06],[1.01,.39,1.18],'f7f5ed',L)
@@ -106,6 +110,10 @@ def doll(pos,kind='blue',angle=0,yaw=0,arms=(.48,-.48),swing=0,face='smile',lite
   if leo:
    for k in range(3):B([j*(.17+k*.25),2.33,.56],[.42,.49,.58],['db4515','ab2b11','df541d'][k],rot(-.32,-.1,.03))
  if lite:return
+ if not leo and not gr and not pa:
+  for j in (-.44,0,.44):B([0,j,.55],[.1,.1,.04],'ffffef')
+ if gr or pa or leo:
+  B([0,1.46,.696],[.12,.09,.09],'efbb92')
  B([0,-.93,.03],[2.03,.19,1.1],'714325')
  B([0,-.92,.61],[.34,.23,.09],gold)
  for j in range(-4,5):
@@ -116,6 +124,7 @@ def doll(pos,kind='blue',angle=0,yaw=0,arms=(.48,-.48),swing=0,face='smile',lite
   B([0,.78,.65],[.86,.28,.14],'202960')
  if pa:
   B([0,1.06,.43],[1.38,.56,.69],hair);B([0,1.35,.77],[1.04,.21,.24],'dbd9d2')
+  B([0,1.27,.91],[.19,.075,.05],ink)
   B([0,2.36,0],[1.83,.52,1.64],'285aa6')
   B([0,2.15,.49],[1.94,.14,1.24],blue)
 def smooth(a,b,t):
@@ -133,7 +142,7 @@ def crowd(k,x,y,cols,rows,sy=1,omit=(),far=False):
  offsets=np.array([[x+i*5.2,y+j*5.95*sy,-.22*math.sin(i*1.1+j*7)] for i in range(-cols,cols+1) for j in range(rows) if (i,j) not in omit],dtype='f4')
  if not len(offsets):return
  old=items;items=[]
- if far:
+ if far and len(offsets)>3000:
   box([0,0,0],[3.55,2.6,1],red if k=='red' else blue)
   box([0,1.84,0],[1.55,1.22,1.32],skin)
   box([0,-2,0],[1.99,1.88,1],'3b3945' if k=='red' else 'f4eadd')
@@ -151,13 +160,13 @@ def line(x,y,end):
 def wide(t):
  first=t<5
  if first:
-  X,Y,D,A=track(t,[(0,[0,263,83,0]),(.65,[0,128,320,-.17]),(1.5,[-64,48,415,-.24]),(2.38,[0,95,335,0]),(3.6,[0,12,172,0]),(4.55,[28,3,58,.09]),(5.05,[39,0,25,0])])
+  X,Y,D,A=track(t,[(0,[0,282,117,0]),(.65,[0,120,357,-.17]),(1.5,[-64,48,415,-.24]),(2.38,[0,95,375,0]),(3.6,[0,12,185,0]),(4.55,[27,3,70,.09]),(5.05,[49,0,40,0])])
  else:
   X,Y,D,A=track(t,[(25.45,[65,208,33,0]),(25.95,[43,183,200,-.21]),(26.9,[0,148,354,0]),(27.75,[0,135,375,0]),(28.5,[0,119,196,0]),(29.5,[0,68,113,.08]),(30,[0,71,74,0])])
- camera([X+D*.22,Y+D*.26,D],[X,Y,0],54,A)
+ camera([X+D*(.2+.26*cos(2*t)),Y+D*(.29+.25*cos(3*t)),D],[X,Y,0],54,A)
  pulley(279,t)
  for s,k in [(-1,'red'),(1,'blue')]:
-  y=(1-s)*32*(1-smooth(0,2.42,t))-s*16*sin((t-2.4)*2.05)
+  y=(-40+s*32)*(1-smooth(0,2.42,t))-s*16*sin((t-2.4)*2.05) if first else -s*11*sin(t*2)
   x=s*50;top=y+35*5.95
   crowd(k,x,y,9,36,far=D>155)
   line(x,top+28,top);rod([x,top+28,0],[s*45,279,0],1.8,rope)
@@ -171,12 +180,13 @@ def wide(t):
 def low(t):
  night=12.61<=t<15.57
  if night:
-  camera([2*sin(t*4),-2,15],[-1,-2,0],51,.07*sin(t*5))
+  camera([2*sin(t*4),-2,18],[-2,-3,0],55,.07*sin(t*5))
   crowd('blue',0,0,2,3,omit=[(0,0),(0,1),(-1,0)])
   doll([0,5.95,0],'blue')
-  doll([0,0,0],'leo',arms=(.27,-.27),face='sad')
+  if t<13.26:rod([-5.7,2.9,0],[-4.7,2.9,0],.15,rope)
+  doll([0,0,0],'leo',arms=(-.36,.36),face='sad')
   u=smooth(13.15,14.02,t);a=smooth(14.22,14.92,t)
-  doll([-5.2+4.7*u,-8*u+2.05*a,1],'gran',angle=1.7*sin(u*pi)+.51*(1-a),arms=(.32,-.32),swing=sin(t*9))
+  doll([-5.2+5.2*u,-7*u+1.05*a,.15],'gran',angle=1.7*sin(u*pi)+.51*(1-a),arms=(-.35,.35),swing=sin(t*9))
   if 13.75<t<14.02 or 14.43<t<14.6:
    for i in range(14):rod([5-i*.64,5-i*.47+sin(i*3)*.51,1],[5-(i+1)*.64,5-(i+1)*.47+sin((i+1)*3)*.51,1],.055,'ffffff')
   return
@@ -184,16 +194,16 @@ def low(t):
   X,Y,D,A=track(t,[(5,[0,2,42,0]),(5.78,[0,1.8,23,.14]),(6.8,[0,.5,12,0]),(7.55,[0,.85,6.4,-.03]),(8.33,[0,0,10.1,0]),(9.13,[0,.75,7,0]),(9.7,[0,-2.3,12,-.03]),(10.46,[0,-3.6,14,0]),(10.96,[-8,0,17,.15]),(11.48,[-15.6,-4,12,0]),(12.61,[-15.6,-5.43,6.8,0])])
  else:
   X,Y,D,A=track(t,[(15.56,[-15.6,-3,18,0]),(16,[0,-.5,34,0]),(16.72,[0,3,33,.05]),(17.58,[-14,-4,27,-.1]),(18.28,[-16,3,38,0]),(18.62,[-15,41,43,-.1])])
- camera([X+sin(t*3)*D*.19,Y+.07*D,D],[X,Y,0],49,A)
+ camera([X+sin(t*3)*D*.26,Y+.07*D,D],[X,Y,0],49,A)
  crowd('blue',0,0,1,9,omit=[(0,0),(0,1),(-1,0),(1,0)])
  crowd('red',-15.6,0,1,10,omit=[(0,0)])
  for i in [-1,1]:doll([i*5.2,0,0],'blue',swing=sin(t*2+i))
  doll([0,5.95,0],'blue')
  a=smooth(6.87,7.18,t)-smooth(7.9,8.36,t)
- doll([0,0,0],'leo',yaw=.19*sin(3*t),arms=(.27+a*2.8,-.27),swing=.5*sin(t*6),face='sad' if t<7 or t>8.75 else 'smile')
+ doll([0,0,0],'leo',yaw=.19*sin(3*t),arms=(-.36+a*3.23,.36),swing=.09*sin(t*6),face='sad' if t<7 or t>8.75 else 'smile')
  doll([-15.6,0,0],'red')
  a=smooth(11.59,11.95,t)-smooth(12.26,12.56,t)
- doll([-15.6,-5.95,0],'gran',arms=(.29,-.29-a*1.9),swing=sin(t*3)*.4)
+ doll([-15.6,-5.95,0],'gran',arms=(-.36,.36-a*1.9),swing=sin(t*3)*.4)
  if t<6.8:
   for i in range(-2,3):
    w=t-5.05-abs(i)*.27
@@ -208,7 +218,7 @@ def high(t):
   for j in (-1,1):rod([0,4,0],[j*19,0,0],.65,rope)
   return
  D,Y=track(t,[(19.71,[28,3]),(20.52,[10,0]),(21,[16,-4]),(21.64,[90,-31]),(22.08,[88,-30]),(22.75,[11,-.5]),(23.67,[6.25,.5]),(24.24,[8.5,0]),(24.87,[12,-1]),(25.45,[32,3])])
- camera([D*.27*sin(t*3),Y+D*.19,D],[0,Y,0],55,.065*sin(t*4))
+ camera([D*.58*sin(t*3),Y+D*(.2+.4*sin(2.5*t)),D],[0,Y,0],55,.065*sin(t*4))
  crowd('blue',0,-6,9,29,-1,omit=[(0,0),(-1,0),(1,0)],far=D>72)
  for i in range(-1,2):doll([i*5.2,-6,0],'blue')
  for j in (-1,1):
@@ -218,7 +228,7 @@ def high(t):
  rod([-2.72,2.89,0],[2.72,2.89,0],.41,'805231')
  ring(0,13,0,5,4,'46404a');rod([0,13,0],[0,66,0],2.1,rope)
  a=smooth(24.87,25.34,t)
- doll([0,0,0],'pa',yaw=.25*sin(t*3),arms=(.375+1.84*a,-.375),swing=sin(t*3)*.4)
+ doll([0,0,0],'pa',yaw=.25*sin(t*3),arms=(.34+1.84*a,-.34),swing=sin(t*3)*.4)
 items=[]
 def render(t):
  items.clear();fb.clear();ctx.disable(gl.DEPTH_TEST)
