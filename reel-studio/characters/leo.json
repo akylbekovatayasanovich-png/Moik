@@ -1,0 +1,69 @@
+{
+  "skin": "#ffd7b4",
+  "hair": {
+    "style": "swept",
+    "color": "#c84511",
+    "fringe": "up"
+  },
+  "face": {
+    "eyes": "#432523",
+    "brows": "#c84511"
+  },
+  "top": {
+    "color": "#299843",
+    "cuffs": "#fdf6eb"
+  },
+  "bottom": {
+    "color": "#30313f"
+  },
+  "shoes": {
+    "color": "#1764d8",
+    "sole": "#de222a"
+  },
+  "belt": "#724120",
+  "aura": "#299843",
+  "extras": [
+    {
+      "on": "body",
+      "at": [
+        0.6,
+        1.1,
+        0.56
+      ],
+      "size": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "color": "#ffe6a5",
+      "both": true,
+      "turn": [
+        0,
+        0,
+        0
+      ],
+      "shape": "box"
+    },
+    {
+      "on": "body",
+      "at": [
+        0,
+        0.12,
+        0.6
+      ],
+      "size": [
+        0.49,
+        0.28,
+        0.1
+      ],
+      "color": "#ffb632",
+      "both": false,
+      "turn": [
+        0,
+        0,
+        0
+      ],
+      "shape": "box"
+    }
+  ]
+}

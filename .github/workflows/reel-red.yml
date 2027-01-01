@@ -1,0 +1,46 @@
+name: Reel Maker Red
+on:
+  push:
+    branches: [studio/reel-red]
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [sheet, 0, 90, 180, 270, 360, 450, 540, 630, 720, 810]
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: matrix.start != 'sheet'
+        run: |
+          pip install imageio-ffmpeg
+          echo "FFMPEG=$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" >> "$GITHUB_ENV"
+      - working-directory: reel-studio
+        env:
+          START: ${{ matrix.start }}
+        run: |
+          export CHROME="$(command -v google-chrome)"
+          mkdir -p audio
+          cp timing.json audio/talk.json
+          node make.mjs check | tail -1
+          if [[ "$START" == sheet ]]; then
+            node make.mjs sheet
+          else
+            node make.mjs part "$START" "$((START+90))"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ matrix.start }}
+          path: |
+            reel-studio/out/*.jpg
+            reel-studio/out/*.mp4
+          if-no-files-found: error
+          retention-days: 2

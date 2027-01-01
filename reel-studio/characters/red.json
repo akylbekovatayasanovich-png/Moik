@@ -1,0 +1,26 @@
+{
+  "skin": "#ffd7b4",
+  "hair": {
+    "style": "bowl",
+    "color": "#69291b",
+    "fringe": "short"
+  },
+  "face": {
+    "eyes": "#432523",
+    "brows": "#69291b"
+  },
+  "top": {
+    "color": "#de222a",
+    "cuffs": "#de222a"
+  },
+  "bottom": {
+    "color": "#232842"
+  },
+  "shoes": {
+    "color": "#fdf6eb",
+    "sole": "#de222a"
+  },
+  "belt": "#724120",
+  "aura": "#de222a",
+  "extras": []
+}

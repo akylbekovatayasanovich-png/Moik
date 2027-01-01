@@ -1,1 +1,1596 @@
-{"place":"town","time":"night","beat":0,"longForm":true,"cast":{"milo":{},"nyx":{}},"lines":[],"fx":[],"shots":[{"from":0,"to":3,"camera":[[2,3.6,15.5],[0.23,3.15,0]],"lens":42,"move":"still","people":{"milo":{"at":[-0.8,0],"face":25,"act":"hand-out","mood":"shock"},"nyx":{"at":[1.6,-3],"face":-17,"act":"stand","mood":"fear"}}}]}
+{
+  "title": "When Red Goes Up",
+  "place": "studio",
+  "time": "day",
+  "beat": 0,
+  "cast": {
+    "leo": {},
+    "gran": {},
+    "blue": {},
+    "red": {},
+    "pa": {}
+  },
+  "lines": [
+    {
+      "at": 0,
+      "who": "narrator",
+      "say": "IN"
+    },
+    {
+      "at": 0.18,
+      "who": "narrator",
+      "say": "THIS"
+    },
+    {
+      "at": 0.4,
+      "who": "narrator",
+      "say": "WORLD"
+    },
+    {
+      "at": 0.88,
+      "who": "narrator",
+      "say": "TWO"
+    },
+    {
+      "at": 1.1,
+      "who": "narrator",
+      "say": "CITIES"
+    },
+    {
+      "at": 1.36,
+      "who": "narrator",
+      "say": "HANG"
+    },
+    {
+      "at": 1.62,
+      "who": "narrator",
+      "say": "ON"
+    },
+    {
+      "at": 1.84,
+      "who": "narrator",
+      "say": "ONE"
+    },
+    {
+      "at": 2.06,
+      "who": "narrator",
+      "say": "ROPE"
+    },
+    {
+      "at": 2.42,
+      "who": "narrator",
+      "say": "WHEN"
+    },
+    {
+      "at": 2.52,
+      "who": "narrator",
+      "say": "RED"
+    },
+    {
+      "at": 2.68,
+      "who": "narrator",
+      "say": "GOES"
+    },
+    {
+      "at": 2.9,
+      "who": "narrator",
+      "say": "UP"
+    },
+    {
+      "at": 3.28,
+      "who": "narrator",
+      "say": "WE"
+    },
+    {
+      "at": 3.4,
+      "who": "narrator",
+      "say": "GO"
+    },
+    {
+      "at": 3.56,
+      "who": "narrator",
+      "say": "DOWN"
+    },
+    {
+      "at": 4,
+      "who": "narrator",
+      "say": "AND"
+    },
+    {
+      "at": 4.18,
+      "who": "narrator",
+      "say": "DOWN"
+    },
+    {
+      "at": 4.36,
+      "who": "narrator",
+      "say": "THERE"
+    },
+    {
+      "at": 4.66,
+      "who": "narrator",
+      "say": "IS"
+    },
+    {
+      "at": 4.84,
+      "who": "narrator",
+      "say": "THE"
+    },
+    {
+      "at": 5.04,
+      "who": "narrator",
+      "say": "STORM"
+    },
+    {
+      "at": 5.44,
+      "who": "narrator",
+      "say": "WHOEVER"
+    },
+    {
+      "at": 5.68,
+      "who": "narrator",
+      "say": "STAYS"
+    },
+    {
+      "at": 5.96,
+      "who": "narrator",
+      "say": "IN"
+    },
+    {
+      "at": 6.06,
+      "who": "narrator",
+      "say": "IT"
+    },
+    {
+      "at": 6.28,
+      "who": "narrator",
+      "say": "IS"
+    },
+    {
+      "at": 6.5,
+      "who": "narrator",
+      "say": "GONE"
+    },
+    {
+      "at": 6.94,
+      "who": "leo",
+      "say": "I'M"
+    },
+    {
+      "at": 7.12,
+      "who": "leo",
+      "say": "LEO"
+    },
+    {
+      "at": 7.48,
+      "who": "leo",
+      "say": "I'M"
+    },
+    {
+      "at": 7.64,
+      "who": "leo",
+      "say": "AT"
+    },
+    {
+      "at": 7.76,
+      "who": "leo",
+      "say": "THE"
+    },
+    {
+      "at": 7.9,
+      "who": "leo",
+      "say": "VERY"
+    },
+    {
+      "at": 8.12,
+      "who": "leo",
+      "say": "BOTTOM"
+    },
+    {
+      "at": 8.32,
+      "who": "leo",
+      "say": "OF"
+    },
+    {
+      "at": 8.54,
+      "who": "leo",
+      "say": "BLUE"
+    },
+    {
+      "at": 8.86,
+      "who": "leo",
+      "say": "I"
+    },
+    {
+      "at": 9,
+      "who": "leo",
+      "say": "WASN'T"
+    },
+    {
+      "at": 9.18,
+      "who": "leo",
+      "say": "ALWAYS"
+    },
+    {
+      "at": 9.66,
+      "who": "leo",
+      "say": "THERE"
+    },
+    {
+      "at": 9.78,
+      "who": "leo",
+      "say": "USED"
+    },
+    {
+      "at": 9.94,
+      "who": "leo",
+      "say": "TO"
+    },
+    {
+      "at": 10,
+      "who": "leo",
+      "say": "BE"
+    },
+    {
+      "at": 10.18,
+      "who": "leo",
+      "say": "A"
+    },
+    {
+      "at": 10.26,
+      "who": "leo",
+      "say": "ROW"
+    },
+    {
+      "at": 10.44,
+      "who": "leo",
+      "say": "UNDER"
+    },
+    {
+      "at": 10.64,
+      "who": "leo",
+      "say": "ME"
+    },
+    {
+      "at": 10.96,
+      "who": "narrator",
+      "say": "AND"
+    },
+    {
+      "at": 11.02,
+      "who": "narrator",
+      "say": "AT"
+    },
+    {
+      "at": 11.12,
+      "who": "narrator",
+      "say": "THE"
+    },
+    {
+      "at": 11.18,
+      "who": "narrator",
+      "say": "BOTTOM"
+    },
+    {
+      "at": 11.34,
+      "who": "narrator",
+      "say": "OF"
+    },
+    {
+      "at": 11.52,
+      "who": "narrator",
+      "say": "RED"
+    },
+    {
+      "at": 11.76,
+      "who": "narrator",
+      "say": "THAT'S"
+    },
+    {
+      "at": 12.04,
+      "who": "narrator",
+      "say": "MY"
+    },
+    {
+      "at": 12.18,
+      "who": "narrator",
+      "say": "GRANDMA"
+    },
+    {
+      "at": 12.62,
+      "who": "narrator",
+      "say": "ON"
+    },
+    {
+      "at": 12.8,
+      "who": "narrator",
+      "say": "SUNDAY"
+    },
+    {
+      "at": 13.2,
+      "who": "narrator",
+      "say": "SHE"
+    },
+    {
+      "at": 13.42,
+      "who": "narrator",
+      "say": "SLIPPED"
+    },
+    {
+      "at": 13.84,
+      "who": "narrator",
+      "say": "IT"
+    },
+    {
+      "at": 13.94,
+      "who": "narrator",
+      "say": "WAS"
+    },
+    {
+      "at": 14.08,
+      "who": "narrator",
+      "say": "DARK"
+    },
+    {
+      "at": 14.46,
+      "who": "narrator",
+      "say": "SHE"
+    },
+    {
+      "at": 14.62,
+      "who": "narrator",
+      "say": "GRABBED"
+    },
+    {
+      "at": 14.82,
+      "who": "narrator",
+      "say": "THE"
+    },
+    {
+      "at": 14.96,
+      "who": "narrator",
+      "say": "WRONG"
+    },
+    {
+      "at": 15.16,
+      "who": "narrator",
+      "say": "SIDE"
+    },
+    {
+      "at": 15.6,
+      "who": "narrator",
+      "say": "SO"
+    },
+    {
+      "at": 15.72,
+      "who": "narrator",
+      "say": "WHEN"
+    },
+    {
+      "at": 15.86,
+      "who": "narrator",
+      "say": "SHE'S"
+    },
+    {
+      "at": 16.06,
+      "who": "narrator",
+      "say": "SAFE"
+    },
+    {
+      "at": 16.44,
+      "who": "narrator",
+      "say": "I'M"
+    },
+    {
+      "at": 16.62,
+      "who": "narrator",
+      "say": "IN"
+    },
+    {
+      "at": 16.74,
+      "who": "narrator",
+      "say": "THE"
+    },
+    {
+      "at": 16.84,
+      "who": "narrator",
+      "say": "STORM"
+    },
+    {
+      "at": 17.16,
+      "who": "narrator",
+      "say": "WHEN"
+    },
+    {
+      "at": 17.3,
+      "who": "narrator",
+      "say": "I'M"
+    },
+    {
+      "at": 17.5,
+      "who": "narrator",
+      "say": "SAFE"
+    },
+    {
+      "at": 17.86,
+      "who": "narrator",
+      "say": "SHE"
+    },
+    {
+      "at": 18.02,
+      "who": "narrator",
+      "say": "IS"
+    },
+    {
+      "at": 18.55,
+      "who": "narrator",
+      "say": "RED"
+    },
+    {
+      "at": 18.79,
+      "who": "narrator",
+      "say": "HANGS"
+    },
+    {
+      "at": 18.98,
+      "who": "narrator",
+      "say": "ON"
+    },
+    {
+      "at": 19.18,
+      "who": "narrator",
+      "say": "A"
+    },
+    {
+      "at": 19.46,
+      "who": "narrator",
+      "say": "KNOT"
+    },
+    {
+      "at": 19.7,
+      "who": "narrator",
+      "say": "WE"
+    },
+    {
+      "at": 19.88,
+      "who": "narrator",
+      "say": "HANG"
+    },
+    {
+      "at": 20.06,
+      "who": "narrator",
+      "say": "ON"
+    },
+    {
+      "at": 20.22,
+      "who": "narrator",
+      "say": "GRANDPA"
+    },
+    {
+      "at": 20.72,
+      "who": "narrator",
+      "say": "HE'S"
+    },
+    {
+      "at": 21.04,
+      "who": "narrator",
+      "say": "HOLDING"
+    },
+    {
+      "at": 21.08,
+      "who": "narrator",
+      "say": "10,000"
+    },
+    {
+      "at": 21.74,
+      "who": "narrator",
+      "say": "PEOPLE"
+    },
+    {
+      "at": 22.26,
+      "who": "narrator",
+      "say": "HE"
+    },
+    {
+      "at": 22.38,
+      "who": "narrator",
+      "say": "SAYS"
+    },
+    {
+      "at": 22.44,
+      "who": "narrator",
+      "say": "IT'S"
+    },
+    {
+      "at": 22.62,
+      "who": "narrator",
+      "say": "GOOD"
+    },
+    {
+      "at": 22.74,
+      "who": "narrator",
+      "say": "FOR"
+    },
+    {
+      "at": 22.82,
+      "who": "narrator",
+      "say": "HIS"
+    },
+    {
+      "at": 22.96,
+      "who": "narrator",
+      "say": "BACK"
+    },
+    {
+      "at": 23.36,
+      "who": "narrator",
+      "say": "AND"
+    },
+    {
+      "at": 23.56,
+      "who": "narrator",
+      "say": "NOBODY'S"
+    },
+    {
+      "at": 24,
+      "who": "narrator",
+      "say": "TOLD"
+    },
+    {
+      "at": 24.12,
+      "who": "narrator",
+      "say": "HIM"
+    },
+    {
+      "at": 24.26,
+      "who": "narrator",
+      "say": "ABOUT"
+    },
+    {
+      "at": 24.48,
+      "who": "narrator",
+      "say": "GRANDMA"
+    },
+    {
+      "at": 24.98,
+      "who": "narrator",
+      "say": "HE"
+    },
+    {
+      "at": 25.12,
+      "who": "narrator",
+      "say": "MIGHT"
+    },
+    {
+      "at": 25.18,
+      "who": "narrator",
+      "say": "LET"
+    },
+    {
+      "at": 25.38,
+      "who": "narrator",
+      "say": "GO"
+    },
+    {
+      "at": 25.86,
+      "who": "narrator",
+      "say": "THE"
+    },
+    {
+      "at": 26.08,
+      "who": "narrator",
+      "say": "LIGHTER"
+    },
+    {
+      "at": 26.26,
+      "who": "narrator",
+      "say": "SIDE"
+    },
+    {
+      "at": 26.48,
+      "who": "narrator",
+      "say": "GOES"
+    },
+    {
+      "at": 26.7,
+      "who": "narrator",
+      "say": "UP"
+    },
+    {
+      "at": 26.98,
+      "who": "narrator",
+      "say": "THAT'S"
+    },
+    {
+      "at": 27.24,
+      "who": "narrator",
+      "say": "THE"
+    },
+    {
+      "at": 27.32,
+      "who": "narrator",
+      "say": "WHOLE"
+    },
+    {
+      "at": 27.48,
+      "who": "narrator",
+      "say": "RULE"
+    },
+    {
+      "at": 27.86,
+      "who": "narrator",
+      "say": "SO"
+    },
+    {
+      "at": 27.98,
+      "who": "narrator",
+      "say": "FOR"
+    },
+    {
+      "at": 28.1,
+      "who": "narrator",
+      "say": "150"
+    },
+    {
+      "at": 28.76,
+      "who": "narrator",
+      "say": "YEARS"
+    },
+    {
+      "at": 29.22,
+      "who": "narrator",
+      "say": "BOTH"
+    },
+    {
+      "at": 29.52,
+      "who": "narrator",
+      "say": "CITIES"
+    },
+    {
+      "at": 29.76,
+      "who": "narrator",
+      "say": "HAVE"
+    },
+    {
+      "at": 29.96,
+      "who": "narrator",
+      "say": "BEEN"
+    }
+  ],
+  "shots": [
+    {
+      "from": 0,
+      "to": 0.72,
+      "camera": [
+        [
+          12.516167840088857,
+          198,
+          61.74419440399822
+        ],
+        [
+          0,
+          185,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          74.52989653081973,
+          174,
+          217.58973901152902
+        ],
+        [
+          0,
+          112,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "leo": {
+          "at": [
+            0,
+            0
+          ],
+          "y": 25,
+          "act": "hang",
+          "mood": "fear"
+        },
+        "gran": {
+          "at": [
+            -14,
+            0
+          ],
+          "y": 19.2,
+          "act": "hang",
+          "mood": "relaxed"
+        },
+        "blue": {
+          "at": [
+            0,
+            0
+          ],
+          "y": 30.8,
+          "act": "hang",
+          "mood": "relaxed"
+        },
+        "red": {
+          "at": [
+            -14,
+            0
+          ],
+          "y": 25,
+          "act": "hang",
+          "mood": "bored"
+        },
+        "pa": {
+          "at": [
+            0,
+            0
+          ],
+          "y": 150,
+          "act": "hang",
+          "mood": "relaxed"
+        }
+      }
+    },
+    {
+      "from": 0.72,
+      "to": 2.35,
+      "camera": [
+        [
+          74.52989653081973,
+          174,
+          217.58973901152902
+        ],
+        [
+          0,
+          112,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -31.232569686982238,
+          112,
+          206.65315528863283
+        ],
+        [
+          0,
+          93,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": -6,
+      "people": {}
+    },
+    {
+      "from": 2.35,
+      "to": 3.96,
+      "camera": [
+        [
+          -31.232569686982238,
+          112,
+          206.65315528863283
+        ],
+        [
+          0,
+          93,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          9.78367483138916,
+          33,
+          97.51040819724652
+        ],
+        [
+          0,
+          40,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {}
+    },
+    {
+      "from": 3.96,
+      "to": 5.3,
+      "camera": [
+        [
+          9.78367483138916,
+          33,
+          97.51040819724652
+        ],
+        [
+          0,
+          40,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          20.563668159325573,
+          29,
+          42.86247337101263
+        ],
+        [
+          24,
+          29,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {}
+    },
+    {
+      "from": 5.3,
+      "to": 6.83,
+      "camera": [
+        [
+          -3.893503249226298,
+          30,
+          38.805162445843
+        ],
+        [
+          0,
+          30,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          2.266306739718007,
+          29,
+          11.784050821407243
+        ],
+        [
+          0,
+          28,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {}
+    },
+    {
+      "from": 6.83,
+      "to": 7.95,
+      "camera": [
+        [
+          2.266306739718007,
+          29,
+          11.784050821407243
+        ],
+        [
+          0,
+          28,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -1.3862583339765622,
+          30.6,
+          6.5039055829155865
+        ],
+        [
+          0,
+          29.6,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "leo": {
+          "act": "wavehang",
+          "mood": "shock"
+        }
+      }
+    },
+    {
+      "from": 7.95,
+      "to": 9.55,
+      "camera": [
+        [
+          -0.6596040712738905,
+          28,
+          10.980205939287247
+        ],
+        [
+          0,
+          28,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          1.5842952388303566,
+          28.8,
+          7.433034951903527
+        ],
+        [
+          0,
+          29.3,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "leo": {
+          "mood": "regret",
+          "act": "hang"
+        }
+      }
+    },
+    {
+      "from": 9.55,
+      "to": 10.75,
+      "camera": [
+        [
+          1.5842952388303566,
+          28.8,
+          7.433034951903527
+        ],
+        [
+          0,
+          29.3,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          2.232689834307784,
+          25,
+          15.843455939402194
+        ],
+        [
+          0,
+          24,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "leo": {
+          "look": [
+            0,
+            -0.6
+          ]
+        }
+      }
+    },
+    {
+      "from": 10.75,
+      "to": 11.57,
+      "camera": [
+        [
+          2.232689834307784,
+          25,
+          15.843455939402194
+        ],
+        [
+          0,
+          24,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -16.266306739718008,
+          22,
+          11.784050821407243
+        ],
+        [
+          -14,
+          24,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {}
+    },
+    {
+      "from": 11.57,
+      "to": 12.62,
+      "camera": [
+        [
+          -16.266306739718008,
+          22,
+          11.784050821407243
+        ],
+        [
+          -14,
+          24,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -12.472392638433915,
+          23.6,
+          6.831282145314239
+        ],
+        [
+          -14,
+          23,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "gran": {
+          "act": "wavehang",
+          "mood": "laugh"
+        }
+      }
+    },
+    {
+      "from": 12.62,
+      "to": 13.28,
+      "camera": [
+        [
+          -1.0619432128318234,
+          29,
+          15.935243728191908
+        ],
+        [
+          -2.5,
+          29,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -4.175970902044871,
+          29,
+          13.899320901954127
+        ],
+        [
+          -2.5,
+          29,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 0.32,
+      "roll": 0,
+      "people": {
+        "gran": {
+          "at": [
+            -4.7,
+            0
+          ],
+          "y": 25,
+          "act": "hang",
+          "mood": "relaxed"
+        },
+        "leo": {
+          "look": [
+            -0.6,
+            0
+          ],
+          "mood": "fear"
+        }
+      }
+    },
+    {
+      "from": 13.28,
+      "to": 14.36,
+      "camera": [
+        [
+          -4.175970902044871,
+          29,
+          13.899320901954127
+        ],
+        [
+          -2.5,
+          29,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          0.5452822832059283,
+          25,
+          17.740525804372094
+        ],
+        [
+          -2.5,
+          24,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 0.25,
+      "roll": 7,
+      "people": {
+        "gran": {
+          "at": [
+            -4.7,
+            0
+          ],
+          "to": [
+            -1.4,
+            0
+          ],
+          "y": 25,
+          "toY": 18.3,
+          "act": "fall",
+          "mood": "shock"
+        }
+      }
+    },
+    {
+      "from": 14.36,
+      "to": 15.57,
+      "camera": [
+        [
+          0.5452822832059283,
+          25,
+          17.740525804372094
+        ],
+        [
+          -2.5,
+          24,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -1.894381324735992,
+          22.1,
+          9.887710779360422
+        ],
+        [
+          -0.4,
+          22.1,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 0.35,
+      "roll": 0,
+      "people": {
+        "gran": {
+          "at": [
+            -1.4,
+            0
+          ],
+          "to": [
+            0,
+            0
+          ],
+          "y": 18.3,
+          "toY": 19.2,
+          "act": "hang",
+          "mood": "fear"
+        }
+      }
+    },
+    {
+      "from": 15.57,
+      "to": 16.99,
+      "camera": [
+        [
+          -0.5549353566703292,
+          26,
+          35.41837294037237
+        ],
+        [
+          -7,
+          26,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          1.3994167395789932,
+          31,
+          27.965007291059056
+        ],
+        [
+          0,
+          31,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "gran": {
+          "at": [
+            -14,
+            0
+          ],
+          "y": 19.2
+        },
+        "leo": {
+          "mood": "shock",
+          "look": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "from": 16.99,
+      "to": 18.54,
+      "camera": [
+        [
+          1.3994167395789932,
+          31,
+          27.965007291059056
+        ],
+        [
+          0,
+          31,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -16.495835416170703,
+          26,
+          24.875104131950643
+        ],
+        [
+          -14,
+          26,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "gran": {
+          "mood": "shock"
+        }
+      }
+    },
+    {
+      "from": 18.54,
+      "to": 19.75,
+      "camera": [
+        [
+          -23.734797208958,
+          140,
+          48.02326231422084
+        ],
+        [
+          -14,
+          140,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -8.330719433606156,
+          156,
+          16.026829313981885
+        ],
+        [
+          -14,
+          155,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {}
+    },
+    {
+      "from": 19.75,
+      "to": 20.75,
+      "camera": [
+        [
+          3.938650615368132,
+          157,
+          21.64456124133867
+        ],
+        [
+          0,
+          154,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -0.599640064794446,
+          154,
+          9.982005399352042
+        ],
+        [
+          0,
+          153,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "pa": {
+          "act": "lift",
+          "mood": "relaxed"
+        }
+      }
+    },
+    {
+      "from": 20.75,
+      "to": 21.8,
+      "camera": [
+        [
+          -0.599640064794446,
+          154,
+          9.982005399352042
+        ],
+        [
+          0,
+          153,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          52.06227399522799,
+          162,
+          79.46395174194276
+        ],
+        [
+          0,
+          117,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {}
+    },
+    {
+      "from": 21.8,
+      "to": 23.33,
+      "camera": [
+        [
+          52.06227399522799,
+          162,
+          79.46395174194276
+        ],
+        [
+          0,
+          117,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -1.9281041391911633,
+          153.2,
+          7.247924836008849
+        ],
+        [
+          0,
+          154,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "pa": {
+          "mood": "cocky"
+        }
+      }
+    },
+    {
+      "from": 23.33,
+      "to": 24.92,
+      "camera": [
+        [
+          -1.9281041391911633,
+          153.2,
+          7.247924836008849
+        ],
+        [
+          0,
+          154,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          4.562260981477937,
+          155,
+          11.098908718287756
+        ],
+        [
+          0,
+          153,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "pa": {
+          "mood": "relaxed"
+        }
+      }
+    },
+    {
+      "from": 24.92,
+      "to": 25.89,
+      "camera": [
+        [
+          4.562260981477937,
+          155,
+          11.098908718287756
+        ],
+        [
+          0,
+          153,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          6.266035069903846,
+          163,
+          34.43452924758425
+        ],
+        [
+          0,
+          157,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {
+        "pa": {
+          "act": "release",
+          "mood": "shock"
+        }
+      }
+    },
+    {
+      "from": 25.89,
+      "to": 27.72,
+      "camera": [
+        [
+          6.266035069903846,
+          163,
+          34.43452924758425
+        ],
+        [
+          0,
+          157,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          -56.73987967897719,
+          118,
+          183.42460591211636
+        ],
+        [
+          0,
+          94,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {}
+    },
+    {
+      "from": 27.72,
+      "to": 30,
+      "camera": [
+        [
+          -56.73987967897719,
+          118,
+          183.42460591211636
+        ],
+        [
+          0,
+          94,
+          0
+        ]
+      ],
+      "cameraTo": [
+        [
+          6.471255542256795,
+          98,
+          71.70859677686359
+        ],
+        [
+          0,
+          87,
+          0
+        ]
+      ],
+      "lens": 52,
+      "move": "still",
+      "light": 1,
+      "roll": 0,
+      "people": {}
+    }
+  ],
+  "fx": [
+    {
+      "at": 13.81,
+      "what": "flash",
+      "size": 0.37
+    },
+    {
+      "at": 14.48,
+      "what": "lightning",
+      "on": "gran",
+      "sound": null
+    },
+    {
+      "at": 18.15,
+      "what": "flash",
+      "size": 0.53
+    },
+    {
+      "at": 6,
+      "what": "shake",
+      "size": 0.25
+    }
+  ]
+}

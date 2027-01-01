@@ -7,6 +7,10 @@ const BASE = () => ({ up: 0, hips: [0, 0, 0], spine: [0, 0, 0], neck: [0, 0, 0],
 
 const gait = (k, hz, leg, arm, lean, bob) => { const a = k * hz * 6.283, f = (q) => [-leg * S(a + q), .03, .12 + leg * 1.25 * Math.max(0, S(a + q - 1.9))]; return { up: -.06 + bob * Math.abs(S(a)), spine: [lean, .10 * S(a), 0], neck: [-lean * .7, -.08 * S(a), 0], legL: f(0), legR: f(Math.PI), armL: [arm * S(a), 0, .10, -.25 - arm * .5, 0], armR: [-arm * S(a), 0, .10, -.25 - arm * .5, 0], wind: lean * 2 }; };
 export const MOVES = {
+  hang: (k) => ({armL:[0,0,3.56,-.05,0],armR:[0,0,3.56,-.05,0],neck:[.04*S(4*k),.14*S(3*k),0],legL:[.03,.02,.03],legR:[-.03,.02,.04]}),
+  wavehang: (k) => ({...MOVES.hang(k),armL:[-.25,0,2.05+.4*S(k*12),-.95,0],neck:[-.12,.16*S(k*3),.08]}),
+  lift: (k) => ({...MOVES.hang(k),armL:[0,0,2.85,-.06,0],armR:[0,0,2.85,-.06,0]}),
+  release: (k) => ({...MOVES.lift(k),armR:[-.3,0,2.85-2.5*sm(0,.5,k),-.35,0]}),
   stand: () => ({}),
   pockets: () => ({ spine: [-.05, 0, 0], neck: [.02, 0, 0], armL: [.20, 0, .20, -.52, -.34], armR: [.20, 0, .20, -.52, -.34], legL: [0, .09, 0], legR: [0, .09, 0] }),
   'arms-crossed': () => ({ spine: [-.05, 0, 0], neck: [.03, 0, 0], armL: [-1.32, 0, -.60, -.10, -1.02], armR: [-.78, 0, -.60, -.10, -1.02], legL: [0, .10, 0], legR: [0, .10, 0] }),
