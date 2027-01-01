@@ -1,0 +1,30 @@
+name: Sky cities
+on:
+  push:
+    branches: [studio/sky-cities]
+    paths: ['sky-cities/**','.github/workflows/sky-cities.yml']
+permissions:
+  contents: read
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy pillow moderngl imageio-ffmpeg
+      - run: python sky-cities/draw.py preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: preview.jpg
+      - run: python sky-cities/draw.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master
+          path: master.mp4
+          retention-days: 2
