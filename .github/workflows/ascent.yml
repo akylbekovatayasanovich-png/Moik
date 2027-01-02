@@ -13,10 +13,16 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        start: ${{ fromJSON(inputs.mode == 'film' && '[0,30,60,90,120,150,180,210,240,270]' || '[0]') }}
+    timeout-minutes: 45
     env:
       BLOOD_CC: clang-20
       CC: clang-20
+      START: ${{ matrix.start }}
+      MODE: ${{ inputs.mode }}
       BLOODSHOT_TRACE: cpu
       XDG_RUNTIME_DIR: /tmp/runtime-ascent
     steps:
@@ -46,17 +52,23 @@ jobs:
       - working-directory: studio
         run: |
           ./scripts/bloodshot setup
-          if test -f ../bring-home/ascent.blood; then
-            cp ../bring-home/ascent.blood src/examples/flagship/
-            ./scripts/bloodshot verify ascent
-            ./target/ascent --lint --json
-            ./target/ascent --stills target/look --at f0,f60,f109,f120,f144,f175,f205,f238,f262,f290
+          cp ../bring-home/ascent.blood src/examples/flagship/
+          result=0
+          ./scripts/bloodshot verify ascent || result=$?
+          ./target/ascent --lint --json || result=$?
+          mkdir -p target/look
+          if [[ "$MODE" == film ]]; then
+            out=$(printf "target/look/part%03d.mp4" "$START")
+            ./scripts/bloodshot render ascent "$out" --from "f$START" --to "f$((START+30))" --no-audio
+            test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$out")" = 30
           else
-            ./scripts/bloodshot verify celadon
+            ./target/ascent --stills target/look --at f0,f60,f109,f120,f144,f175,f205,f238,f262,f290
           fi
+          exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: look
+          name: look-${{ matrix.start }}
           path: studio/target/look/
-          if-no-files-found: ignore
+          if-no-files-found: error
+          retention-days: 3

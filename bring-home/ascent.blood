@@ -24,7 +24,7 @@ priv fn paint(c: bloodshot.V3) -> bloodshot.Material3D {
     bloodshot.Material3D { albedo: c, roughness: 0.73 }
 }
 priv fn glow(c: bloodshot.V3) -> bloodshot.Material3D {
-    bloodshot.Material3D { albedo: v(0.01,0.01,0.01), emission: c }
+    bloodshot.Material3D { albedo: v(0.0,0.0,0.0), emission: c }
 }
 priv fn part(mut s: bloodshot.Scene3D, id: bloodshot.MeshId, p: bloodshot.V3, d: bloodshot.V3, m: bloodshot.Material3D, pitch: f32, bank: f32) {
     let pose = bloodshot.Transform3D.at(p).pitch(pitch).rotated_about(v(0.0,0.0,1.0),bank)
@@ -227,7 +227,7 @@ impl bloodshot.Painter for Cast {
                 let a = i.to_f32()*0.785398
                 let radius: f32 = if i == 8 { 0.0 } else { 3.5 }
                 let ink = if i == 8 { ui.Color.srgb(255u8,255u8,255u8,1.0) } else { ui.Color.srgb(9u8,6u8,12u8,1.0) }
-                bloodshot.draw_text(mut layer,mut stage,"caption$i",caption,bloodshot.TextSpec { x: x+radius*wave(a),y: 638.0+radius*std.f32.cos(a),size_pt: 31.0,face: ui.FACE_BOLD,ink })
+                bloodshot.draw_text(mut layer,mut stage,"caption$i-$caption",caption,bloodshot.TextSpec { x: x+radius*wave(a),y: 638.0+radius*std.f32.cos(a),size_pt: 31.0,face: ui.FACE_BOLD,ink })
             }
         }
     }
@@ -238,7 +238,7 @@ pub fn ascent_scene() -> bloodshot.Scene<Cast> needs { bloodshot.TextHost } fail
     let seq = bloodshot.Seq.new()
     let _ = seq.beat("Charge")
     seq.seek(bloodshot.ms(5000))
-    bloodshot.Scene<Cast> { title: "Ascent",duration_ns: bloodshot.ms(5000),rig: move rig,geometry: move g,spec: bloodshot.CanvasSpec { width_px: bloodshot.EvenPx(1080u32),height_px: bloodshot.EvenPx(1920u32), ..bloodshot.CanvasSpec.hd1080p60() },tl: seq.compile_timeline()?,audio: [] }
+    bloodshot.Scene<Cast> { title: "Ascent",auto_glide: true,cuts: [1833333333,3233333333,4533333333],duration_ns: bloodshot.ms(5000),rig: move rig,geometry: move g,spec: bloodshot.CanvasSpec { width_px: bloodshot.EvenPx(1080u32),height_px: bloodshot.EvenPx(1920u32), ..bloodshot.CanvasSpec.hd1080p60() },tl: seq.compile_timeline()?,audio: [] }
 }
 pub fn main() -> u8 {
     provide { bloodshot.FilmHost } {
