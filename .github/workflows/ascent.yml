@@ -1,0 +1,61 @@
+name: Ascent
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [stills, film]
+        default: stills
+  push:
+    paths: ['.github/workflows/ascent.yml', 'bring-home/ascent.blood']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      BLOOD_CC: clang-20
+      CC: clang-20
+      BLOODSHOT_TRACE: cpu
+      XDG_RUNTIME_DIR: /tmp/runtime-ascent
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: anomalyco/bloodshot
+          ref: ac83b8d8954307bd9f9a422d1a8dc7c485c01ee5
+          path: studio
+          persist-credentials: false
+      - run: |
+          mkdir -m700 "$XDG_RUNTIME_DIR"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clang-20 libwayland-dev libxcb1-dev libxkbcommon-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libswresample-dev libavfilter-dev libfribidi-dev libfreetype-dev libharfbuzz-dev libfontconfig-dev libpng-dev libcairo2-dev libexif-dev libglu1-mesa-dev libicu-dev mesa-vulkan-drivers glslc ffmpeg fonts-noto-core fonts-dejavu-core fonts-liberation zlib1g-dev
+          curl -fLsS --retry 3 https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-linux-x86_64-release.zip -o /tmp/wgpu.zip
+          unzip -q /tmp/wgpu.zip -d "$HOME/.local/opt/wgpu-29"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            studio/.toolchain
+            studio/pkg
+            ~/.cache/blood
+          key: ascent-ac83-v1
+      - working-directory: studio
+        run: |
+          ./scripts/bloodshot setup
+          if test -f ../bring-home/ascent.blood; then
+            cp ../bring-home/ascent.blood src/examples/flagship/
+            ./scripts/bloodshot verify ascent
+            ./target/ascent --lint --json
+            ./target/ascent --stills target/look --at f0,f60,f109,f120,f144,f175,f205,f238,f262,f290
+          else
+            ./scripts/bloodshot verify celadon
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: look
+          path: studio/target/look/
+          if-no-files-found: ignore
