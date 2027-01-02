@@ -6,8 +6,13 @@ on:
         type: choice
         options: [stills, film]
         default: stills
+      start:
+        description: Optional first frame of one 30-frame segment to rebuild
+        type: choice
+        default: all
+        options: [all, "0", "30", "60", "90", "120", "150", "180", "210", "240", "270"]
   push:
-    paths: ['.github/workflows/ascent.yml', 'bring-home/ascent.blood']
+    paths: ['bring-home/ascent.blood']
 permissions:
   contents: read
 jobs:
@@ -16,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        start: ${{ fromJSON(inputs.mode == 'film' && '[0,30,60,90,120,150,180,210,240,270]' || '[0]') }}
+        start: ${{ fromJSON(inputs.mode == 'film' && inputs.start != 'all' && format('[{0}]', inputs.start) || inputs.mode == 'film' && '[0,30,60,90,120,150,180,210,240,270]' || '[0]') }}
     timeout-minutes: 45
     env:
       BLOOD_CC: clang-20
