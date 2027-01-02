@@ -3,6 +3,8 @@ namespace bloodshot.ascent
 @derive(Copy)
 pub struct Cast {
     priv stone: bloodshot.MeshId
+    priv day: bloodshot.Map3D
+    priv dusk: bloodshot.Map3D
     priv grass: bloodshot.MeshId
     priv cloth: bloodshot.MeshId
     priv granite: bloodshot.MeshId
@@ -25,7 +27,7 @@ priv fn ramp(a: f32) -> f32 { let u = ui.clamp01(a)
     u*u*(3.0-2.0*u)
 }
 priv fn paint(c: bloodshot.V3) -> bloodshot.Material3D {
-    bloodshot.Material3D { albedo: c, roughness: 0.73 }
+    bloodshot.Material3D { albedo: c, roughness: 0.73,weather: bloodshot.Weathering { mottle: 0.87,micro_bump: 0.32,roughness_breakup: 0.55,scale: 8.7,ao_strength: 0.37,ao_radius: 0.28 } }
 }
 priv fn glow(c: bloodshot.V3) -> bloodshot.Material3D {
     bloodshot.Material3D { albedo: v(0.0,0.0,0.0), emission: c }
@@ -59,8 +61,8 @@ priv fn mantle() -> bloodshot.Mesh3D {
         for i in 0..33 {
             let x = i.to_f32()/32.0-0.5
             let a = 26.0*x+1.2*y
-            let tip = 0.058*wave(73.0*x)+0.08*wave(34.0*x)
-            let p = v(x*(0.77+0.48*y)+0.088*y*y,0.052*wave(a)+0.09*wave(y*6.0+x*3.0),y*(1.03+tip))
+            let tip = 0.071*wave(93.0*x)+0.08*wave(34.0*x)
+            let p = v(x*(0.77+0.48*y)+0.088*y*y,0.029*wave(a)+0.09*wave(y*6.0+x*3.0),y*(1.12+tip-0.31*x*x))
             cloth.vertex(p,v(-0.86*std.f32.cos(a),1.0,-0.47*std.f32.cos(y*6.0+x*3.0)).unit(),x+0.5,y)
             if i > 0 && j > 0 {
                 let b = j*33+i
@@ -71,56 +73,114 @@ priv fn mantle() -> bloodshot.Mesh3D {
     }
     move cloth
 }
+priv fn atmosphere(mut g: bloodshot.Geometry3D, dusk: bool) -> bloodshot.Map3D fails { bloodshot.Error } {
+    let img = bloodshot.Color2D.zeros(1536u32,768u32)
+    let n = bloodshot.Noise { seed: 134u32 }
+    for y in 0..768 {
+        let h = 0.5-y.to_f32()/768.0
+        let band = ramp(1.0-std.f32.abs(h-0.069)*6.0)
+        let low = if dusk { v(0.88,0.36,0.175) } else { v(0.82,0.69,0.495) }
+        let high = if dusk { v(0.062,0.035,0.161) } else { v(0.017,0.19,0.64) }
+        let horizon = ramp(1.0-std.f32.abs(h)*9.0)
+        for x in 0..1536 {
+            let u = x.to_f32()/1536.0
+            let cloud = n.fbm2(18.0*u,27.0*h+0.41*wave(28.0*u),7u32)
+            let density = ramp((cloud+0.16*band-0.195)*5.0)
+            let lit = low.mul(1.17+1.48*cloud)
+            let rgb = high.add(low.mul(0.85*horizon)).mul(1.0-density).add(lit.mul(density))
+            img.set(x.to_u32(),y.to_u32(),bloodshot.Rgba2D { r: rgb.x,g: rgb.y,b: rgb.z })
+        }
+    }
+    img.upload_env_hdr(mut g)?
+}
+priv fn plate(mut s: bloodshot.Scene3D,id: bloodshot.MeshId,a: bloodshot.V3,b: bloodshot.V3,w: f32,d: f32,m: bloodshot.Material3D) {
+    let axis = b.sub(a)
+    s.instance(id,bloodshot.Transform3D.align_y(a.add(b).mul(0.5),axis.unit()).scaled(w,axis.length()*0.59,d),m)
+}
 priv fn hero(r: Cast,mut s: bloodshot.Scene3D,t: f32,p: bloodshot.V3) {
-    let steel = bloodshot.Material3D { albedo: v(0.67,0.63,0.57), metallic: 0.91, roughness: 0.21 }
-    let trim = bloodshot.Material3D { albedo: v(0.88,0.50,0.16), metallic: 0.82, roughness: 0.29 }
-    let leather = paint(v(0.054,0.029,0.016))
-    let swing = wave(18.0*t)
-    let leap = ramp((t-1.64)*4.8)
-    part(mut s,r.stone,p,v(0.76,0.71,0.43),steel,-0.32,0.08*swing)
-    bead(mut s,r.stone,p.add(v(0.0,-0.28,0.08)),v(0.8,0.12,0.52),leather)
-    bead(mut s,r.stone,p.add(v(0.0,0.57,-0.15)),v(0.56,0.53,0.55),leather)
-    for i in 0..11 {
-        let a = i.to_f32()*0.52-2.6
-        part(mut s,r.orb,p.add(v(0.265*wave(a),0.57,0.28*std.f32.cos(a)-0.13)),v(0.082,0.31,0.105),paint(v(0.106,0.056,0.026).mul(1.0+0.23*wave(a*9.0))),-0.19,0.11*wave(a))
+    let steel = bloodshot.Material3D { albedo: v(0.47,0.43,0.39), metallic: 0.97, roughness: 0.185, clearcoat: 0.24 }
+    let trim = bloodshot.Material3D { albedo: v(0.92,0.52,0.17), metallic: 0.94, roughness: 0.23 }
+    let leather = paint(v(0.037,0.016,0.009))
+    let phase = t*15.1+1.3
+    let swing = wave(phase)
+    let leap = ramp((t-1.63)*5.1)
+    let cut = ramp((t-2.055)*4.5)
+    let twist = 0.21*swing+leap*(0.53-1.06*cut)
+    let chest = p.add(v(-0.084*swing,0.066,-0.14))
+    part(mut s,r.stone,chest,v(0.76,0.73,0.49),steel,-0.55,twist)
+    for j in 0..5 {
+        let h = j.to_f32()
+        part(mut s,r.orb,p.add(v(0.0,-0.29+h*0.079,0.09-0.052*h)),v(0.413,0.088,0.275),if j == 1 { trim } else { steel },-0.42,0.08*swing)
+    }
+    let head = chest.add(v(-0.07*swing,0.456,-0.253))
+    bead(mut s,r.orb,head,v(0.38,0.345,0.357),leather)
+    for i in 0..46 {
+        let a = i.to_f32()*0.13659
+        let x = wave(a)
+        let z = std.f32.cos(a)
+        let strand = paint(v(0.14,0.064,0.022).mul(0.74+0.42*wave(a*23.6)))
+        let tip = head.add(v(0.34*x,-0.231+0.036*wave(a*11.7),0.31*z+0.054))
+        let crown = head.add(v(0.13*x,0.277,0.1*z-0.045))
+        let mid = head.add(v(0.34*x,0.128,0.321*z))
+        plate(mut s,r.orb,crown,mid,0.067,0.085,strand)
+        plate(mut s,r.orb,mid,tip,0.063,0.085,strand)
     }
     for i in 0..2 {
         let side = i.to_f32()*2.0-1.0
-        let step = side*swing*(1.0-leap)+leap*side*0.87
-        let knee = p.add(v(side*0.21,-0.6+0.12*step*step,0.38*step+0.16))
-        let ankle = knee.add(v(0.0,-0.32+0.19*step,0.25+0.29*step))
-        part(mut s,r.stone,knee,v(0.29,0.5,0.31),steel,-0.85*step,0.0)
-        part(mut s,r.stone,ankle,v(0.29,0.41,0.31),leather,-0.61-step*0.61,0.0)
-        for j in 0..3 {
-            let u = j.to_f32()
-            part(mut s,r.stone,ankle.add(v(0.0,0.095*u-0.04,0.05-0.036*u)),v(0.316,0.072,0.33),if j == 1 { trim } else { steel },-0.55-step*0.6,0.0)
-        }
-        part(mut s,r.stone,ankle.add(v(0.0,-0.15,0.02)),v(0.32,0.18,0.45),steel,-0.61-step*0.61,0.0)
-        let arm = p.add(v(0.5*side,0.17,0.0))
+        let step = side*swing
+        let u = phase/6.283185+i.to_f32()*0.5
+        let cycle = u-std.f32.floor(u)
+        let lift = ui.clamp01((cycle-0.36)/0.64)
+        let stride = 1.856*(cycle-ramp(lift))-0.334
+        let hip = p.add(v(side*0.204,-0.237,0.06))
+        let floor = -0.612+0.073*wave((p.z+stride-3.4)*3.42)
+        let foot = v(hip.x+side*0.036,(1.0-leap)*(floor+0.59*wave(lift*3.14159))+leap*(p.y-0.39+side*0.18),hip.z+stride*(1.0-leap)+0.46*leap)
+        let mid = hip.add(foot).mul(0.5)
+        let reach = foot.sub(hip)
+        let knee = mid.add(v(0.0,-reach.z,reach.y).unit().mul(std.f32.sqrt(std.num.max<f32>(0.006,0.153-reach.dot(reach)*0.25))))
+        plate(mut s,r.orb,hip,knee,0.179,0.168,steel)
+        bead(mut s,r.orb,knee,v(0.166,0.17,0.161),leather)
+        plate(mut s,r.orb,knee,foot,0.158,0.157,steel)
         for j in 0..4 {
+            let f = 0.13+0.18*j.to_f32()
+            let band = knee.add(foot.sub(knee).mul(f))
+            plate(mut s,r.orb,band,band.add(foot.sub(knee).mul(0.106)),0.163,0.16,if j == 1 { trim } else { steel })
+        }
+        let boot = -1.42*wave(lift*3.14159)-0.67*leap
+        part(mut s,r.stone,foot,v(0.29,0.206,0.458),leather,boot,0.0)
+        part(mut s,r.stone,foot.add(v(0.0,-0.096*std.f32.cos(boot),-0.096*wave(boot))),v(0.3,0.044,0.463),steel,boot,0.0)
+        let arm = chest.add(v(0.48*side,0.164+side*twist*0.46,-0.28*step))
+        let elbow = arm.add(v(0.087*side,-0.27,0.17-0.13*step))
+        plate(mut s,r.orb,arm,elbow,0.192,0.2,steel)
+        for j in 0..5 {
             let a = j.to_f32()
             let m = if j == 1 { trim } else { steel }
-            part(mut s,r.orb,arm.add(v(0.022*a*side,0.14-0.088*a,0.0)),v(0.265,0.14,0.316),m,0.0,-0.32*side)
+            part(mut s,r.orb,arm.add(v(0.012*a*side,0.128-0.069*a,0.01*a)),v(0.27-0.008*a,0.13,0.32),m,-0.22,-0.42*side)
+            bead(mut s,r.orb,arm.add(v(side*0.12,0.16-0.072*a,0.297)),v(0.027,0.027,0.027),trim)
         }
-        part(mut s,r.stone,arm.add(v(side*0.04,-0.34,-0.29*step)),v(0.24,0.5,0.29),steel,0.9*step,0.0)
+        let hand = elbow.add(v(-side*0.056,-0.165+leap*(0.49-0.79*cut),-0.27+0.19*step))
+        plate(mut s,r.orb,elbow,hand,0.165,0.173,steel)
+        bead(mut s,r.stone,hand,v(0.23,0.22,0.235),leather)
+        if i == 0 {
+            let a = -0.33+3.06*leap-2.7*cut
+            let axis = v(0.06,-std.f32.cos(a),-wave(a))
+            let tip = hand.add(axis.mul(1.7))
+            part(mut s,r.stone,hand.add(axis.mul(0.75)),v(0.115,1.43,0.049),steel,a,0.0)
+            plate(mut s,r.shard,hand.add(axis.mul(1.22)),tip,0.064,0.028,steel)
+            part(mut s,r.stone,hand,v(0.49,0.075,0.11),trim,a,0.0)
+        }
     }
-    part(mut s,r.cloth,p.add(v(0.0,0.32,0.08)),v(0.91,1.0,0.87),paint(v(0.018,0.034,0.091)),0.33-0.41*wave(11.0*t)-0.56*leap,0.17*swing)
-    let cut = ramp((t-2.04)*5.0)
-    let hand = p.add(v(-0.53,-0.12+leap*0.6,0.09))
-    let a = -0.31+2.91*leap-2.71*cut
-    let blade = hand.add(v(0.0,-0.81*std.f32.cos(a),-0.81*wave(a)))
-    part(mut s,r.stone,blade,v(0.11,1.7,0.042),steel,a,0.0)
-    part(mut s,r.stone,hand,v(0.49,0.075,0.11),trim,a,0.0)
+    let gust = wave(11.0*t+0.34)
+    part(mut s,r.cloth,chest.add(v(0.0,0.318,0.193)),v(1.01,1.0,1.05),paint(v(0.018,0.032,0.074)),0.215-0.28*gust-0.36*leap,twist)
 }
-
 priv fn guardian(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
-    let moss = paint(v(0.115,0.166,0.015))
+    let moss = paint(v(0.167,0.217,0.006))
     let split = ramp((t-2.27)*1.32)
-    let rock = v(0.45,0.274,0.092)
+    let rock = v(0.49,0.315,0.111)
     let gaze = glow(v(6.0,4.3,1.9))
     for k in 0..2 {
         let h = 2.0*k.to_f32()-1.0
-        let root = v(h*1.76*split-1.17*(1.0-ramp((t-1.74)*3.0)),-1.3*split,0.0)
+        let root = v(h*1.62*split-1.37*(1.0-ramp((t-1.41)*2.4)),-1.3*split,0.0)
         for j in 0..9 {
             let u = j.to_f32()
             let mat = paint(rock.mul(0.74+0.22*wave(8.13*u+h)))
@@ -133,7 +193,7 @@ priv fn guardian(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
             }
             let leg = root.add(v(h*(1.28+0.13*wave(u)),-13.6+u,0.0))
             part(mut s,r.granite,leg,v(2.63+0.36*wave(u),1.2,2.1),mat,0.1*wave(u),0.07*h)
-            let arm = root.add(v(h*(3.15+0.31*u),2.3-0.64*u,0.5+u*0.36))
+            let arm = root.add(v(h*(3.15+0.32*u),2.3-0.64*u+3.48*ramp((t-2.42)*2.2)*u/8.0,0.5+u*0.36))
             if k == 1 || t >= 1.833 {
                 part(mut s,r.granite,arm,v(2.49,1.58,2.31),mat,0.26,u*0.13)
             }
@@ -146,37 +206,71 @@ priv fn guardian(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
             let shoulder = root.add(v(h*(3.04+0.27*u),2.66-u*0.38,0.4+0.56*u))
             part(mut s,r.granite,shoulder,v(2.8,1.69,2.68),paint(rock.mul(0.89+0.18*wave(u))),0.15*u,h*0.26)
         }
-        let face = root.add(v(h*0.18*split,5.25,2.35+0.19*t))
-        for j in 0..5 {
+        let nod = 1.0-ramp(t*0.86)
+        let face = root.add(v(h*0.18*split+0.82*nod,4.64+0.62*ramp(t*0.95),2.06+0.27*t))
+        let skull = bloodshot.Transform3D.at(face).yaw(-0.19*nod).pitch(0.26+0.19*nod).rotated_about(v(0.0,0.0,1.0),-0.36*nod)
+        for j in 0..7 {
             let u = j.to_f32()
-            let w = 1.81+0.19*wave(u)
-            let c = face.add(v(h*w*0.54,u*0.83-1.67,0.0))
-            part(mut s,r.granite,c,v(w,0.93,2.81),paint(rock.mul(0.73+0.19*wave(u*2.0+h))),0.09*u,0.11*h)
-            part(mut s,r.shard,c.add(v(h*0.82,0.0,0.86)),v(0.63,0.75,0.78),paint(rock),0.27*u,0.37*h)
-            bead(mut s,r.grass,face.add(v(h*0.79,2.03,0.38*u-0.84)),v(0.66,0.15,0.62),moss)
+            let w = 1.64+0.31*wave(u*0.72-1.04)
+            let y = u*0.7-2.03
+            let c = v(h*w*0.48,y,0.07*wave(u))
+            let mat = paint(rock.mul(0.74+0.15*wave(22.6*u+h)))
+            s.instance(r.granite,skull.compose(bloodshot.Transform3D.at(c).scaled(w,0.78,2.82)),mat)
+            let cheek = v(h*w*0.91,y,0.76)
+            s.instance(r.granite,skull.compose(bloodshot.Transform3D.at(cheek).yaw(h*0.4).scaled(0.69,0.82,1.26)),mat)
+            if j >= 4 {
+                let point = skull.point(cheek.add(v(0.0,0.48,0.0)))
+                bead(mut s,r.grass,point,v(0.46,1.0,0.56),moss)
+                part(mut s,r.ridge,point,v(0.43,0.125,0.57),moss,0.0,-0.36*nod)
+            }
         }
-        bead(mut s,r.orb,face.add(v(h*0.76,-0.1,1.41)),v(0.6,0.44,0.26),paint(v(0.024,0.016,0.009)))
-        bead(mut s,r.orb,face.add(v(h*0.76,-0.09,1.66)),v(0.14,0.09,0.14),gaze)
-        part(mut s,r.granite,face.add(v(h*0.82,0.35,1.47)),v(1.52,0.68,0.91),paint(rock),0.2,h*0.32)
-        part(mut s,r.shard,face.add(v(h*0.26,-0.32,1.68)),v(0.32,0.81,0.55),paint(rock),-0.19,0.0)
-        part(mut s,r.granite,face.add(v(h*0.68,-1.32,1.38)),v(1.25,0.55,0.55),paint(rock),0.0,-h*0.14)
+        let brow = bloodshot.Transform3D.at(v(h*0.89,0.56,1.51)).rotated_about(v(0.0,0.0,1.0),h*0.19)
+        s.instance(r.granite,skull.compose(brow.scaled(1.73,0.72,0.91)),paint(rock))
+        s.instance(r.orb,skull.compose(bloodshot.Transform3D.at(v(h*0.84,0.041,1.56)).scaled(0.72,0.437,0.31)),paint(v(0.021,0.009,0.003)))
+        s.instance(r.orb,skull.compose(bloodshot.Transform3D.at(v(h*0.74,0.016,1.86)).scaled(0.134,0.069,0.085)),gaze)
+        s.instance(r.granite,skull.compose(bloodshot.Transform3D.at(v(h*0.158,-0.34,1.74)).pitch(-0.35).scaled(0.38,1.19,0.66)),paint(rock))
+        for i in 0..3 {
+            let a = i.to_f32()
+            let jaw = bloodshot.Transform3D.at(v(h*(0.65+0.095*a),-1.85+0.54*a,1.27+0.18*a)).yaw(h*0.22)
+            s.instance(r.granite,skull.compose(jaw.scaled(1.33+0.08*a,0.48,0.53)),paint(rock.mul(0.84)))
+        }
+        for i in 0..4 {
+            let a = i.to_f32()
+            let panel = v(h*(0.76+0.11*a),1.16+0.6*a,2.04)
+            part(mut s,r.granite,root.add(panel),v(1.78+0.31*a,0.68,0.66),paint(rock.mul(0.81+0.14*wave(a))),0.0,0.112*h)
+        }
     }
     if t < 1.834 {
         for j in 0..16 {
             let u = j.to_f32()
             let base = v(-3.2,-1.62+0.1*wave(u*4.31),3.4+u*1.26)
-            part(mut s,r.granite,base,v(4.76,1.42,1.49),paint(rock.mul(0.74+0.19*wave(u))),0.035*wave(u),0.04*wave(u))
+            for n in 0..3 {
+                let x = n.to_f32()-1.0
+                let pos = base.add(v(1.47*x,-0.17*x*x,0.24*wave(x+u)))
+                let rind = if n == 1 { paint(rock.mul(0.53+0.21*wave(u))) } else { moss }
+                part(mut s,r.granite,pos,v(1.71,1.49,1.51),rind,0.035*wave(u),-0.28*x)
+                part(mut s,r.granite,pos.add(v(0.0,-0.64,0.0)),v(1.83,1.92,1.5),paint(rock),0.035*wave(u),-0.23*x)
+            }
             for k in 0..5 {
                 let a = k.to_f32()*2.71+u*13.2
-                let pos = base.add(v(1.68*wave(a),0.82,0.34*wave(4.3*a)))
-                bead(mut s,r.grass,pos,v(0.91,1.0,0.85),moss)
+                let pos = base.add(v(1.51*wave(a),0.73,0.34*wave(4.3*a)))
+                bead(mut s,r.grass,pos,v(0.83,0.59,0.89),moss)
                 part(mut s,r.shard,pos.add(v(0.0,0.15,0.0)),v(0.02,0.18,0.037),moss,0.22,0.4*wave(a))
             }
         }
-        hero(r,mut s,t,v(-3.16+0.072*wave(18.0*t),0.34+0.105*wave(36.0*t)+0.48*ramp((t-1.68)*6.2),14.3-4.46*t))
+        hero(r,mut s,t,v(-3.16+0.072*wave(18.0*t),0.336+0.068*wave(30.2*t)+0.48*ramp((t-1.68)*6.2),14.3-4.46*t))
     } else {
         let u = t-1.833
         hero(r,mut s,t,v(-2.1+2.1*ramp(u*2.7),10.0+4.9*u-29.0*u*u,4.9))
+    }
+    if t > 2.18 {
+        let dt = t-2.18
+        for i in 0..97 {
+            let a = i.to_f32()*3.71
+            let pos = v((1.0+12.0*dt)*wave(a),6.1-15.0*dt-6.0*dt*dt+6.0*wave(a*1.78),3.7+dt*5.0*wave(a*13.5))
+            let size = 0.046+0.031*wave(a*8.3)
+            part(mut s,r.shard,pos,v(size,size*1.8,size),paint(rock),dt*a,0.41*a)
+        }
     }
     for i in 0..17 {
         let a = i.to_f32()
@@ -214,7 +308,19 @@ priv fn peak(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
         let a = j.to_f32()*0.79
         let h = 8.0+2.6*wave(a*4.1)
         let p = v(18.0*wave(a),18.0,-55.0+18.7*std.f32.cos(a))
-        part(mut s,r.ridge,p,v(0.49,h,0.64),paint(v(0.015,0.27,0.32).mul(0.87+0.5*wave(6.2*a))),0.0,0.043*wave(a))
+        part(mut s,r.ridge,p,v(0.63,h,0.64),paint(v(0.031,0.38,0.44).mul(0.87+0.54*wave(6.2*a))),0.0,0.043*wave(a))
+    }
+    for j in 0..260 {
+        let a = j.to_f32()
+        let q = 21.0*wave(4.53*a)
+        let y = 18.0+8.7*wave(31.31*a-1.8*t)
+        let front = -55.0+19.61*std.f32.cos(4.53*a)
+        let stream = v(q,y,front)
+        let color = v(0.06,0.43,0.51).mul(1.0+0.9*wave(46.2*a))
+        part(mut s,r.orb,stream,v(0.074,3.11+2.7*wave(88.5*a),0.12),paint(color),0.0,0.015*wave(a))
+        let level: f32 = if j < 130 { 9.36 } else { 32.6 }
+        let foam = v(22.7*wave(a),level+0.72*wave(a*6.9),-55.0+23.3*std.f32.cos(a))
+        bead(mut s,r.orb,foam,v(1.65,0.92+0.6*wave(a*3.7),1.45),paint(v(0.96,0.88,0.74)))
     }
     for i in 0..110 {
         let u = i.to_f32()
@@ -235,7 +341,15 @@ priv fn oracle(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
     bead(mut s,r.orb,v(0.0,-3.6,0.0),v(6.2,5.2,2.9),cloak)
     for i in 0..2 {
         let a = i.to_f32()*2.0-1.0
-        bead(mut s,r.orb,v(a*0.8,3.0,2.44),v(0.44,0.18,0.15),glow(v(2.3,1.6,0.86)))
+        bead(mut s,r.orb,v(a*0.8,3.0,2.44),v(0.42,0.149,0.15),ivory)
+        bead(mut s,r.orb,v(a*0.76,2.981,2.57),v(0.126,0.136,0.068),paint(v(0.055,0.035,0.011)))
+        part(mut s,r.orb,v(a*0.95,1.68,2.43),v(1.04,0.22,0.34),ivory,0.05,-0.34*a)
+        for j in 0..13 {
+            let u = j.to_f32()
+            let edge = v(a*(2.12-0.125*u),4.56+0.154*u,1.99-0.072*u)
+            part(mut s,r.orb,edge,v(0.56,1.24,0.56),cloak,0.0,a*0.62)
+            part(mut s,r.orb,edge.add(v(-0.13*a,0.0,0.46)),v(0.09,0.85,0.094),paint(v(0.67,0.4,0.075)),0.0,a*0.64)
+        }
         part(mut s,r.orb,v(a*0.92,3.39,2.37),v(0.86,0.19,0.26),ivory,0.0,0.24*a)
         part(mut s,r.orb,v(a*4.38,-2.94,2.4),v(2.01,4.25,2.11),cloak,1.18,-0.68*a)
         bead(mut s,r.orb,v(a*2.24,-3.46,5.18),v(1.38,0.99,1.28),skin)
@@ -245,9 +359,9 @@ priv fn oracle(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
         }
     }
     bead(mut s,r.orb,v(0.0,2.42,2.52),v(0.41,0.76,0.38),skin)
-    for i in 0..24 {
-        let a = i.to_f32()/11.5-1.0
-        part(mut s,r.orb,v(a*1.69,-0.76+0.21*wave(26.0*a),2.42-0.46*a*a),v(0.31,2.92-0.68*a*a,0.39),ivory,-0.13,0.11*a)
+    for i in 0..85 {
+        let a = i.to_f32()/42.0-1.0
+        part(mut s,r.orb,v(a*1.69,-0.76+0.31*wave(26.0*a),2.42-0.46*a*a),v(0.098,3.45-1.39*a*a+0.28*wave(57.0*a),0.22),ivory,-0.13,0.11*a)
     }
     bead(mut s,r.stone,v(0.0,-11.9,1.0),v(23.0,1.0,30.0),paint(v(0.25,0.098,0.042)))
     for j in 0..11 {
@@ -261,10 +375,10 @@ priv fn oracle(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
         let p = v(-8.2+2.4*wave(b+t)+0.45*wave(a*2.2),-8.0+0.209*a,4.9+0.55*wave(a))
         bead(mut s,r.orb,p,v(0.108,0.12,0.11),glow(v(4.0,2.7,0.91)))
     }
-    for j in 0..95 {
+    for j in 0..380 {
         let a = j.to_f32()
         let u = 2.39*a+t
-        bead(mut s,r.orb,v(7.7*wave(u),-7.1+0.67*wave(a*3.4+t*5.0),7.0+2.5*std.f32.cos(u)),v(0.089,0.26,0.089),glow(v(5.6,3.3,1.3)))
+        bead(mut s,r.orb,v(7.7*wave(u),-7.1+0.67*wave(a*3.4+t*5.0),7.0+2.5*std.f32.cos(u)),v(0.046,0.173,0.046),glow(v(5.6,3.3,1.3)))
     }
 }
 priv fn terrain(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
@@ -292,27 +406,21 @@ priv fn terrain(r: Cast,mut s: bloodshot.Scene3D,t: f32) {
             bead(mut s,r.orb,v(radius*wave(a),-14.28,radius*std.f32.cos(a)),v(0.36,0.14,0.36),paint(v(0.59,0.41,0.17)))
         }
     }
-    for i in 0..87 {
-        let a = i.to_f32()
-        let x = 51.0*wave(3.92*a)
-        let y: f32 = if t > 4.533 { 12.0 } else { 17.0 }
-        let p = v(x,y+8.4*wave(a*42.3)+0.24*x,-49.0-12.0*wave(a))
-        if t < 2.1 || std.f32.abs(x) > 12.0 { bead(mut s,r.ridge,p,v(4.6,1.88+1.16*wave(a*1.6),2.6),paint(v(0.94,0.76,0.63))) }
-    }
 }
 priv fn lens(t: f32) -> bloodshot.Camera3D {
     if t < 1.8333 {
         let z = 14.3-4.46*t
-        return bloodshot.Camera3D { eye: v(-3.01,2.26+0.052*wave(t*18.0),z+4.79), target: v(-2.87,0.72,z-2.8), focus_distance: 3.2, fov_y_deg: 62.5, roll_deg: 7.8*wave(t*4.0) }
+        return bloodshot.Camera3D { eye: v(-2.67,2.18+0.052*wave(t*18.0),z+4.79), target: v(-2.69,0.46+0.93*ramp(t*0.65),z-2.8), focus_distance: 3.2, fov_y_deg: 62.5, roll_deg: -8.7*wave(t*3.25+1.19) }
     }
     if t < 3.2333 {
-        let u = ramp((t-2.24)*2.75)
+        let u = ramp((t-2.23)*2.78)
         let fall = ramp((t-1.95)*3.57)
-        return bloodshot.Camera3D { eye: v(-0.31+0.31*u,11.6+3.65*fall-16.9*u,10.4+19.0*u), target: v(-0.94+0.94*u,9.1-9.45*fall,3.3), focus_distance: 6.0+22.0*u, fov_y_deg: 63.0, roll_deg: 6.0*wave(7.0*t)*(1.0-u) }
+        return bloodshot.Camera3D { eye: v(-0.31+0.31*u,11.6+3.65*fall-16.9*u,10.4+19.0*u-3.8*fall*(1.0-u)), target: v(-1.49+1.49*ramp((t-1.89)*3.4),9.1-9.45*fall,3.3), focus_distance: 6.0+22.0*u, fov_y_deg: 63.0, roll_deg: 6.0*wave(7.0*t)*(1.0-u) }
     }
     if t < 4.5333 {
-        let u = ui.clamp01((t-3.2333)/1.30)
-        return bloodshot.Camera3D { eye: v(2.4*wave(6.28*u),-9.0+69.0*u*u,48.0-77.0*ramp(u)-15.0*u*u*u), target: v(0.0,23.2+41.3*u*u,-55.0), focus_distance: 84.0-76.0*u, fov_y_deg: 61.0, roll_deg: -7.0*wave(u*6.28) }
+        let f = ui.clamp01((t-3.2333)/1.30)
+        let u = f+0.067*wave(3.14159*f)
+        return bloodshot.Camera3D { eye: v(2.4*wave(6.28*u),-9.0+69.0*u*u,48.0-73.0*ramp(u)-17.0*u*u*u), target: v(0.0,19.8+46.3*u*u,-55.0), focus_distance: 84.0-76.0*u, fov_y_deg: 61.0, roll_deg: -7.0*wave(u*6.28) }
     }
     return bloodshot.Camera3D { eye: v(0.0,-6.1,25.6-5.0*(t-4.533)), target: v(0.0,-2.31,0.0), focus_distance: 21.0, fov_y_deg: 64.0 }
 }
@@ -326,8 +434,8 @@ impl bloodshot.Painter for Cast {
             let mist = if t < 4.5333 { 0.0f32 } else { 1.0-ramp((t-4.53)*3.4) }
             let sky = if t < 3.2333 { v(0.048,0.219,0.63) } else { v(0.066,0.049,0.151) }
             let stop = if t < 1.8333 { 1.83329f32 } else if t < 3.2333 { 3.23329f32 } else if t < 4.5333 { 4.53329f32 } else { 5.0f32 }
-            stage.scene3d.begin_shutter(lens(t),lens(std.num.min<f32>(stop,t+0.006)),bloodshot.Trace3D { spp: 2u32,bounces: 2u32,denoise_passes: 2u32,environment: sky,exposure: 1.0,fog: bloodshot.Fog { density: if t < 4.533 { 0.00165 } else { 0.014+0.17*mist },start_m: 7.0,max_opacity: 0.15+0.73*mist,color: v(0.92,0.57,0.29) } })
-            stage.scene3d.directional(r.panel,v(0.71,-0.74,-0.49).unit(),1.4,v(7.1,5.04,3.07))
+            stage.scene3d.begin_shutter(lens(t),lens(std.num.min<f32>(stop,t+0.006)),bloodshot.Trace3D { spp: 4u32,bounces: 3u32,denoise_passes: 2u32,environment: sky.mul(0.071),hdri: bloodshot.Environment3D { image: if t < 3.2333 { r.day } else { r.dusk },linear_filter: true,strength: 0.72,camera_scale: 1.36 },exposure: 1.0,fog: bloodshot.Fog { density: if t < 4.533 { 0.00165 } else { 0.014+0.17*mist },start_m: 7.0,max_opacity: 0.15+0.73*mist,color: v(0.92,0.57,0.29) } })
+            stage.scene3d.directional(r.panel,v(0.71,-0.74,-0.49).unit(),1.4,v(8.6,6.39,4.36))
             if t < 3.2333 {
                 guardian(r,mut stage.scene3d,t)
                 bead(mut stage.scene3d,r.stone,v(0.0,-14.9,0.0),v(180.0,1.0,180.0),paint(v(0.12,0.22,0.019)))
@@ -355,7 +463,9 @@ pub fn ascent_scene() -> bloodshot.Scene<Cast> needs { bloodshot.TextHost } fail
     granite.stone(bloodshot.Stone3D { center: v(0.0,0.0,0.0),radii: v(0.57,0.65,0.59),divisions: 8,seed: 75,block: 1.0,cleavage: 0.27 })
     let ridge = bloodshot.Mesh3D {}
     ridge.stone(bloodshot.Stone3D { center: v(0.0,0.0,0.0),radii: v(1.0,1.02,1.0),divisions: 5,seed: 28,block: 0.52,cleavage: 1.0 })
-    let rig = Cast { grass: g.add(tuft()),cloth: g.add(mantle()), granite: g.add(move granite),ridge: g.add(move ridge), w0: bloodshot.exact_advance(words(0.0),33.0,ui.FACE_BOLD), w66: bloodshot.exact_advance(words(66.0),33.0,ui.FACE_BOLD), w96: bloodshot.exact_advance(words(96.0),33.0,ui.FACE_BOLD), w156: bloodshot.exact_advance(words(156.0),33.0,ui.FACE_BOLD), w174: bloodshot.exact_advance(words(174.0),33.0,ui.FACE_BOLD), w186: bloodshot.exact_advance(words(186.0),33.0,ui.FACE_BOLD), w216: bloodshot.exact_advance(words(216.0),33.0,ui.FACE_BOLD), w272: bloodshot.exact_advance(words(272.0),33.0,ui.FACE_BOLD), stone: g.add(bloodshot.Mesh3D.slab_segs(v(1.0,1.0,1.0),0.16,2)), orb: g.add(bloodshot.Mesh3D.icosphere(1.0,2u32)),shard: g.add(bloodshot.Mesh3D.icosphere(1.0,0u32)),panel: g.add(bloodshot.Mesh3D.panel()) }
+    let day = atmosphere(mut g,false)?
+    let dusk = atmosphere(mut g,true)?
+    let rig = Cast { day,dusk, grass: g.add(tuft()),cloth: g.add(mantle()), granite: g.add(move granite),ridge: g.add(move ridge), w0: bloodshot.exact_advance(words(0.0),33.0,ui.FACE_BOLD), w66: bloodshot.exact_advance(words(66.0),33.0,ui.FACE_BOLD), w96: bloodshot.exact_advance(words(96.0),33.0,ui.FACE_BOLD), w156: bloodshot.exact_advance(words(156.0),33.0,ui.FACE_BOLD), w174: bloodshot.exact_advance(words(174.0),33.0,ui.FACE_BOLD), w186: bloodshot.exact_advance(words(186.0),33.0,ui.FACE_BOLD), w216: bloodshot.exact_advance(words(216.0),33.0,ui.FACE_BOLD), w272: bloodshot.exact_advance(words(272.0),33.0,ui.FACE_BOLD), stone: g.add(bloodshot.Mesh3D.slab_segs(v(1.0,1.0,1.0),0.16,2)), orb: g.add(bloodshot.Mesh3D.icosphere(1.0,2u32)),shard: g.add(bloodshot.Mesh3D.icosphere(1.0,0u32)),panel: g.add(bloodshot.Mesh3D.panel()) }
     let seq = bloodshot.Seq.new()
     let _ = seq.beat("Charge")
     seq.seek(bloodshot.ms(5000))
